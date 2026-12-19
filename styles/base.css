@@ -1,0 +1,159 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* The shared SF2e look (tokens and fonts, the same as SF2e Builder's) is synced into the two marked
+   blocks from ../_sf2e-design, so the modules read as one product without depending on each
+   other. Edit it there, never here. */
+/* sf2e-design:fonts:begin — synced from ../_sf2e-design, edit there */
+/* Bundled (SIL OFL), never from a CDN. The prefixed family names cannot collide with a font
+   another package declares under the plain name. */
+@font-face {
+  font-family: "SF2eSB Space Grotesk";
+  src: url("../fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF2eSB Inter";
+  src: url("../fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SF2eSB JetBrains Mono";
+  src: url("../fonts/JetBrainsMono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+/* sf2e-design:fonts:end */
+
+.sf2e-sbattle {
+  /* sf2e-design:tokens:begin — synced from ../_sf2e-design, edit there */
+  /* Surfaces, darkest to lightest */
+  --bg-app: #0B0D12;        /* app background */
+  --bg-panel: #0F1218;      /* header, step rail, right panel */
+  --bg-callout: #12151C;    /* information boxes */
+  --bg-card: #161A22;       /* cards, stat blocks, secondary buttons */
+  --bg-nav-active: #181C25; /* current navigation item */
+  --bg-raised: #1D222C;     /* completed-step circles, empty levels */
+
+  /* Borders */
+  --border-divider: #1F242E; /* between areas */
+  --border: #232833;         /* card border */
+  --border-strong: #2B313D;  /* secondary buttons, badges */
+  --border-dashed: #2E3542;  /* dashed cards */
+  --fill-planned: #3A4150;   /* planned levels in the level bar */
+
+  /* Text */
+  --text-1: #ECEFF4; /* headings and main text */
+  --text-2: #B4BBC8; /* body and descriptions */
+  --text-3: #8A92A3; /* metadata and labels: the minimum for text meant to be read */
+  --text-4: #5C6372; /* separators and decoration only, never readable text */
+
+  /* Signal colours */
+  --accent: #F0B44C;                       /* amber: selection and current state */
+  --on-accent: #0B0D12;                    /* text on amber */
+  --accent-soft: rgba(240, 180, 76, 0.07); /* tint behind the selected card */
+  --pending: #6FA8FF;                      /* blue: only what blocks progress */
+  --dot-grid: rgba(255, 255, 255, 0.035);  /* the center column's grid */
+  --accent-hi: #F6C66E;                    /* top of the primary button's gradient; --on-accent on it 12.2:1 */
+  --accent-glow: color-mix(in srgb, var(--accent) 18%, transparent); /* the selected card's outer glow only */
+  --focus: #ECEFF4;   /* keyboard focus ring; never amber, so focus and selection never look alike */
+  --warning: #FF8A65; /* a conflict the player must fix; 6.9:1 on --bg-raised, 7.5:1 on --bg-card */
+
+  /* Depth: app background → panels → cards. Text never sits on a gradient, grain or glow: it
+     always sits on a solid token colour. */
+  --bg-app-center: #11141B; /* radial highlight at the top centre of the app background */
+  --bg-app-edge: #090B0F;   /* the app background's edges */
+  --bg-card-top: #1A1F28;   /* top of a card's vertical gradient; the bottom is --bg-card */
+  --border-lit: #2E3542;    /* top of a border gradient; the bottom is --border */
+  --highlight-inset: rgba(255, 255, 255, 0.06); /* 1px top inner highlight */
+  --shadow-panel: 0 1px 0 rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --grain-opacity: 0.025;   /* the SVG grain over the app background */
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Foundry colours every scrollbar from these two (scrollbar-color on *), in its own theme's
+     red; redefined here they reach every scroll area inside the module's scope. */
+  --color-scrollbar: var(--fill-planned);
+  --color-scrollbar-track: transparent;
+
+  /* Traditions: an 8px dot beside the name, never on text or a background */
+  --trad-occult: #B5A3E6;
+  --trad-primal: #8CCBA5;
+  --trad-divine: #E3C98F;
+  --trad-arcane: #8FB4E8;
+
+  /* Type */
+  --font-heading: "SF2eSB Space Grotesk", sans-serif;
+  --font-text: "SF2eSB Inter", sans-serif;
+  --font-data: "SF2eSB JetBrains Mono", monospace;
+  /* sf2e-design:tokens:end */
+
+  /* Signal colours this module adds: starship combat shows damage and danger */
+  --shield: #7FD0E6;   /* Shield Points bar and shield-hit effect */
+  --danger: #E5604F;   /* Hull damage, compromised, red alert, critical hits */
+
+  /* Hull plating, this module only (SF2e Builder stays flat): the starship sheet's panels, the
+     station bar, the sensor panel and the module's dialogs. The grain is drawn by the browser
+     from an SVG noise filter, so the module ships no texture image and no third-party asset. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.16 -0.04'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+  --hairlines: repeating-linear-gradient(0deg, color-mix(in srgb, var(--text-1) 2.5%, transparent) 0 1px, transparent 1px 3px);
+  --plating: var(--grain), var(--hairlines);
+  --plate-gradient: linear-gradient(180deg, var(--bg-raised) 0%, var(--bg-panel) 75%);
+  --sheen: inset 0 1px 0 color-mix(in srgb, var(--text-1) 7%, transparent);
+  --mark: linear-gradient(var(--text-4), var(--text-4));
+  --brackets:
+    var(--mark) top 5px left 5px / 10px 1px no-repeat, var(--mark) top 5px left 5px / 1px 10px no-repeat,
+    var(--mark) top 5px right 5px / 10px 1px no-repeat, var(--mark) top 5px right 5px / 1px 10px no-repeat,
+    var(--mark) bottom 5px left 5px / 10px 1px no-repeat, var(--mark) bottom 5px left 5px / 1px 10px no-repeat,
+    var(--mark) bottom 5px right 5px / 10px 1px no-repeat, var(--mark) bottom 5px right 5px / 1px 10px no-repeat;
+}
+
+/* An on/off switch, on the starship sheet and in the module's dialogs. The role in the selector lifts
+   it over the sheet's own button rule, which is more specific than the class alone. */
+.sf2e-sbattle .switch[role="switch"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  width: auto;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  color: var(--text-2);
+  font-size: 13px;
+
+  .track { position: relative; flex: 0 0 auto; width: 28px; height: 16px; background: var(--bg-raised); border: 1px solid var(--fill-planned); border-radius: 8px; }
+  .knob { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; background: var(--text-2); border-radius: 50%; transition: transform 0.15s ease; }
+
+  /* A station's state switch (.state): on is working, the quiet default, and stays grey. A
+     malfunction blocks the station's actions until the crew repairs it: blue, never amber */
+  &.on .track { background: var(--fill-planned); }
+  &.on .knob { transform: translateX(12px); background: var(--text-1); }
+  &.malfunctioning { border-color: var(--pending); color: var(--pending); }
+  &.malfunctioning .track { border-color: var(--pending); }
+  &.malfunctioning .knob { background: var(--pending); }
+
+  /* Every other switch is an option, and an option that is on is current state: amber, so it
+     reads at a glance and in greyscale, not by the knob's place alone */
+  &.on:not(.state) { color: var(--text-1); }
+  &.on:not(.state) .track { background: var(--accent); border-color: var(--accent); }
+  &.on:not(.state) .knob { background: var(--on-accent); }
+
+  &:hover:not(:disabled, .malfunctioning) { border-color: var(--text-4); }
+  /* Core's ring is its own theme's red */
+  &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+}

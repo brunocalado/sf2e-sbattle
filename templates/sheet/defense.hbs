@@ -1,0 +1,55 @@
+<section class="ship-defense">
+  <div class="bars">
+    <div class="bar-block hull">
+      <div class="bar-label"><span>{{localize "SF2E-SBATTLE.Sheet.HullPoints"}}</span>
+        <span class="bar-values"><input type="number" name="system.attributes.hp.value" value="{{hull.value}}" step="1">
+          / <input type="number" name="system.attributes.hp.max" value="{{hull.max}}" min="1" step="1"></span></div>
+      <div class="bar"><div class="bar-fill" style="width: {{hull.percent}}%"></div></div>
+    </div>
+    <div class="bar-block shield">
+      <div class="bar-label"><span>{{localize "SF2E-SBATTLE.Sheet.ShieldPoints"}}</span>
+        <span class="bar-values"><input type="number" name="system.attributes.hp.temp" value="{{shield.value}}" min="0" step="1">
+          / <input type="number" name="{{flagPath}}.shieldMax" value="{{shield.max}}" min="0" step="1"></span></div>
+      <div class="bar"><div class="bar-fill" style="width: {{shield.percent}}%"></div></div>
+    </div>
+  </div>
+  <div class="stat-tiles">
+    <label class="stat-tile"><span class="tile-label">{{localize "SF2E-SBATTLE.Sheet.AC"}}</span>
+      <input type="number" name="system.attributes.ac.value" value="{{ac.value}}" step="1">
+      {{#unless (eq ac.value ac.now)}}<span class="now">{{#if ac.why}}{{localize "SF2E-SBATTLE.Sheet.NowWhy" value=ac.now why=ac.why}}{{else}}{{localize "SF2E-SBATTLE.Sheet.Now" value=ac.now}}{{/if}}</span>{{/unless}}</label>
+    {{#each saves}}
+    <div class="stat-tile save">
+      <button type="button" class="tile-label" data-action="rollSave" data-save="{{key}}" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.RollSave" save=label}}">
+        {{label}} <i class="fa-solid fa-dice-d20" inert></i></button>
+      <input type="text" inputmode="numeric" name="system.saves.{{key}}.value" value="{{signed}}">
+      {{#unless (eq value now)}}<span class="now">{{#if why}}{{localize "SF2E-SBATTLE.Sheet.NowWhy" value=nowSigned why=why}}{{else}}{{localize "SF2E-SBATTLE.Sheet.Now" value=nowSigned}}{{/if}}</span>{{/unless}}
+    </div>
+    {{/each}}
+    <label class="stat-tile"><span class="tile-label">{{localize "SF2E-SBATTLE.Sheet.Speed"}}</span>
+      <input type="number" name="{{flagPath}}.speed" value="{{ship.speed}}" min="0" max="15" step="1"><span class="unit">{{localize "SF2E-SBATTLE.Sheet.Zones"}}</span></label>
+    <label class="stat-tile"><span class="tile-label">{{localize "SF2E-SBATTLE.Sheet.SensorRange"}}</span>
+      <input type="number" name="{{flagPath}}.sensorRange" value="{{ship.sensorRange}}" min="0" max="15" step="1"><span class="unit">{{localize "SF2E-SBATTLE.Sheet.Zones"}}</span>
+      {{#unless (eq ship.sensorRange sensorNow)}}<span class="now">{{localize "SF2E-SBATTLE.Sheet.NowScanners" value=sensorNow}}</span>{{/unless}}</label>
+  </div>
+  {{#unless player}}
+  <div class="enemy-blocks">
+    <div class="enemy-block">
+      <h3>{{localize "SF2E-SBATTLE.Sheet.Strikes"}}</h3>
+      {{#each strikes}}
+      <div class="strike-row">
+        <button type="button" class="strike" data-action="rollStrike" data-index="{{index}}">
+          <span>{{label}}</span><span class="mod">{{numberFormat modifier sign=true}}</span>{{#if damage}}<span class="damage">{{damage}}</span>{{/if}}</button>
+        {{#if itemId}}<label class="strike-range" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.StrikeRangeHint"}}">
+          <input type="number" data-strike-range="{{itemId}}" value="{{range}}" min="1" max="15" step="1" placeholder="—"
+                 aria-label="{{localize "SF2E-SBATTLE.Sheet.Range"}}" {{#unless ../editable}}disabled{{/unless}}>
+          {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>{{/if}}
+      </div>
+      {{else}}<p class="empty">{{localize "SF2E-SBATTLE.Sheet.NoStrikes"}}</p>{{/each}}
+    </div>
+    <div class="enemy-block">
+      <h3>{{localize "SF2E-SBATTLE.Sheet.Abilities"}}</h3>
+      {{#each abilities}}<p class="ability">{{this}}</p>{{else}}<p class="empty">{{localize "SF2E-SBATTLE.Sheet.NoAbilities"}}</p>{{/each}}
+    </div>
+  </div>
+  {{/unless}}
+</section>

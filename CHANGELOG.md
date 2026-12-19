@@ -1,0 +1,155 @@
+# 0.0.1
+
+- [Added] Starships: a "Create Starship" button in the Actors directory (GM only) makes a player starship from one of the three Tech Core frames, or an enemy starship from its stat block. A starship is a system NPC with the starship trait.
+- [Added] A starship sheet: Hull and Shield Points, AC, saves (click to roll), Speed and sensor range, battle stations with their grade, upgrades and malfunction, expansion bays and status. Enemy starships list their Strikes and abilities and open the system's NPC sheet to edit them. Other NPCs keep the system sheet.
+- [Added] A sensor panel docked on screen, in the book's two layouts (15 zones vertical or 12 horizontal), for scenes that have a sensor map. It draws each ship's zone and heading, lights the player starship's sensor range, marks the current combatant and your target, and clicking a ship targets its token. The GM drags ships between zones and double-clicks to reverse a heading.
+- [Added] Battle stations: a Region with the "Battle Station" behavior is one of a starship's stations, and a crew token standing in it helms it. A station action bar docked above the hotbar shows the helmed station's actions — the pilot's Boost Thrusters, Evade and Change Heading, the generator's Generate Shields — with the reason when one can't be used. The GM's client checks and applies every action and posts it to chat; a Game Master must be connected.
+- [Added] Battle setup: a player starship's sheet prepares its home scene once (the interior map as a Tile, a sensor dock and one Region per battle station, for the GM to drag onto the consoles). "Starship Battle" in the Scenes directory, or "New battle" on the sheet, copies the home scene and places every starship and hazard on the sensor map, the crew on their stations, the generator at full Shield Points, and a combat with the crew, enemies and hazards. Starship hazards can be dropped straight from a compendium.
+- [Added] Starship damage. Shield Points are spent first. A player starship at 0 Hull Points is compromised (2 on a critical hit, plus its wrecked value) and inoperable (−4 to AC, Perception and Reflex, and off-guard), every battle station malfunctions, and it gets a hull integrity turn in initiative directly before the turn that dropped it: each round a flat check raises or lowers compromised, and at 10 the starship is destroyed. Damage while compromised raises it again; nonlethal damage leaves it only inoperable. Regaining Hull Points ends compromised and adds one wrecked. An enemy starship at 0 Hull Points is marked defeated. Each change is posted to chat with GM buttons for "+1 compromised" (a critical failure on a save) and Undo.
+- [Added] Bypassing damage skips Shield Points: through the bypassing trait on a Strike, or the GM's "Bypassing damage…" button on the starship sheet.
+- [Added] Two station actions the crew member rolls: Repair Station (Computers or Crafting, on a malfunctioning station; a critical failure locks that character out until their next turn) and Jump Start (generator, magic conduit or scanners, while inoperable, once per hour; experts and better can choose a harder DC for more Hull and Shield Points). The station bar has selects for the skill and the DC.
+- [Added] On the starship sheet, GM − and + for compromised and wrecked, and a Clear for Jump Start's hour.
+- [Fixed] Editing a starship sheet while an effect such as Evade changed its AC or saves no longer saves the changed value as the base; the current value is shown under the field.
+- [Changed] The station bar and the starship sheet are easier to read: larger, lighter labels, and an unavailable action or button is shown as a dashed outline with readable text instead of dimmed text. The current AC or save under an effect is boxed beside the stored value.
+- [Changed] A station's malfunction on the starship sheet is a switch that names the state ("Malfunctioning" or "Working") instead of a checkbox.
+- [Changed] The starship sheet's Hull and Shield bars are cell gauges, and the bars and stat tiles have a hull-plating finish (gradient, fine grain, corner marks). It is drawn in CSS; the module ships no texture image.
+- [Changed] The station bar and the sensor panel share the sheet's hull-plating finish.
+- [Changed] The rest of the starship sheet (header, battle stations with their weapons, expansion bays, status) has the same hull-plating finish instead of flat panels.
+- [Changed] The New Starship Battle, Create Starship and Bypassing damage dialogs have the hull-plating finish too. Create Starship is wider, so the stat block's labels stay on one line.
+- [Added] `docs/ASSETS.md` lists every font, image and texture the module ships or uses, with its source and licence.
+- [Added] Starship weapons: each gunnery of a player starship holds one weapon, edited on the sheet (name, category, group, damage die and type, range in zones, traits, ordnance); its damage dice and tracking follow the gunnery's grade. A crew member helming the gunnery gets a Strike with it built from their own modifiers and proficiencies, and fires it from the station bar, one button per multiple attack penalty step, at their target on the sensor panel. The bar refuses a shot out of range, ordnance fired against the heading and a malfunctioning gunnery; a Strike from behind the target's heading makes it off-guard to that Strike. A Game Master must be connected for the Strike to appear.
+- [Added] Lock On at the gunnery, and three scanners actions: Seek Starships (the GM's client rolls it secretly and reveals the hidden ships and hazards the check beats within sensor range), Target Lock (the target's Will save against the crew member's Computers DC; off-guard by degree of success, removed by the system on time) and Scan Target (tactical scanners; records a model's battle stations for every starship of that model, shown on the bar before rolling).
+- [Changed] A player starship's scanners add to its sensor range (+1 zone at commercial grade), on the sensor panel and as "now N" on the sheet.
+- [Added] For the GM, the sensor panel's tooltip on a targeted ship shows how far it is from the ship whose turn it is, and whether that ship is behind it.
+- [Added] Starship actions look and sound like a space battle. On the sensor panel, Strikes fire a beam or a missile that stops short on a miss, shields ripple, hull hits throw sparks and shake the panel (harder on a critical), thrusters leave a trail, Evade blurs, Change Heading flips the ship, scans sweep the sensor range, locks close brackets on the target, and a destroyed starship breaks apart, each with its sound. Every connected client plays them from the chat message, gunners' and enemy Strikes included; effects of a ship hidden from players play for the GM only. A compromised player starship turns on a pulsing red alert over the interior, and malfunctioning battle stations throw sparks, also after a reload or for a player who joins later.
+- [Added] A "Reduce effects" client setting turns off the shakes, flashes and the red alert's pulse (it stays as a steady border).
+- [Changed] Scrollbars in the module's sheets, panels and dialogs use the module's graphite instead of Foundry's red, as in SF2e Builder.
+- [Added] The sensor panel can be dragged by its header anywhere on screen (it never leaves it); each client remembers the place for each layout, and double-clicking the header docks it again.
+- [Added] Before the GM begins a battle's combat, while initiative is rolled, the crew can take their exploration activity's free action at their station: Evade (pilot, +2 AC until the pilot's first turn, and +1 to that pilot's Evade during their first turn), Lock On (gunnery, until the end of the gunner's first turn), Seek Starships and Scan Target (scanners). Once per station per battle; the station bar shows these actions as "free" until the combat begins.
+- [Fixed] An Evade taken before the combat began no longer stays on the starship forever.
+- [Changed] A player starship's interior is any scene: view it and click "Use viewed scene" on the starship's sheet. The module adds the sensor dock and a Region per battle station; walls, lights and art are the GM's own. Choosing an image for the interior is gone.
+- [Fixed] Battle station and sensor dock Regions are visible to everyone, not only on the Regions layer.
+- [Added] "Default interior" on a player starship's sheet creates a ready-made interior scene: a starship deck with walls, doors and every battle station already on its console. Its map is licensed CC BY-NC 4.0 (see `docs/ASSETS.md`).
+- [Fixed] Deleting the scene you are viewing closes its sensor panel instead of leaving it open over a blank canvas, where its next update threw an error.
+- [Fixed] The close and menu buttons in the title bar of the starship sheet and the New Starship Battle dialog are visible again.
+- [Added] `docs/WIKI.md` explains how to set up and run a starship battle.
+- [Fixed] The New Starship Battle dialog keeps Start battle on screen with a long list of enemies and crew: the sections scroll instead.
+- [Fixed] Before the GM begins a battle's combat, the station bar offers only the opening free actions (Evade, Lock On, Seek Starships, Scan Target); every other action and the gunnery's Strike wait for the combat to begin.
+- [Changed] In a started combat a crew member uses their station's actions on their own turn only. A GM may override the turn and the once-per-round limit with Shift+click on the outlined button (a plain click says why); the chat card says "(GM override)".
+- [Changed] Generate Shields is refused while the starship's shields are full, instead of spending the action for nothing.
+- [Added] On the sensor panel, Ctrl+click (Cmd on macOS) selects a ship's token without panning to it, so the system's Damage button applies to it. The GM also gets a right-click menu per ship: Open sheet (an unlinked enemy's own sheet), Select token, Toggle hidden and Reverse heading.
+- [Added] An enemy starship's sheet in the Actors directory says it is the template while its unlinked token fights on the viewed or active battle scene, with a button to the battle token's own sheet.
+- [Fixed] An enemy starship whose Hull Points are set to 0 by hand (on its token's sheet) is marked defeated, and unmarked when they rise again, as with damage from a chat card.
+- [Added] The system's damage card for a starship says where the damage went: "Shields 11 → 4, Hull 24 (unchanged)".
+- [Fixed] A new player starship is on the party's side, so the combat tracker no longer counts it as a threat when it enters initiative.
+- [Fixed] A player starship gets its frame's statistics for its level (Tech Core's tables for levels 1–20), at creation and whenever its level or frame changes on the sheet; Hull Points keep their damage. Before, every frame was created with its level-1 numbers.
+- [Changed] Create Starship fills an enemy starship's stat block from the book's guidelines as the level and size change: GM Core's moderate Perception, AC, saves and Hit Points (split into Hull and Shield Points), and Speed and sensor range by size. It asks for Size, Perception, Speed and Sensor range too; a field you type in is kept. Speed and sensor range are held to 0–15 zones on the dialog and the sheet.
+- [Changed] Starship sheets are titled "Starship: <name>" instead of "NPC: <name>", and a new starship gets a spacecraft engine icon as portrait and token instead of the system's NPC silhouette.
+- [Changed] The station bar keeps a line for the reason an action is unavailable even when there is none, so its buttons no longer jump when a reason appears; a long reason is cut and shown whole in its tooltip.
+- [Changed] A gunnery's Strike buttons are disabled before the click when the shot can't be taken (no target, out of range, ordnance against the heading), with the reason on the bar.
+- [Changed] The station bar's skill choices show each skill's modifier ("Crafting +7") and start on the crew member's best one.
+- [Added] A station with no automated action (magic conduit, drone console) says "Not automated: resolve at the table." on the station bar instead of showing an empty group.
+- [Added] The Generator's group on the station bar shows the starship's Shield Points.
+- [Fixed] Chat messages that pop up over the canvas no longer cover the right side of the station bar: they slide under it, and the bar never moves or re-wraps for them.
+- [Added] The GM's station bar opens while any crew token helms a station, with a "View as" choice: the current turn's crew member, or any helming crew member. The GM no longer has to select a crew token, which narrowed the interior to that token's vision.
+- [Added] On an enemy starship's turn (or with its token selected) the GM's station bar has a group for it: its Strikes with every multiple attack penalty step, Move along heading with a zone stepper, Change Heading, and its abilities, which post to chat.
+- [Added] Each ship on the sensor panel carries a short label (the first three letters of its name, numbered when two share them) and thin Hull and Shield bars. Players see an enemy's bars once their ship has scanned its model with Scan Target.
+- [Changed] On the sensor panel the ship whose turn it is has an amber ring and its zone an amber edge (a crew member's turn marks the player starship); a defeated ship is faded and crossed out, and a plain click no longer targets it (Shift+click still does).
+- [Added] The sensor panel shows the player starship's Hull and Shield Points under its title, with its conditions (compromised, wrecked, inoperable, off-kilter) when set.
+- [Changed] The red alert of a compromised player starship glows over the canvas area only, no longer through the scene controls and the sidebar; the sensor panel gets a red border meanwhile.
+- [Added] Battle stations are labelled on the map with their type and who helms them (a "Station labels" client setting turns this off), and new station Regions are coloured by station type.
+- [Changed] The New Starship Battle dialog preselects the player starship whose interior (or battle scene) is being viewed, unless it was opened from a starship's sheet.
+- [Changed] Compendium enemies added to a battle are imported into a "Starship Battle — Imported" actor folder, and a world actor already imported from the same compendium entry is reused instead of imported again.
+- [Added] An "Add enemy…" button in the New Starship Battle dialog opens a searchable picker of the enemy starships and starship hazards in the world and its compendiums; drag and drop still works.
+- [Added] When a ship enters a starship hazard's zone on the sensor map, the GMs get a whispered card with the hazard's reactions and free actions (a button posts each) and its disable checks.
+- [Fixed] A gunnery Strike's attack card shows the weapon's range in zones instead of "Range increment 1000 ft.".
+- [Fixed] A successful Scan Target on a ship with no battle stations says so instead of "All identified."
+- [Changed] The starship sheet's Add station keeps the type last added, new station ids are kebab-case (magic-conduit-1; existing ids keep working), and a station's id always sits on its own line.
+- [Added] Install weapon offers the Tech Core's ranged starship weapons that can Strike (with their own group, damage, range, traits and ordnance), plus Custom.
+- [Fixed] The system NPC sheet opens offset from the starship sheet instead of on top of it, and the Bypassing damage tooltip no longer stays over its dialog.
+- [Changed] While a combat runs on a scene holding the starship's sensor token, its sheet folds the setup controls (Use viewed scene, Default interior, Add station, station removal and weapon editing) into a closed Configuration section.
+- [Added] The module's interface text comes from `lang/en.json`, so it can be translated.
+- [Fixed] Create Starship keeps its Create button on screen when the enemy stat block opens on a short screen: the fields scroll instead.
+- [Fixed] A starship's maximum Hull Points can no longer be set below 1, in Create Starship or on its sheet.
+- [Fixed] When a GM cannot override a station action (full shields, a malfunctioning station), the station bar names that block instead of "Not your turn.", which made Shift+click look broken.
+- [Fixed] The GM gets a starship hazard's card when a ship passes through its zone (Collide's trigger), not only when the ship ends its move there; the card says which.
+- [Changed] Sensor panel labels of ships that share a name's first letters keep the names' own numbers ("Stress 01" is S01) or are numbered in name order, and the ship's tooltip starts with its label.
+- [Fixed] Ships sharing a zone on the sensor panel no longer overlap or disappear: a crowded zone draws smaller markers without labels (their tooltips name them), and a lone ship's label stays inside a horizontal zone.
+- [Fixed] The ship tooltip no longer covers the sensor panel's right-click menu.
+- [Changed] The Add enemy picker shows each row's kind and level and where it lives ("Hazard 5 · World · Starship Battle — Imported"), and marks the rows already added with how many times.
+- [Added] An enemy starship's Strikes take a range in zones on its sheet. The GM's enemy bar shows it and, before the click, outlines the Strike buttons with the reason when there is no single target or it is out of range; Shift+click fires anyway. A Strike without a range says so and is not checked.
+- [Changed] The starship sheet shows saves as signed modifiers (+8), and reads a typed "+8" or "−3".
+- [Added] A starship weapon that is both ordnance and agile shows a warning on its row.
+- [Changed] A GM can Shift+click through every rule check on a station action, not only the turn and once per round: a malfunction, the opening phase, an opening action already taken, off-kilter, Speed 0, the map edge, full shields, the repair lockout, targeting your own ship and sensor range. Players are still stopped by them. Only what the module cannot work without (no sensor map, no heading, no single target, a hazard as Target Lock or Scan Target's target) stops everyone. The bar lists every reason at once, and the chat card names what was set aside ("GM override: Not your turn. This station is malfunctioning.").
+- [Changed] A GM can Shift+click a gunnery's Fire past its range, ordnance heading, malfunction and own-ship checks (for example to view as the gunner and allow a long shot); a chat line before the attack card names what was set aside, and any penalty is applied by hand. Players are still stopped by them.
+- [Changed] The GM's enemy bar names the Strike its reason line is about ("Ion Torpedo: Out of range…"), and a Strike fired past its check posts what was set aside.
+- [Changed] Every Jump Start attempt is recorded, failures included, and the hour after it only warns: the button stays live with "Last Jump Start 6 min ago (failure); once per hour." and the chat card says it was taken anyway. The sheet shows the same line, with the GM's Clear. A Jump Start time recorded by an earlier version is ignored.
+- [Fixed] A gunner's starship weapon no longer stays among their character's Strikes after the battle: it is given only while a combat is on the scene, and comes back with the next one. Out of a combat the gunnery's bar says "Weapons fire during a battle's combat."
+- [Fixed] Targeting a scanned starship no longer moves the scanners' buttons: the "Recorded for …" line is always reserved, one line long, with the whole text in its tooltip.
+- [Added] A player's view pans to their station when they first get its bar (the battle starts, they step onto a station, or they reload), with the token above the bar. Each station on the bar has a crosshairs button that pans back to it, for the GM too.
+- [Fixed] A zero modifier reads "+0" in the station bar's skill select and on the starship sheet's saves, instead of "0".
+- [Changed] The battle dialog shows who else took each station in the crew selects ("Pilot's Console (pilot-1) — Navasi") and a line for every shared station, and still starts the battle. Crew sharing a station are placed side by side in its squares instead of on top of each other.
+- [Fixed] A battle started while the GM viewed another scene had no tokens on its map.
+- [Fixed] Healing a defeated enemy starship by editing its Hull Points raised an "ActiveEffect does not exist" error. Healing it through the system's damage application still does: the system clears the defeat twice itself.
+- [Fixed] A ship's tooltip no longer reappears over its right-click menu on the sensor panel.
+- [Changed] A gunner's Strike is refused out of their turn; a GM can Shift+click through.
+- [Changed] Boost Thrusters at the edge of the sensor map can no longer be forced by the GM: Change Heading first, or drag the ship.
+- [Changed] A GM sees station actions above the station's grade and can Shift+click them; players are unchanged.
+- [Changed] Crew members who share a battle station each get their opening action.
+- [Fixed] Closing the roll dialog after forcing a Strike no longer leaves a "GM override" line in chat; the override is now shown on the attack card.
+- [Changed] The station bar's reason line names the action a reason belongs to when it does not apply to every button, names it once for several such reasons, and asks for a target once.
+- [Fixed] A battle station shared by two crew members names both on its map label.
+- [Fixed] On a client set to another language, counts and lists inside the module's English text no longer follow that language's rules ("0 zone", "a e b").
+- [Added] The station bar can be dragged by the grip on its top edge; each user's position is remembered, and a double-click on the grip docks it again.
+- [Added] "Reset HUD positions" in the module's settings docks the sensor panel and the station bar again.
+- [Fixed] "Focus my station" keeps the token clear of a moved station bar.
+- [Fixed] Undoing an enemy starship's defeat by bypassing damage no longer raises an "ActiveEffect does not exist" error.
+- [Fixed] A GM's station bar no longer names actions on a reason line the crew reads bare ("Seek Starships, Target Lock: Not your turn."): actions above the station's grade stay off the line.
+- [Fixed] An enemy starship whose Hull Points were set to 0 and quickly back up, with two GMs connected, could stay defeated.
+- [Fixed] An enemy starship defeated by bypassing damage with two GMs connected got two "Dead" effects.
+- [Fixed] The GM's enemy group on the station bar follows changes to the enemy's Strikes, abilities and conditions as they happen, instead of on its next refresh.
+- [Changed] The station bar's reason line no longer names an action twice ("Boost Thrusters: Once per round for this station.").
+- [Changed] The reason on an action above a station's grade reads "Scan Target needs the Scanners at tactical grade or better."
+- [Fixed] A world with a starship no longer runs the system's migration, with its "Migration Summary" window, every time the GM loads it. Starships created before this version need to be recreated.
+- [Fixed] The GM sees a hidden ship on the sensor panel again, dimmed, and can show it from there; it had disappeared from the GM's panel too.
+- [Changed] On the default interior, players see the whole deck instead of only the rooms of their own crew. Turn on the scene's token vision for the old behaviour.
+- [Changed] "Default interior" asks before replacing the starship's interior, and says which scene is its interior afterwards.
+- [Fixed] Starting a battle with an enemy from a compendium no longer switches the sidebar to the Actors tab.
+- [Fixed] Tooltips no longer stay on screen after the button under the pointer changes or its window closes, and those of the starship sheet's header no longer cover the button below.
+- [Removed] The three-letter ship labels on the sensor panel: hover a ship to read its name.
+- [Changed] A ship's tooltip on the sensor panel reads the same for the GM and the players: its zone, its distance from the player starship and whether it is in sensor range.
+- [Changed] The station bar keeps the same width at every station, and shows the reasons an action is unavailable on up to two lines, a malfunction first.
+- [Changed] In combat, a player with several crew members sees only the station whose turn it is open on the station bar; the others fold to their title and open with a click. Amber marks the current turn's station.
+- [Changed] On the station bar, buttons that can be used have a stronger outline and blocked ones a quieter label, each skill or DC choice is joined to its action, and an opening action already taken reads "used".
+- [Changed] On the starship sheet, a station's switch is on while it works, a changed AC, save or sensor range says what changed it, and a gunnery's weapon fields have labels and a visible Ordnance box.
+- [Changed] An enemy starship's sheet lists each Strike's damage, says "No battle stations" instead of an empty table, and no longer shows the status block, whose conditions apply to player starships only.
+- [Added] Create Starship shows the chosen frame's statistics at the chosen level.
+- [Changed] The Target Lock card says the effect before the save, and the opening Evade's card mentions the higher bonus on the pilot's first turn.
+- [Added] After Seek Starships, the GM gets a whispered card with each hidden ship in sensor range, its DC and whether it was found.
+- [Fixed] Battle station labels no longer overlap when the map is zoomed far out: they hide until it is closer.
+- [Fixed] A Strike fired from the station bar or the starship sheet no longer takes the system's range penalty from where tokens stand on the map.
+- [Added] API: `addToBattle(scene, { uuid, zone, heading, hidden, combatant, roll })` adds an enemy starship or a starship hazard to a battle that is already running.
+- [Added] The GM adds an enemy starship or a starship hazard to a running battle from the sensor panel: the + button opens the enemy picker, or drag an actor from the Actors directory or a compendium onto a zone.
+- [Added] The sensor panel's menu (GM): Add to initiative, Remove from initiative, Mark or Clear defeated, and Remove from battle.
+- [Added] The GM adds a late crew member to a station, or removes one, from the station bar.
+- [Changed] The GM's station bar is shown on every battle scene, also before any crew helms a station.
+- [Changed] On the station bar a malfunctioning station shows a "Malfunctioning" chip in its header, and the line under its buttons gives at most two reasons; each button's tooltip still lists all of its own.
+- [Changed] For the GM, a blocked button's tooltip on the station bar ends with "Shift+click to take it anyway", and holding Shift highlights the buttons it would fire.
+- [Added] "Other action…" on every station of the station bar posts an action the module does not automate, with its cost and, if chosen, a skill check rolled with the system's dialog.
+- [Changed] In New Starship Battle the sensor map layout is picked on two cards; the selected one is outlined in amber.
+- [Changed] A weapon's Ordnance on the starship sheet is a switch instead of a checkbox.
+- [Changed] In New Starship Battle the crew's station lists read "Gunnery 1" instead of "Gunnery (gunnery-1)", and a shared station is marked on the row.
+- [Changed] The sensor panel's starfield is an irregular sky that drifts slowly, the same for every client of a battle. "Reduce effects" and the system's reduced-motion preference hold it still.
+- [Fixed] Starships no longer flank or get flanked: a melee Strike at a starship took −2 AC from where the tokens stand in the sensor dock.
+- [Changed] "Add to battle" on the sensor panel opens on the end of the sensor map farthest from the player starship instead of its own zone. An actor dropped on a zone still opens on that zone.
+- [Changed] A switch that is on is amber: Ordnance on the starship sheet, and the options of "Add to battle" and "Add crew member". A station's Working / Malfunctioning switch looks as before.
+- [Fixed] Flipping Ordnance from the keyboard keeps the focus on the switch.
+- [Added] The whole screen shakes on a critical hit to the player starship's hull and on an enemy starship's last hit, and shakes and flashes red when the player starship becomes compromised or is destroyed. "Reduce effects" turns these off.
+- [Changed] The module now requires the Canvas FX module.
+- [Changed] The red alert is a glow around the whole screen, drawn by Canvas FX, instead of a layer over the map.
+- [Fixed] Flipping a station between Working and Malfunctioning from the keyboard keeps the focus on the switch.
+- [Added] When a world opens with Canvas FX off, the GM is asked to turn it on.
+- [Changed] Beams, missiles, shield and hull hits, Generate Shields, repairs and the compromised alarm have real sounds (CC0, credited in `docs/ASSETS.md`) instead of placeholders.
+- [Added] A sound for the hit that spends a starship's last Shield Points.
+- [Added] A "Sound effects" client setting, on by default: turned off, the module plays no sound.
+- [Changed] The default interior's scene has a black background and no padding around the map.

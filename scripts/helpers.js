@@ -1,0 +1,120 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+import { STATION_LABELS } from "./constants.js";
+
+/** A module string by its key under SF2E-SBATTLE, with its {placeholders} filled from data. */
+export const loc = (key, data) => game.i18n.localize(`SF2E-SBATTLE.${key}`, data);
+
+/** A station type's name in the client's language; an unknown type shows as itself. */
+export const stationLabel = type => STATION_LABELS[type] ? game.i18n.localize(STATION_LABELS[type]) : type;
+
+/**
+ * A station's name among its starship's stations: its type, numbered only when the starship has
+ * several of that type ("Gunnery 1", "Gunnery 2", but "Scanners").
+ */
+export function stationName(station, stations) {
+  const same = stations.filter(s => s.type === station.type);
+  return same.length > 1 ? `${stationLabel(station.type)} ${same.indexOf(station) + 1}` : stationLabel(station.type);
+}
+
+// The module's text is English only (lang/en.json), so what is formatted into it is too: a pt-BR
+// client otherwise reads "0 zone" and "Obozaya e Zemir". A second language file changes this line.
+const LOCALE = "en";
+
+// game.i18n.localize has no plural handling: the form is picked with Intl.PluralRules and two keys.
+const pluralKey = n => new Intl.PluralRules(LOCALE).select(n) === "one" ? "one" : "other";
+/** "1 zone", "3 zones". */
+export const zones = n => loc(`Zones.${pluralKey(n)}`, { n });
+/** "1 round", "2 rounds". */
+export const rounds = n => loc(`Rounds.${pluralKey(n)}`, { n });
+
+/**
+ * A modifier with its sign, zero included: "+0", "+9", "-3". Core's Number#signedString leaves zero
+ * unsigned ("0"), which reads as a missing value beside "+9".
+ */
+export const signed = n => new Intl.NumberFormat(LOCALE, { signDisplay: "always", useGrouping: false }).format(n);
+
+/** "a and b", "a, b, and c"; with "disjunction", "a, b, or c". */
+export const list = (items, type = "conjunction") => new Intl.ListFormat(LOCALE, { style: "long", type }).format(items);
+
+/** value as a whole percentage of max, 0–100; 0 when there is no max. */
+export const percent = (value, max) => max > 0 ? Math.clamp(Math.round(value / max * 100), 0, 100) : 0;
+
+/** 0 critical failure … 3 critical success, with the natural 1 and 20 steps. */
+export function degreeOfSuccess(total, die, dc) {
+  let degree = total >= dc + 10 ? 3 : total >= dc ? 2 : total <= dc - 10 ? 0 : 1;
+  if (die === 20) degree = Math.min(3, degree + 1);
+  else if (die === 1) degree = Math.max(0, degree - 1);
+  return degree;
+}
+
+/** A row of a DialogV2 form whose value is the module's on/off switch instead of the system's checkbox. */
+export const switchField = (name, label, on) => `<div class="form-group"><label>${label}</label>
+  <button type="button" class="switch${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${label}" data-switch="${name}">
+    <span class="track" aria-hidden="true"><span class="knob"></span></span></button></div>`;
+
+/** Make the switches of a rendered dialog flip on a click (and so on Space and Enter). */
+export function bindSwitches(root) {
+  for (const el of root.querySelectorAll("[data-switch]")) {
+    el.addEventListener("click", () => el.setAttribute("aria-checked", el.classList.toggle("on")));
+  }
+}
+
+/** A dialog form's fields with its switches, which are buttons and so no part of the form's data. */
+export const formValues = form => Object.assign(new foundry.applications.ux.FormDataExtended(form).object,
+  Object.fromEntries([...form.querySelectorAll("[data-switch]")].map(el => [el.dataset.switch, el.getAttribute("aria-checked") === "true"])));
+
+/**
+ * Change a combat's combatants without moving the turn off the one acting now: core keeps the turn
+ * index, so a combatant added or removed before it would otherwise take or lose the turn.
+ * turnEvents: false (as core's own rollInitiative passes) keeps the correction from starting a turn.
+ */
+export async function keepingTurn(combat, change) {
+  const current = combat.combatant?.id;
+  const result = await change();
+  const turn = combat.turns.findIndex(c => c.id === current);
+  if (current && turn !== -1 && turn !== combat.turn) await combat.update({ turn }, { turnEvents: false });
+  return result;
+}
+
+/**
+ * Drag `el` by a pointerdown on its handle: nothing moves until the pointer has gone `threshold`
+ * px, so a click or a double-click on the handle stays a click; then `place(dx, dy, origin)` runs
+ * on every move, and `done()` once on release if it moved. `origin` is el's rect when the drag began.
+ */
+export function dragToMove(event, el, { place, done, threshold = 4 }) {
+  if (event.button !== 0) return;
+  const start = { x: event.clientX, y: event.clientY };
+  const origin = el.getBoundingClientRect();
+  let moving = false;
+  const move = ev => {
+    if (!moving && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < threshold) return;
+    moving = true;
+    el.classList.add("moving");
+    place(ev.clientX - start.x, ev.clientY - start.y, origin);
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    el.classList.remove("moving");
+    if (moving) done();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+/**
+ * Drop core's tooltip when the element it describes has left the page: core clears one only on a
+ * pointer event, which a removed element never sends. `closing` is the element of an application
+ * being closed, which may still be on the page. A tooltip of anything else is left alone.
+ */
+export function clearStaleTooltip(closing = null) {
+  const el = game.tooltip.element;
+  if (el && (!el.isConnected || closing?.contains(el))) game.tooltip.deactivate();
+}

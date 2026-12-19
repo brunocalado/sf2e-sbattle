@@ -1,0 +1,190 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* One-shot effects on the sensor panel. They draw on their own layer beside the panel's rendered
+   part, so a re-render of the zones never cuts one short. GSAP sets every position and transform.
+   The layer is composited on its own: otherwise every frame of an effect repaints the panel under
+   it, hull-plating grain (an SVG noise filter) included. */
+.sf2e-sbattle.sensor-panel .sbattle-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform;
+
+  > * { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  /* A beam is a hot white line; a critical one is --danger. */
+  .fx-beam {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--text-1) 35%, var(--text-1));
+    box-shadow: 0 0 8px var(--text-1);
+
+    &.critical { background: linear-gradient(90deg, transparent, var(--danger) 35%, var(--text-1)); box-shadow: 0 0 10px var(--danger); }
+  }
+
+  .fx-missile {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-1);
+    box-shadow: 0 0 6px var(--text-1), 0 0 14px color-mix(in srgb, var(--text-2) 60%, transparent);
+
+    &.critical { box-shadow: 0 0 6px var(--text-1), 0 0 14px var(--danger); }
+  }
+
+  .fx-ring {
+    border: 2px solid var(--text-2);
+    border-radius: 50%;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--text-2) 50%, transparent);
+
+    &.shield { border-color: var(--shield); box-shadow: 0 0 12px var(--shield), inset 0 0 8px color-mix(in srgb, var(--shield) 50%, transparent); }
+  }
+
+  .fx-spark {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 5px var(--danger);
+  }
+
+  .fx-flash {
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--danger) 70%, transparent), var(--danger));
+    mix-blend-mode: screen;
+  }
+
+  .fx-trail {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--text-1), color-mix(in srgb, var(--text-2) 40%, transparent) 40%, transparent);
+    filter: blur(1.5px);
+  }
+
+  .fx-ghost {
+    svg { width: 100%; height: 100%; overflow: visible; fill: var(--text-1); }
+
+    &.fragment svg { fill: var(--danger); }
+  }
+
+  .fx-sweep {
+    background: var(--text-1);
+    box-shadow: 0 0 10px var(--text-2), 0 0 2px var(--text-1);
+    opacity: 0.8;
+  }
+
+  /* Four corner brackets: each <i> is one corner. */
+  .fx-lock > i {
+    position: absolute;
+    width: 30%;
+    height: 30%;
+    border: 0 solid var(--text-1);
+
+    &:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+    &:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+    &:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+    &:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  }
+}
+
+/* The panel keeps one composited layer for good. A shake that promoted it and let it go again
+   repainted it each time, hull-plating grain included, and that repaint is slow (measured on a real
+   GPU: 3 FPS while hull hits landed every 300 ms, against 16 FPS without the shake). */
+.sf2e-sbattle.sensor-panel { will-change: transform; }
+
+/* Lasting visuals over the canvas: fixed layers inserted right after #board, so they paint above the
+   board and below every piece of the interface, and never take a click. */
+.sf2e-sbattle.sbattle-sparks,
+.sf2e-sbattle.sbattle-station-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sf2e-sbattle.sbattle-sparks .station-sparks {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  /* A faint glow under the station, so the malfunction reads at a glance on a light map too. */
+  &::before {
+    content: "";
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--danger) 45%, transparent), transparent 70%);
+    animation: sbattle-station-glow 1.3s ease-in-out infinite;
+  }
+
+  > i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 3px var(--text-1), 0 0 8px var(--danger);
+    animation: sbattle-spark 0.9s ease-out infinite;
+  }
+}
+
+@keyframes sbattle-station-glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes sbattle-spark {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 18px)) scale(0.4); opacity: 0; }
+}
+
+/* A station's label sits centred above its Region's top edge. The text is on a solid card, and the
+   station's colour is only the dot beside its name, as the Region's own fill is on the map. */
+.sf2e-sbattle.sbattle-station-labels .station-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  translate: -50% calc(-100% - 4px);
+  padding: 2px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  font: 500 12px/1.3 var(--font-text);
+  color: var(--text-2);
+
+  &::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--station-color);
+  }
+
+  .type {
+    font: 500 11px/1.3 var(--font-data);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-1);
+  }
+
+  .helm.empty { color: var(--text-3); font-style: italic; }
+}

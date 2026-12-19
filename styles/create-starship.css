@@ -1,0 +1,70 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+.sf2e-sbattle.create-starship {
+  /* The enemy stat block makes the form taller than a short screen. Core leaves .window-content
+     unscrolled, so only the fields scroll and Create stays in view */
+  max-height: calc(100vh - 2rem);
+
+  .window-content {
+    min-height: 0;
+    background: var(--bg-app);
+    color: var(--text-2);
+    font-family: var(--font-text);
+  }
+
+  .dialog-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .dialog-content { flex: 1; min-height: 0; overflow-y: auto; }
+  .form-footer { flex: 0 0 auto; }
+
+  label, legend {
+    color: var(--text-3);
+    font-family: var(--font-data);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  /* The fields sit on a plate of the starship sheet's hull plating; the stat block is recessed into it */
+  .dialog-content {
+    padding: 12px 14px;
+    background: var(--brackets), var(--plating), var(--plate-gradient);
+    border: 1px solid var(--border-divider);
+    border-radius: 6px;
+    box-shadow: var(--sheen);
+  }
+
+  fieldset {
+    background: color-mix(in srgb, var(--bg-app) 60%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 4px var(--bg-app);
+  }
+
+  input, select {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-1);
+  }
+
+  input[type="number"] { font-family: var(--font-data); }
+
+  /* A switch is its own size, at the end of its row; its label takes the rest */
+  .form-group:has(> .switch) > label { flex: 1; }
+  .form-group > .switch { flex: 0 0 auto; padding: 0 5px; }
+  /* The row's label lights with its switch */
+  .form-group:has(> .switch.on) > label { color: var(--text-1); }
+
+  /* The dialog's one primary button; the only other amber on it is a switch that is on */
+  button[data-action="ok"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}

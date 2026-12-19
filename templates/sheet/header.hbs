@@ -1,0 +1,50 @@
+<header class="ship-header">
+  {{#if liveToken}}
+  <p class="template-banner"><i class="fa-solid fa-circle-info" inert></i>
+    <span>{{localize "SF2E-SBATTLE.Sheet.TemplateBanner"}}</span>
+    <button type="button" class="secondary" data-action="openLiveSheet" data-uuid="{{liveToken}}">{{localize "SF2E-SBATTLE.Sheet.OpenLiveSheet"}}</button></p>
+  {{/if}}
+  <img class="ship-portrait" src="{{document.img}}" alt="">
+  <div class="ship-identity">
+    <input class="ship-name" type="text" name="name" value="{{document.name}}" placeholder="{{localize "SF2E-SBATTLE.Sheet.StarshipName"}}">
+    <div class="ship-fields">
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Level"}}</span>
+        <input type="number" name="system.details.level.value" value="{{level}}" min="1" max="20" step="1"></label>
+      {{#if player}}
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Frame"}}</span>
+        <select name="{{flagPath}}.frame">{{selectOptions frames selected=ship.frame}}</select></label>
+      {{/if}}
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Size"}}</span>
+        <select name="system.traits.size.value">{{selectOptions sizes selected=document.system.traits.size.value localize=true}}</select></label>
+      <label class="field field-wide"><span>{{localize "SF2E-SBATTLE.Sheet.Traits"}}</span>
+        <input type="text" name="system.traits.value" value="{{traitsText}}"></label>
+    </div>
+  </div>
+  <div class="ship-kind" data-tooltip-direction="LEFT">
+    <span class="kind-badge">{{#if player}}{{localize "SF2E-SBATTLE.Sheet.PlayerStarship"}}{{else}}{{localize "SF2E-SBATTLE.Sheet.EnemyStarship"}}{{/if}}</span>
+    {{#if player}}{{#if isGM}}
+    {{#if inBattle}}<details class="configuration" data-part="header" {{#if configOpen.header}}open{{/if}}><summary>{{localize "SF2E-SBATTLE.Sheet.Configuration"}}</summary>{{/if}}
+    <button type="button" class="secondary" data-action="useViewedScene" {{#unless hasViewedScene}}disabled{{/unless}}
+      data-tooltip-text="{{localize "SF2E-SBATTLE.Sheet.UseViewedSceneHint"}}">
+      <i class="fa-solid fa-map" inert></i> {{localize "SF2E-SBATTLE.Sheet.UseViewedScene"}}</button>
+    <button type="button" class="secondary" data-action="defaultInterior"
+      data-tooltip-text="{{localize "SF2E-SBATTLE.Sheet.DefaultInteriorHint"}}">
+      <i class="fa-solid fa-shuttle-space" inert></i> {{localize "SF2E-SBATTLE.Sheet.DefaultInterior"}}</button>
+    {{#if inBattle}}</details>{{/if}}
+    {{#if hasHomeScene}}
+    <button type="button" class="secondary" data-action="openInterior" data-tooltip-text="{{localize "SF2E-SBATTLE.Sheet.InteriorHint"}}">
+      <i class="fa-solid fa-door-open" inert></i> {{localize "SF2E-SBATTLE.Sheet.Interior"}}</button>
+    {{/if}}
+    <button type="button" class="secondary" data-action="newBattle" data-tooltip-text="{{localize "SF2E-SBATTLE.Sheet.NewBattleHint"}}">
+      <i class="fa-solid fa-satellite-dish" inert></i> {{localize "SF2E-SBATTLE.Sheet.NewBattle"}}</button>
+    {{/if}}{{/if}}
+    {{#if isGM}}
+    <button type="button" class="secondary" data-action="bypassDamage" data-tooltip-text="{{localize "SF2E-SBATTLE.Sheet.BypassingHint"}}">
+      <i class="fa-solid fa-burst" inert></i> {{localize "SF2E-SBATTLE.Sheet.Bypassing"}}</button>
+    {{/if}}
+    {{#unless player}}
+    <button type="button" class="secondary" data-action="openSystemSheet" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.NPCSheetHint"}}">
+      <i class="fa-solid fa-pen-to-square" inert></i> {{localize "SF2E-SBATTLE.Sheet.NPCSheet"}}</button>
+    {{/unless}}
+  </div>
+</header>

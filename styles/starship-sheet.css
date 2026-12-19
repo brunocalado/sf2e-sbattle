@@ -1,0 +1,466 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+.sf2e-sbattle.starship-sheet {
+  --chamfer: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  /* Gauge cells: the track shows every cell, the fill paints over the ones still left */
+  --cells: repeating-linear-gradient(90deg, transparent 0 6px, var(--bg-app) 6px 8px);
+
+  .window-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    overflow-y: auto;
+    background-color: var(--bg-app);
+    background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--text-2);
+    font-family: var(--font-text);
+    font-size: 14px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    border: none;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-1);
+    font-family: var(--font-text);
+
+    &:focus { border-color: var(--border-strong); box-shadow: none; outline: 1px solid var(--accent); }
+  }
+
+  input:is([type="number"], [inputmode="numeric"]) { font-family: var(--font-data); text-align: center; }
+
+  /* Content only: the window header's controls draw their icon in Font Awesome on the button itself,
+     so a font set here would blank them. :where() keeps the specificity the rules below rely on */
+  :where(.window-content) button {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-1);
+    font-family: var(--font-text);
+    font-size: 13px;
+
+    &:hover { border-color: var(--text-4); box-shadow: none; }
+    /* Unavailable reads as an empty dashed outline, not as dim text: the label stays easy to read */
+    &:disabled { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-2); cursor: not-allowed; }
+  }
+
+  :where(.window-content) button.icon { width: 28px; height: 28px; padding: 0; border-color: transparent; background: none; color: var(--text-3); }
+
+  .empty { margin: 0; color: var(--text-3); font-size: 13px; }
+
+  /* Header */
+  .ship-header {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: start;
+    padding: 14px;
+    background: var(--brackets), var(--plating), var(--plate-gradient);
+    border: 1px solid var(--border-divider);
+    border-radius: 6px;
+    box-shadow: var(--sheen);
+  }
+
+  /* On an enemy's directory sheet while its unlinked token fights: a note across the header */
+  .template-banner {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-size: 13px;
+
+    span { flex: 1; }
+  }
+
+  .ship-portrait { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--border); border-radius: 4px; }
+
+  .ship-name {
+    height: 36px;
+    margin-bottom: 10px;
+    background: transparent;
+    border-color: transparent;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 600;
+
+    &:hover { border-color: var(--border); }
+  }
+
+  .ship-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    span { color: var(--text-3); font-family: var(--font-data); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; }
+    input[type="number"] { width: 64px; }
+  }
+
+  .field-wide { flex: 1 1 160px; }
+
+  .ship-kind { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+  .kind-badge {
+    padding: 3px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  /* Hull and Shield bars: the dominant element of the sheet */
+  .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  /* Corner brackets, then the plating, over a gradient that is lighter at the top */
+  .bar-block {
+    padding: 12px 14px;
+    background: var(--brackets), var(--plating), var(--plate-gradient);
+    border: 1px solid var(--border-divider);
+    border-radius: 6px;
+    box-shadow: var(--sheen);
+  }
+
+  .bar-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .bar-values {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-4);
+
+    input { width: 56px; height: 30px; font-size: 18px; }
+  }
+
+  .bar {
+    height: 16px;
+    overflow: hidden;
+    background: repeating-linear-gradient(90deg, var(--bg-raised) 0 6px, var(--bg-app) 6px 8px);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 4px var(--bg-app);
+  }
+
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+
+  .hull .bar-fill {
+    background: var(--cells), linear-gradient(180deg, color-mix(in srgb, var(--danger) 60%, var(--text-1)) 0%, var(--danger) 50%, color-mix(in srgb, var(--danger) 70%, var(--bg-app)) 100%);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--danger) 45%, transparent);
+  }
+
+  .shield .bar-fill {
+    background: var(--cells), linear-gradient(180deg, color-mix(in srgb, var(--shield) 60%, var(--text-1)) 0%, var(--shield) 50%, color-mix(in srgb, var(--shield) 70%, var(--bg-app)) 100%);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--shield) 45%, transparent);
+  }
+
+  .bar-values input, .stat-tile input:is([type="number"], [inputmode="numeric"]) { text-shadow: 0 0 10px color-mix(in srgb, var(--text-1) 30%, transparent); }
+
+  /* Stat tiles are highlight elements, so they carry the chamfer */
+  .stat-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    /* A line along the cut corner and the top edge, then the plating, over the tile's gradient */
+    background:
+      linear-gradient(225deg, transparent 0 11.3px, var(--fill-planned) 11.3px 12.8px, transparent 12.8px),
+      linear-gradient(var(--fill-planned), var(--fill-planned)) top left / calc(100% - 16px) 2px no-repeat,
+      var(--plating),
+      linear-gradient(180deg, var(--bg-raised) 0%, var(--bg-card) 60%, color-mix(in srgb, var(--bg-card) 55%, var(--bg-app)) 100%);
+    background-origin: border-box;
+    border: 1px solid var(--border);
+    box-shadow: var(--sheen);
+    clip-path: var(--chamfer);
+
+    /* Saves are signed text fields ("+8"); the other tiles are number fields */
+    input:is([type="number"], [inputmode="numeric"]) { width: 100%; height: 34px; border-color: transparent; background: transparent; font-size: 22px; }
+    .unit { color: var(--text-2); font-family: var(--font-data); font-size: 11px; }
+
+    /* The value an effect gives now, beside the stored one in the input, with what changed it. A tile is
+       about 107 px wide, so a long reason wraps */
+    .now {
+      max-width: 100%;
+      text-align: center;
+      white-space: normal;
+      padding: 1px 7px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      color: var(--text-1);
+      font-family: var(--font-data);
+      font-size: 12px;
+    }
+  }
+
+  .tile-label {
+    height: 16px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .save .tile-label {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    line-height: 16px;
+
+    &:hover { color: var(--text-1); }
+  }
+
+  .enemy-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+  /* An enemy Strike and its range in zones, which the GM's enemy bar checks */
+  .strike-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+
+  .strike {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    min-width: 0;
+    padding: 6px 10px;
+
+    .mod { font-family: var(--font-data); }
+    .damage { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
+  }
+
+  .strike-range {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 11px;
+
+    input { width: 44px; }
+  }
+
+  .ability { margin: 0 0 4px; color: var(--text-2); }
+
+  /* Stations, bays and status share the defense block's plating */
+  .ship-stations, .ship-bays, .ship-status {
+    padding: 14px;
+    background: var(--brackets), var(--plating), var(--plate-gradient);
+    border: 1px solid var(--border-divider);
+    border-radius: 6px;
+    box-shadow: var(--sheen);
+  }
+
+  .ship-bays[hidden] { display: none; }
+
+  .count { color: var(--text-2); }
+
+  .station-table { display: flex; flex-direction: column; gap: 4px; }
+
+  .station-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) 110px minmax(0, 2fr) 156px 28px;
+    gap: 10px;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 8px;
+    /* A smaller plate on the panel: grain and a short gradient, no corner marks */
+    background: var(--plating), linear-gradient(180deg, var(--bg-raised) 0%, var(--bg-card) 70%);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--sheen);
+
+    &.head {
+      min-height: 0;
+      background: none;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--text-2);
+      font-family: var(--font-data);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+  }
+
+  .no-grade .station-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr) 156px 28px; }
+
+  /* A gunnery's weapon, under its station row: damage dice and tracking follow the grade */
+  .weapon-row {
+    display: flex;
+    flex-wrap: wrap;
+    /* Bottom-aligned, so the fields without a label sit on the line of the labelled ones */
+    align-items: flex-end;
+    gap: 6px 8px;
+    margin: -2px 0 2px 16px;
+    padding: 6px 8px;
+    /* Recessed under its station's plate */
+    background: var(--plating), color-mix(in srgb, var(--bg-app) 60%, transparent);
+    border-left: 2px solid var(--border-strong);
+    border-radius: 0 4px 4px 0;
+    box-shadow: inset 0 2px 4px var(--bg-app);
+    color: var(--text-2);
+    font-size: 13px;
+
+    input, select { width: auto; height: 26px; font-size: 13px; }
+    .weapon-name { flex: 1 1 140px; }
+    /* The traits field takes the rest of its line; its input fills the field */
+    .field-wide { flex: 1 1 200px; }
+    .weapon-traits { width: 100%; }
+    .weapon-range input { width: 52px; }
+    .weapon-range { display: inline-flex; align-items: center; gap: 4px; }
+    .line-break { flex-basis: 100%; height: 0; }
+    .weapon-damage { color: var(--text-1); font-family: var(--font-data); font-size: 12px; }
+    button { flex: 0 0 auto; width: auto; height: 26px; padding: 0 10px; }
+    button.icon { width: 28px; padding: 0; }
+    /* As tall as the fields beside it, with the switch's own padding */
+    button.switch { padding: 0 10px 0 6px; }
+
+    /* A conflict the GM should fix: the warning colour, always with its icon and left border */
+    .weapon-warning {
+      flex-basis: 100%;
+      margin: 0;
+      padding: 4px 8px;
+      background: var(--bg-card);
+      border-left: 2px solid var(--warning);
+      color: var(--warning);
+      font-size: 13px;
+    }
+  }
+
+  .station-name { color: var(--text-1); }
+  /* Always on its own line under the label, whatever the label's width. */
+  .station-id { display: block; color: var(--text-3); font-family: var(--font-data); font-size: 11px; }
+  .station-grade { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
+  .fixed { color: var(--text-4); text-align: center; }
+
+  /* During a battle the setup controls fold into a closed Configuration: the add-station row inside
+     it, and while it is closed, each station's remove button and weapon editor too. */
+  details.configuration {
+    margin-top: 10px;
+
+    > summary {
+      cursor: pointer;
+      color: var(--text-3);
+      font-family: var(--font-data);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hint { margin: 6px 0 0; color: var(--text-3); font-size: 13px; }
+  }
+
+  .ship-kind details.configuration {
+    margin-top: 0;
+    text-align: right;
+
+    > button { display: block; margin: 8px 0 0 auto; }
+  }
+
+  .ship-stations.in-battle:has(> details.configuration:not([open])) {
+    [data-action="removeStation"] { visibility: hidden; }
+    .weapon-row { display: none; }
+  }
+
+  .add-station {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+
+    select { flex: 1; }
+    button { flex: 0 0 auto; width: auto; padding: 0 12px; }
+  }
+
+  /* Expansion bays */
+  .bay-count { width: 56px; height: 24px; font-size: 13px; }
+  .bay-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  /* Status: read-only, lit only when the condition holds */
+  .status-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 13px;
+
+    &.on { border-color: var(--danger); color: var(--danger); }
+
+    /* GM override of the number: no rule runs */
+    .step {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin: 0 2px;
+      padding: 0;
+      border-radius: 3px;
+      font-family: var(--font-data);
+      font-size: 14px;
+      line-height: 1;
+    }
+  }
+
+  .jump-start {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+
+    button { flex: 0 0 auto; width: auto; height: 24px; padding: 0 10px; }
+  }
+}

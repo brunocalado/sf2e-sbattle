@@ -1,0 +1,92 @@
+# SF2e Starship Battle
+
+In Starfinder Tech Core, a starship battle puts every character at a station while the ships move between the zones of a sensor map. Run by hand, the GM has to track each ship's zone, heading and Shield Points, what is in range, and which stations are malfunctioning.
+
+SF2e Starship Battle runs that battle in Foundry. The crew stand on the starship's interior map, each token on its station, and a bar above the hotbar shows that station's actions. A sensor panel shows the ships in their zones, and the GM's client checks every action, applies the damage and posts it to chat.
+
+![A starship battle: ships trade beams on the sensor panel, the screen flashes red and shakes, and an enemy fighter is destroyed](docs/battle.webp)
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
+
+The module is in alpha. Its data and scenes may change between versions, and a world set up with an older version may need its starships and interior made again.
+
+## What it adds
+
+### Starships
+
+The GM makes starships with the **Create Starship** button in the Actors directory. A player starship starts from one of the three Tech Core frames (Bulwark, Explorer, Skirmisher) and a level. An enemy starship starts from its stat block, and its Strikes and abilities are edited in the system's NPC sheet. A starship is an NPC with the `starship` trait, so the system's targeting, attacks and damage work on it as they are. Starship hazards from a compendium need no setup.
+
+The starship sheet shows Hull and Shield Points, AC, saves you click to roll, Speed and sensor range, the battle stations with their grade and malfunction switch, each gunnery's weapon, the expansion bays and the starship's status.
+
+A player starship has an interior: any scene you built, or the ready-made deck that **Default interior** creates. The module adds a Region for each battle station, and a crew token standing in one helms that station. **Starship Battle** in the Scenes directory copies the interior into a battle scene, places the ships on the sensor map and the crew on their stations, fills the generator's Shield Points and creates the combat.
+
+### The sensor panel
+
+The sensor panel docks on screen in the book's two layouts, 15 zones vertical or 12 horizontal. It shows each ship's zone and heading, the player starship's sensor range, the current combatant and your target. Clicking a ship targets its token. The GM drags ships between zones and double-clicks one to reverse its heading. The **+** button adds an enemy starship or a hazard to a battle that is already running.
+
+Anyone can drag the panel by its header, and each screen remembers its own place.
+
+### The station bar
+
+The station bar sits above the hotbar and shows the actions of the station your token helms. When an action can't be used, the bar says why.
+
+| Station | Actions |
+|---|---|
+| Pilot's Console | Boost Thrusters, Evade, Change Heading |
+| Generator | Generate Shields |
+| Gunnery | Fire (one button per multiple attack penalty step), Lock On |
+| Scanners | Seek Starships, Target Lock, Scan Target (tactical grade) |
+| Any station | Repair Station, while the station is malfunctioning |
+| Generator, Scanners, Magic Conduit | Jump Start, while the starship is inoperable |
+
+While initiative is rolled and before the GM begins the combat, each crew member at the Pilot's Console, a Gunnery or the Scanners can take one free action from their exploration activity, once per battle: Evade for the pilot, Lock On for a gunner, Seek Starships or Scan Target (tactical grade) at the Scanners.
+
+On an enemy starship's turn, the GM's station bar shows that ship's Strikes, movement and abilities. The GM can also add a crew member who arrives late to a station, or take one out. The bar can be dragged by the grip on its top edge.
+
+### Damage and effects
+
+Damage spends Shield Points first, unless it is bypassing. A player starship at 0 Hull Points becomes compromised and inoperable, its battle stations malfunction, and it gets a hull integrity turn in initiative with a flat check each round. At compromised 10 it is destroyed. An enemy starship at 0 Hull Points is marked defeated. Each change goes to chat with GM buttons for **+1 compromised** and **Undo**.
+
+Strikes, shield hits, hull hits, thrusters, scans and locks play an effect and a sound on the sensor panel for every connected client. A compromised player starship shows a red alert: a glow around the whole screen. The **Reduce effects** client setting turns off the shakes, the flashes, the red alert's pulse and the slow drift of the panel's stars, and **Sound effects** turns off the module's sounds.
+
+Two more client settings concern the screen. **Station labels** shows each station's name on the map and who helms it. **Reset HUD positions** docks the sensor panel and the station bar again after they were dragged.
+
+## How to run a battle
+
+1. Create a player starship and its enemies.
+2. Give the player starship an interior scene, once.
+3. Click **Starship Battle**, place the ships, assign the crew, and start.
+4. Let the crew take their opening actions while initiative is rolled, then begin the combat.
+5. Crew members act from the station bar, and everyone targets on the sensor panel.
+
+A Game Master must be connected during a battle, because the GM's client checks and applies every station action. The full guide, with the damage rules and troubleshooting, is in [Running a Starship Battle](docs/WIKI.md).
+
+## Not automated yet
+
+Boost Battle Station, Hack Comms, Area Fire and Auto-Fire, actions above commercial grade other than Scan Target, drone console and magic conduit actions, starship spells, and actions granted by upgrades. Run these by hand at the table. **Other action…** on the station bar posts one of them to chat with its cost and, if it needs one, a skill check.
+
+## Installation
+
+Install it from the Foundry VTT module browser, or use this manifest link:
+
+```
+https://raw.githubusercontent.com/brunocalado/sf2e-sbattle/main/module.json
+```
+
+It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, and the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later.
+
+## License
+
+The module's code is licensed under the GNU General Public License version 3. The ORC License and Paizo's Community Use Policy below cover only the Paizo material the module uses: the Starfinder Tech Core rules it automates and the Paizo names and terms it mentions. They do not apply to the code.
+
+The default interior's map and its walls are © 2026 Mestre Digital, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The fonts are under the SIL Open Font License 1.1. Most of the sounds are CC0, by Kenney, rubberduck, NHMWretched and Tim_Verberne; the others were made for this module. Every asset, with its source and license, is listed in [docs/ASSETS.md](docs/ASSETS.md).
+
+The game rules come from Starfinder Tech Core and are used under the ORC License.
+
+ORC Notice: This product is licensed under the ORC License located at the Library of Congress at TX 9-307-067 and available online at various locations including [paizo.com/orclicense](https://paizo.com/orclicense), [azoralaw.com/orclicense](https://azoralaw.com/orclicense), and others. All warranties are disclaimed as set forth therein.
+
+*Starfinder Tech Core* © 2026 Paizo Inc. Authors: James Abendroth, Alexander Augunas, Kate Baker, James Beck, Vishesh Bhartiya, Harry Bigle, Joseph Blomquist, Tineke Bolleman, Jessica Catalan, Brite Cheney, John Curtin, Alison Cybe, Kim Frandsen, Sasha Laranoa Harving, Dustin Knight, Derry Luttrell, Mahpiya, Randal Meyer, Solomon St. John, Tony Saunders, Abbey Schnell, Sam W Tennyson, Aras Yazgan.
+
+SF2e Starship Battle uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy ([paizo.com/licenses/communityuse](https://paizo.com/licenses/communityuse)). We are expressly prohibited from charging you to use or access this content. SF2e Starship Battle is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.com](https://paizo.com).
+
+To contact the author, open an issue at [github.com/brunocalado/sf2e-sbattle](https://github.com/brunocalado/sf2e-sbattle/issues).

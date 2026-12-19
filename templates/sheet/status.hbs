@@ -1,0 +1,19 @@
+<section class="ship-status" {{#unless player}}hidden{{/unless}}>
+  <h3>{{localize "SF2E-SBATTLE.Sheet.Status"}}</h3>
+  <div class="status-list">
+    <span class="status{{#if conditions.compromised}} on{{/if}}">{{localize "SF2E-SBATTLE.Sheet.Compromised"}}
+      {{#if isGM}}<button type="button" class="step" data-action="stepCondition" data-condition="compromised" data-delta="-1" aria-label="{{localize "SF2E-SBATTLE.Sheet.LowerCompromised"}}" {{#unless conditions.compromised}}disabled{{/unless}}>−</button>{{/if}}
+      <b>{{conditions.compromised}}</b>
+      {{#if isGM}}<button type="button" class="step" data-action="stepCondition" data-condition="compromised" data-delta="1" aria-label="{{localize "SF2E-SBATTLE.Sheet.RaiseCompromised"}}" {{#if destroyed}}disabled{{/if}}>+</button>{{/if}}</span>
+    <span class="status{{#if conditions.wrecked}} on{{/if}}">{{localize "SF2E-SBATTLE.Sheet.Wrecked"}}
+      {{#if isGM}}<button type="button" class="step" data-action="stepCondition" data-condition="wrecked" data-delta="-1" aria-label="{{localize "SF2E-SBATTLE.Sheet.LowerWrecked"}}" {{#unless conditions.wrecked}}disabled{{/unless}}>−</button>{{/if}}
+      <b>{{conditions.wrecked}}</b>
+      {{#if isGM}}<button type="button" class="step" data-action="stepCondition" data-condition="wrecked" data-delta="1" aria-label="{{localize "SF2E-SBATTLE.Sheet.RaiseWrecked"}}">+</button>{{/if}}</span>
+    <span class="status{{#if conditions.offKilter}} on{{/if}}">{{localize "SF2E-SBATTLE.Sheet.OffKilter"}}</span>
+    <span class="status{{#if conditions.inoperable}} on{{/if}}">{{localize "SF2E-SBATTLE.Sheet.Inoperable"}}</span>
+  </div>
+  {{#if jumpStart}}
+  <p class="jump-start">{{localize "SF2E-SBATTLE.Sheet.JumpStartLast" minutes=jumpStart.minutes outcome=jumpStart.outcome}}
+    {{#if isGM}}<button type="button" class="secondary" data-action="clearJumpStart">{{localize "SF2E-SBATTLE.Sheet.Clear"}}</button>{{/if}}</p>
+  {{/if}}
+</section>

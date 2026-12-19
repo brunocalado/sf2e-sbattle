@@ -1,0 +1,119 @@
+<div class="station-groups">
+  <div class="bar-grip" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.DragHint"}}" aria-hidden="true"></div>
+  {{#if viewAs}}
+  <div class="view-row">
+  <label class="view-as"><span>{{localize "SF2E-SBATTLE.Bar.ViewAs"}}</span>
+    <select data-view-as aria-label="{{localize "SF2E-SBATTLE.Bar.ViewAs"}}">
+      {{#each viewAs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select></label>
+  {{#if roster}}
+  <button type="button" class="icon" data-action="addCrew" aria-label="{{localize "SF2E-SBATTLE.Bar.AddCrew"}}"
+          data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.AddCrew"}}"><i class="fa-solid fa-user-plus" inert></i></button>
+  <button type="button" class="icon" data-action="removeCrew" {{#unless roster.remove}}disabled{{/unless}} aria-label="{{localize "SF2E-SBATTLE.Bar.RemoveCrew"}}"
+          data-tooltip-text="{{#if roster.remove}}{{localize "SF2E-SBATTLE.Bar.RemoveCrew"}}{{else}}{{localize "SF2E-SBATTLE.Bar.RemoveCrewChoose"}}{{/if}}"><i class="fa-solid fa-user-minus" inert></i></button>
+  {{/if}}
+  </div>
+  {{/if}}
+  {{#each groups}}
+  <section class="station-group{{#if current}} current{{/if}}" data-token-uuid="{{tokenUuid}}" data-station-id="{{stationId}}" data-key="{{key}}">
+    <header class="station-head">
+      <span class="marker"></span>
+      {{#if foldable}}
+      <button type="button" class="station-title fold" data-action="toggleGroup" aria-expanded="{{#if folded}}false{{else}}true{{/if}}">
+        <i class="fa-solid {{#if folded}}fa-chevron-right{{else}}fa-chevron-down{{/if}}" inert></i> {{title}}</button>
+      {{else}}<span class="station-title">{{title}}</span>{{/if}}
+      <span class="station-ship">{{ship}}</span>
+      <span class="station-grade">{{grade}}</span>
+      {{#if malfunctioning}}<span class="station-chip" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.MalfunctioningHint"}}"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SF2E-SBATTLE.Bar.Malfunctioning"}}</span>{{/if}}
+      {{#if shields}}<span class="station-shields">{{localize "SF2E-SBATTLE.Bar.Shields" value=shields.value max=shields.max}}</span>{{/if}}
+      <span class="station-who">{{localize "SF2E-SBATTLE.Bar.HelmedBy" who=who}}</span>
+      <button type="button" class="focus" data-action="focusStation" aria-label="{{localize "SF2E-SBATTLE.Bar.FocusStation"}}"
+              data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.FocusStation"}}"><i class="fa-solid fa-crosshairs" inert></i></button>
+    </header>
+    {{#unless folded}}
+    {{#if weapon}}
+    <div class="station-weapon">
+      {{#if weapon.missing}}<span class="weapon-stats">{{weapon.missing}}</span>{{else}}
+      <span class="weapon-name">{{weapon.name}}</span>
+      <span class="weapon-stats">{{weapon.stats}}</span>
+      {{#each weapon.variants}}
+      <button type="button" class="act fire{{#if ../weapon.overridable}} overridable{{/if}}" data-action="fire" data-variant="{{index}}"
+              {{#if ../weapon.disabled}}disabled data-tooltip-text="{{../weapon.tooltip}}"{{/if}}
+              {{#if ../weapon.overridable}}data-overridable="true" data-reasons="{{../weapon.tooltip}}" data-tooltip-text="{{../weapon.tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{label}}</button>
+      {{/each}}
+      {{#if weapon.notReady}}<span class="weapon-stats">{{weapon.notReady}}</span>{{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
+    <div class="station-actions">
+      {{#each actions}}
+      <span class="action">
+        <button type="button" class="act{{#if overridable}} overridable{{/if}}{{#if advised}} advised{{/if}}" data-action="stationAction" data-id="{{id}}"
+                {{#if opening}}data-opening="true"{{/if}} {{#if actions}}data-actions="{{actions}}"{{/if}} {{#if skill}}data-skill="{{skill}}"{{/if}} {{#if dc}}data-dc="{{dc}}"{{/if}}
+                {{#if disabled}}disabled data-tooltip-text="{{tooltip}}"{{/if}}
+                {{#if overridable}}data-overridable="true" data-reasons="{{tooltip}}" data-tooltip-text="{{tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}
+                {{#if advised}}data-tooltip-text="{{tooltip}}"{{/if}}>
+          {{#if advised}}<i class="fa-solid fa-triangle-exclamation advice" inert></i>{{/if}}{{label}} <span class="cost">{{cost}}</span>
+        </button>
+        {{#each choices}}
+        <select class="choice" data-choice="{{name}}" data-action-id="{{../id}}" aria-label="{{../label}} {{name}}" {{#if ../disabled}}disabled{{/if}}>
+          {{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        {{/each}}
+        {{#if stepper}}
+        <span class="stepper">
+          <button type="button" data-action="step" data-delta="-1" aria-label="{{localize "SF2E-SBATTLE.Bar.FewerZones"}}" {{#unless stepper.fewer}}disabled{{/unless}}>−</button>
+          <span class="stepper-value" data-zones="{{stepper.zones}}">{{stepper.zones}}</span>
+          <button type="button" data-action="step" data-delta="1" aria-label="{{localize "SF2E-SBATTLE.Bar.MoreZones"}}" {{#unless stepper.more}}disabled{{/unless}}>+</button>
+          <span class="stepper-unit">{{localize "SF2E-SBATTLE.Bar.Zones"}}</span>
+        </span>
+        {{/if}}
+      </span>
+      {{/each}}
+      <button type="button" class="act other" data-action="otherAction">{{localize "SF2E-SBATTLE.Bar.OtherAction"}}</button>
+    </div>
+    <p class="station-reason{{#if fixable}} fixable{{/if}}" {{#if reason}}data-tooltip-text="{{reason}}"{{/if}}>{{reason}}</p>
+    {{#if empty}}<p class="station-note">{{localize "SF2E-SBATTLE.Bar.NotAutomated"}}</p>{{/if}}
+    {{#if scanners}}<p class="station-note station-recorded" {{#if recorded}}data-tooltip-text="{{recorded}}"{{/if}}>{{recorded}}</p>{{/if}}
+    {{#if crewWarning}}<p class="station-warn">{{crewWarning}}</p>{{/if}}
+    {{/unless}}
+  </section>
+  {{/each}}
+  {{#if enemy}}
+  <section class="station-group enemy-group{{#if enemy.current}} current{{/if}}" data-enemy-uuid="{{enemy.tokenUuid}}">
+    <header class="station-head">
+      <span class="marker"></span>
+      <span class="station-title">{{enemy.title}}</span>
+      <span class="station-ship">{{localize "SF2E-SBATTLE.Bar.EnemyStarship"}}</span>
+    </header>
+    {{#each enemy.strikes}}
+    <div class="station-weapon">
+      <span class="weapon-name">{{label}}</span>
+      <span class="weapon-stats">{{stats}}</span>
+      {{#each variants}}
+      <button type="button" class="act fire{{#if ../block}} overridable{{/if}}" data-action="enemyStrike" data-index="{{../index}}" data-variant="{{n}}"
+              {{#if ../block}}data-overridable="true" data-reasons="{{../block}}" data-tooltip-text="{{../block}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{label}}</button>
+      {{/each}}
+    </div>
+    {{/each}}
+    <div class="station-actions">
+      {{#if enemy.move}}
+      <span class="action">
+        <button type="button" class="act" data-action="enemyMove">{{localize "SF2E-SBATTLE.Bar.MoveAlongHeading"}}</button>
+        <span class="stepper">
+          <button type="button" data-action="enemyStep" data-delta="-1" aria-label="{{localize "SF2E-SBATTLE.Bar.FewerZones"}}" {{#unless enemy.move.fewer}}disabled{{/unless}}>−</button>
+          <span class="stepper-value" data-zones="{{enemy.move.zones}}">{{enemy.move.zones}}</span>
+          <button type="button" data-action="enemyStep" data-delta="1" aria-label="{{localize "SF2E-SBATTLE.Bar.MoreZones"}}" {{#unless enemy.move.more}}disabled{{/unless}}>+</button>
+          <span class="stepper-unit">{{localize "SF2E-SBATTLE.Bar.Zones"}}</span>
+        </span>
+      </span>
+      {{/if}}
+      {{#if enemy.canTurn}}<button type="button" class="act" data-action="enemyTurn">{{localize "SF2E-SBATTLE.Bar.ChangeHeading"}}</button>{{/if}}
+      {{#each enemy.abilities}}
+      <button type="button" class="act" data-action="enemyAbility" data-item-id="{{id}}" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.PostToChat"}}">{{name}}</button>
+      {{/each}}
+    </div>
+    {{#if enemy.strikes.length}}<p class="station-reason" {{#if enemy.reason}}data-tooltip-text="{{enemy.reason}}"{{/if}}>{{enemy.reason}}</p>{{/if}}
+  </section>
+  {{/if}}
+</div>

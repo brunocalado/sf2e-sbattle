@@ -1,0 +1,66 @@
+<div class="battle-body">
+<div class="battle-setup">
+  <section class="row-block">
+    <h3>{{localize "SF2E-SBATTLE.Dialog.SensorMap"}} <span class="source">{{localize "SF2E-SBATTLE.Dialog.Source"}}</span></h3>
+    {{!-- The ids give the keyboard focus back to the radio that had it, not to the first of their name, after a render --}}
+    <div class="layout-choice" role="radiogroup" aria-label="{{localize "SF2E-SBATTLE.Dialog.SensorMap"}}">
+      <label class="choice{{#if vertical}} on{{/if}}"><input type="radio" id="sbattle-zones-15" name="zones" value="15" {{checked vertical}}>
+        <span class="layout-glyph vertical" aria-hidden="true"></span>{{localize "SF2E-SBATTLE.Dialog.Vertical"}}</label>
+      <label class="choice{{#unless vertical}} on{{/unless}}"><input type="radio" id="sbattle-zones-12" name="zones" value="12" {{checked horizontal}}>
+        <span class="layout-glyph horizontal" aria-hidden="true"></span>{{localize "SF2E-SBATTLE.Dialog.Horizontal"}}</label>
+    </div>
+  </section>
+
+  <section class="row-block">
+    <h3>{{localize "SF2E-SBATTLE.Dialog.PlayerStarship"}}</h3>
+    {{#if starships.length}}
+    <div class="ship-row">
+      <select name="starship">{{#each starships}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+      <label class="zone">{{localize "SF2E-SBATTLE.Dialog.Zone"}} <input type="number" name="ship.zone" value="{{ship.zone}}" min="1" max="{{zones}}" step="1"></label>
+      <button type="button" class="heading" data-action="flipHeading" data-tooltip-text="{{localize "SF2E-SBATTLE.Dialog.ReverseHeading"}}">{{ship.arrow}}</button>
+    </div>
+    {{/if}}
+  </section>
+
+  <section class="row-block">
+    <h3>{{localize "SF2E-SBATTLE.Dialog.Enemies"}}</h3>
+    <div class="enemy-drop">
+      {{#each enemies}}
+      <div class="ship-row enemy" data-key="{{key}}">
+        <img src="{{img}}" alt="">
+        <span class="name">{{name}}{{#if hazard}} <span class="tag">{{localize "SF2E-SBATTLE.Dialog.Hazard"}}</span>{{/if}}</span>
+        <label class="zone">{{localize "SF2E-SBATTLE.Dialog.Zone"}} <input type="number" name="enemies.{{key}}.zone" value="{{zone}}" min="1" max="{{../zones}}" step="1"></label>
+        <button type="button" class="heading" data-action="flipHeading" {{#if hazard}}disabled data-tooltip-text="{{localize "SF2E-SBATTLE.Dialog.NoHeading"}}"{{else}}data-tooltip-text="{{localize "SF2E-SBATTLE.Dialog.ReverseHeading"}}"{{/if}}>{{arrow}}</button>
+        <button type="button" class="icon" data-action="removeEnemy" data-tooltip-text="{{localize "SF2E-SBATTLE.Dialog.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      {{/each}}
+      <p class="hint">{{localize "SF2E-SBATTLE.Dialog.DropHint"}}</p>
+    </div>
+    <button type="button" class="add-enemy" data-action="pickEnemy"><i class="fa-solid fa-plus" inert></i> {{localize "SF2E-SBATTLE.Dialog.AddEnemy"}}</button>
+  </section>
+
+  <section class="row-block">
+    <h3>{{localize "SF2E-SBATTLE.Dialog.Crew"}}</h3>
+    {{#each crew}}
+    <div class="ship-row crew">
+      <img src="{{img}}" alt="">
+      <span class="name">{{name}}</span>
+      {{#if sharedWith}}<i class="fa-solid fa-triangle-exclamation shared" role="img" aria-label="{{sharedWith}}" data-tooltip-text="{{sharedWith}}"></i>{{/if}}
+      <select name="crew.{{id}}">
+        <option value="">{{localize "SF2E-SBATTLE.Dialog.NoStation"}}</option>
+        {{#each stations}}<option value="{{id}}" title="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    {{else}}
+    <p class="hint">{{localize "SF2E-SBATTLE.Dialog.NoCharacters"}}</p>
+    {{/each}}
+    {{#each shared}}<p class="hint"><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</p>{{/each}}
+  </section>
+</div>
+
+<footer class="battle-footer">
+  {{#if blocked}}<p class="blocked">{{blocked}}</p>{{/if}}
+  <button type="button" class="start" data-action="start" {{#if blocked}}disabled{{/if}}>
+    <i class="fa-solid fa-rocket" inert></i> {{localize "SF2E-SBATTLE.Dialog.Start"}}</button>
+</footer>
+</div>

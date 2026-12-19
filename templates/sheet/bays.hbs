@@ -1,0 +1,11 @@
+<section class="ship-bays"{{#unless player}} hidden{{/unless}}>
+  {{#if player}}
+  <h3>{{localize "SF2E-SBATTLE.Sheet.ExpansionBays"}}
+    <input class="bay-count" type="number" name="{{flagPath}}.expansionBays" value="{{ship.expansionBays}}" min="0" step="1"></h3>
+  <div class="bay-list">
+    {{#each bays}}
+    <input type="text" data-bay-index="{{@index}}" value="{{this}}" placeholder="{{localize "SF2E-SBATTLE.Sheet.EmptyBay"}}">
+    {{/each}}
+  </div>
+  {{/if}}
+</section>

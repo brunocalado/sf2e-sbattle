@@ -1,0 +1,60 @@
+{
+  "id": "sf2e-sbattle",
+  "title": "SF2e Starship Battle",
+  "description": "Tactical starship combat for the Starfinder Second Edition system.",
+  "version": "0.0.1",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Mestre Digital",
+      "url": "http://youtube.com/@mestredigital",
+      "flags": {}
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "sf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "1.7.2",
+          "verified": "1.7.2"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "canvas-fx",
+        "type": "module",
+        "manifest": "https://github.com/brunocalado/canvas-fx/releases/latest/download/module.json",
+        "compatibility": {
+          "minimum": "1.2.0"
+        }
+      }
+    ]
+  },
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/base.css",
+    "styles/starship-sheet.css",
+    "styles/create-starship.css",
+    "styles/sensor-panel.css",
+    "styles/station-bar.css",
+    "styles/battle-dialog.css",
+    "styles/spectacle.css"
+  ],
+  "documentTypes": {
+    "RegionBehavior": {
+      "battleStation": {},
+      "sensorDock": {}
+    }
+  }
+}

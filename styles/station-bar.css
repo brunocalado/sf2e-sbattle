@@ -1,0 +1,213 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* Docked on <body> like the sensor panel: placed by StationActionBar#dock(), below every
+   application window. One layer above the interface (#ui-right, --z-index-app), so a chat pop-up
+   slides under the bar instead of the bar moving out of its way. */
+.sf2e-sbattle.station-bar {
+  position: fixed;
+  z-index: calc(var(--z-index-app) + 1);
+  /* One width whatever the station, so a re-render never moves a button sideways. dock() caps it
+     with max-width where the free area is narrower. */
+  width: 620px;
+  min-width: 360px;
+  padding: 10px 12px;
+  background: var(--brackets), var(--plating), var(--plate-gradient);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: var(--sheen), 0 10px 30px var(--bg-app);
+  color: var(--text-2);
+  font-family: var(--font-text);
+  font-size: 13px;
+  pointer-events: auto;
+  user-select: none;
+
+  .station-groups { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Drag to move the bar, double-click to dock it: a strip across the top edge, marked by a short bar */
+  .bar-grip {
+    display: flex;
+    justify-content: center;
+    height: 10px;
+    margin: -8px -12px -6px;
+    cursor: grab;
+
+    &::before { content: ""; width: 36px; height: 3px; margin-top: 3px; border-radius: 2px; background: var(--text-4); }
+  }
+
+  &.moving .bar-grip { cursor: grabbing; }
+
+  /* GM only: whose stations the bar shows, without controlling their token */
+  .view-row { display: flex; align-items: center; gap: 6px; }
+
+  .view-as {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    span { color: var(--text-2); font-family: var(--font-data); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; }
+    select {
+      flex: 1;
+      width: auto;
+      height: auto;
+      padding: 4px 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text-1);
+      font-family: var(--font-text);
+      font-size: 13px;
+    }
+  }
+
+  .station-group + .station-group { padding-top: 10px; border-top: 1px solid var(--border-divider); }
+
+  .station-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+
+  /* The helmed station is the bar's one amber mark */
+  /* Amber marks the group whose turn it is; any other group's mark is neutral */
+  .marker { align-self: center; width: 8px; height: 8px; background: var(--text-4); border-radius: 1px; }
+  .station-group.current { position: relative; }
+  .station-group.current .marker { background: var(--accent); }
+  .station-group.current::before { content: ""; position: absolute; inset: 0 auto 0 -8px; width: 2px; background: var(--accent); }
+  button.fold { padding: 0; background: none; border: none; }
+  button.fold:hover:not(:disabled) { background: none; }
+  button.fold i { width: 1em; color: var(--text-2); font-size: 10px; }
+  .station-title { color: var(--text-1); font-family: var(--font-heading); font-size: 14px; font-weight: 600; }
+  .station-ship { color: var(--text-2); }
+
+  .station-grade, .station-who {
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  /* The state behind every dashed button of the station; the starship sheet's switch has the same blue */
+  .station-chip {
+    padding: 1px 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--pending);
+    border-radius: 4px;
+    color: var(--pending);
+    font-size: 12px;
+
+    i { font-size: 10px; }
+  }
+
+  .station-who { margin-left: auto; padding-left: 12px; }
+  button.icon { padding: 5px 8px; color: var(--text-2); font-size: 12px; }
+  /* Pans the view back to the crew member's station */
+  button.focus { align-self: center; padding: 2px 6px; color: var(--text-2); font-size: 11px; }
+
+  /* --shield colours Shield Points only */
+  .station-shields { color: var(--shield); font-family: var(--font-data); font-size: 12px; }
+
+  /* Actions stand further apart than the parts of one action */
+  .station-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .action { display: inline-flex; align-items: center; gap: 6px; }
+  /* A skill or DC select touches the button it belongs to */
+  .action:has(> select.choice) { gap: 0; }
+  .action > .act:has(+ select.choice) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .action > select.choice { border-left: none; border-radius: 0; }
+  .action > select.choice:last-child { border-radius: 0 5px 5px 0; }
+
+  button {
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    color: var(--text-1);
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: none;
+
+    &:hover:not(:disabled) { background: var(--bg-nav-active); border-color: var(--fill-planned); }
+    /* Unavailable reads as an empty dashed outline; an action's label is quieter (.act below) but
+       stays above the minimum for text meant to be read */
+    &:disabled { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-2); cursor: not-allowed; }
+  }
+
+  /* A live action's border is one the eye can find on the plate */
+  .act { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-color: var(--text-4); }
+  /* Blocked, or blocked for the crew while a GM may Shift+click through: a dashed outline and the
+     quietest readable label (--text-3), the overridable one still live */
+  .act:disabled, .act.overridable { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-3); }
+  /* Shift held: the buttons a click would now fire past their guards look live again, still dashed */
+  &.shift-armed .act.overridable { border-color: var(--text-2); color: var(--text-1); }
+  .act:disabled .cost, .act.overridable .cost { color: var(--text-3); }
+  /* Runs on a click, but a rule check advises against it (its tooltip says which): a small mark only */
+  .act .advice { color: var(--text-2); font-size: 11px; }
+  .cost { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
+
+  .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .stepper button { width: 22px; padding: 3px 0; }
+
+  .stepper-value {
+    min-width: 1.4em;
+    color: var(--text-1);
+    font-family: var(--font-data);
+    text-align: center;
+  }
+
+  .stepper-unit { color: var(--text-2); font-family: var(--font-data); font-size: 11px; text-transform: uppercase; }
+
+  /* Skill and DC of an action the crew member rolls */
+  select.choice {
+    width: auto;
+    height: auto;
+    padding: 5px 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    color: var(--text-1);
+    font-family: var(--font-text);
+    font-size: 13px;
+
+    &:disabled { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-2); cursor: not-allowed; }
+  }
+
+  /* A gunnery's weapon and its Strike buttons, one per MAP variant */
+  .station-weapon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+  .weapon-name { color: var(--text-1); font-weight: 600; }
+  .weapon-stats { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
+  .fire { font-family: var(--font-data); font-size: 13px; }
+
+  .station-reason, .station-warn, .station-note { margin: 7px 0 0; font-size: 13px; color: var(--text-2); }
+
+  /* Blue only for what the crew can clear (a malfunction, off-kilter) */
+  .station-reason.fixable { color: var(--pending); }
+  /* Two lines, reserved even when empty: the bar is docked by its bottom, so a reason that came and
+     went would move every button above it. One longer than that is cut; its tooltip holds it whole.
+     width 0 / min-width 100% keeps the text from widening the group. */
+  .station-reason {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    width: 0;
+    min-width: 100%;
+    min-height: 2.7em;
+    line-height: 1.35;
+    overflow: hidden;
+  }
+  /* The scanners' record follows the target, so its line is reserved too */
+  .station-recorded { width: 0; min-width: 100%; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .station-warn { color: var(--text-2); }
+}

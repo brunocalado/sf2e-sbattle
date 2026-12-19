@@ -1,0 +1,40 @@
+<div class="sensor-body">
+  <header class="sensor-head" data-tooltip-text="{{localize "SF2E-SBATTLE.Panel.DragHint"}}">
+    <span class="sensor-title">{{localize "SF2E-SBATTLE.Panel.Title"}}</span>
+    {{#if isGM}}<button type="button" class="sensor-add" data-action="addShip" aria-label="{{localize "SF2E-SBATTLE.Panel.AddToBattle"}}"
+            data-tooltip-text="{{localize "SF2E-SBATTLE.Panel.AddToBattle"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+    <span class="sensor-count">{{localize "SF2E-SBATTLE.Panel.Count" count=count}}</span>
+  </header>
+  {{#if strip}}
+  <div class="ship-strip">
+    <span class="strip-name">{{strip.name}}</span>
+    <div class="strip-gauge hull"><span class="strip-label">{{localize "SF2E-SBATTLE.Panel.Hull"}}</span><span class="strip-value">{{strip.hull.value}}/{{strip.hull.max}}</span>
+      <span class="strip-bar"><i style="width: {{strip.hull.percent}}%"></i></span></div>
+    <div class="strip-gauge shields"><span class="strip-label">{{localize "SF2E-SBATTLE.Panel.Shields"}}</span><span class="strip-value">{{strip.shields.value}}/{{strip.shields.max}}</span>
+      <span class="strip-bar"><i style="width: {{strip.shields.percent}}%"></i></span></div>
+    {{#if strip.chips.length}}<div class="strip-chips">{{#each strip.chips}}<span class="chip">{{this}}</span>{{/each}}</div>{{/if}}
+  </div>
+  {{/if}}
+  <div class="sensor-zones">
+    {{!-- Not classes: "far" is one of Font Awesome's --}}
+    <div class="starfield" aria-hidden="true"><i data-layer="far"></i><i data-layer="mid"></i><i data-layer="near"></i></div>
+    {{#each zones}}
+    <div class="zone{{#if crowd}} {{crowd}}{{/if}}{{#if inRange}} in-range{{/if}}{{#if current}} current{{/if}}" data-zone="{{index}}">
+      <span class="zone-number">{{number}}</span>
+      {{#each ships}}
+      <div class="ship {{classes}}" data-token-id="{{id}}" data-action="target" data-tooltip-text="{{tooltip}}">
+        {{#if hazard}}
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="12" cy="22" r="7"/><circle cx="26" cy="14" r="5"/><circle cx="28" cy="28" r="6"/></svg>
+        {{else}}
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          {{#if shielded}}<circle class="shield-ring" cx="20" cy="20" r="19"/>{{/if}}
+          <path transform="rotate({{rotation}} 20 20)" d="M6 8 L34 20 L6 32 L12 20 Z"/>
+        </svg>
+        {{/if}}
+        {{#if bar}}<span class="ship-bar"><i class="hull" style="width: {{bar.hull}}%"></i><i class="shields" style="width: {{bar.shields}}%"></i></span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{/each}}
+  </div>
+</div>

@@ -1,0 +1,307 @@
+/*!
+ * SF2e Starship Battle
+ * 2026 https://github.com/brunocalado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
+/* Docked on <body> (or where the user dragged it), so where it sits is entirely this file's and
+   the class's #dock(). Above the interface, below every application window (those start at
+   --z-index-window). */
+.sf2e-sbattle.sensor-panel {
+  --zone-size: 40px;
+  position: fixed;
+  z-index: var(--z-index-app);
+  padding: 8px;
+  background: var(--plating), var(--plate-gradient);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: var(--sheen), 0 10px 30px var(--bg-app);
+  color: var(--text-2);
+  font-family: var(--font-text);
+  pointer-events: auto;
+  user-select: none;
+
+  &.vertical { width: 170px; }
+
+  /* While the player starship is compromised */
+  &.red-alert { border-color: var(--danger); }
+
+  .sensor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 2px 6px;
+    cursor: grab;
+  }
+
+  &.moving .sensor-head { cursor: grabbing; }
+
+  .sensor-title { color: var(--text-1); font-family: var(--font-heading); font-size: 13px; font-weight: 600; }
+
+  /* GM only: one more ship or hazard in the battle */
+  .sensor-add {
+    align-self: center;
+    width: 20px;
+    height: 20px;
+    margin: 0 8px 0 auto;
+    padding: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-size: 10px;
+    cursor: pointer;
+
+    &:hover { border-color: var(--text-4); box-shadow: none; color: var(--text-1); }
+  }
+
+  .sensor-count {
+    color: var(--text-3);
+    font-family: var(--font-data);
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  /* The player starship at a glance: Hull and Shields as on its sheet, and its conditions */
+  .ship-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 2px 6px;
+    padding: 6px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .strip-name { overflow: hidden; color: var(--text-1); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+  .strip-gauge {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 6px;
+  }
+
+  .strip-label { color: var(--text-3); font-family: var(--font-data); font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; }
+  .strip-value { color: var(--text-1); font-family: var(--font-data); font-size: 11px; text-align: right; }
+
+  .strip-bar {
+    grid-column: 1 / -1;
+    height: 4px;
+    margin-top: 2px;
+    background: var(--bg-raised);
+    border-radius: 2px;
+    overflow: hidden;
+
+    i { display: block; height: 100%; }
+  }
+
+  .hull .strip-bar i { background: var(--danger); }
+  .shields .strip-bar i { background: var(--shield); }
+
+  .strip-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .chip {
+    padding: 1px 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  &.horizontal .ship-strip { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  &.horizontal .strip-gauge { min-width: 140px; }
+
+  .sensor-zones {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  /* The sky behind the zones: three layers scripts/starfield.js draws, each 1024px longer than the
+     map and moved by that much, the length of its tile, so the loop has no seam */
+  .starfield {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+
+    i {
+      position: absolute;
+      inset: 0;
+      animation: sbattle-drift-x 240s linear infinite;
+      animation-delay: var(--star-t, 0s);
+      will-change: transform;
+    }
+
+    [data-layer="mid"] { animation-duration: 150s; }
+    [data-layer="near"] { animation-duration: 90s; }
+  }
+
+  &.horizontal .starfield i { right: -1024px; }
+  &.vertical .starfield i { bottom: -1024px; animation-name: sbattle-drift-y; }
+  /* "Reduce effects" */
+  &.still .starfield i { animation: none; }
+
+  &.vertical .sensor-zones { flex-direction: column; }
+
+  .zone {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0 solid var(--border-divider);
+
+    &.in-range { background: var(--dot-grid); }
+    /* The zone of the ship whose turn it is */
+    &.current { box-shadow: inset 0 0 0 1px var(--accent); }
+    &.drop { outline: 1px dashed var(--text-3); outline-offset: -2px; }
+  }
+
+  &.vertical .zone {
+    /* Wider than the base gap, so the rings of neighbouring markers do not touch */
+    gap: 10px;
+    height: var(--zone-size);
+    padding-left: 22px;
+    border-bottom-width: 1px;
+
+    &:last-child { border-bottom-width: 0; }
+  }
+
+  &.horizontal .zone {
+    width: var(--zone-size);
+    height: 74px;
+    /* Markers start under the zone number */
+    align-content: flex-start;
+    padding-top: 16px;
+    border-right-width: 1px;
+
+    &:last-child { border-right-width: 0; }
+  }
+
+  .zone-number {
+    position: absolute;
+    padding: 0 2px;
+    /* Solid, so no star passes behind the digits */
+    background: var(--bg-app);
+    border-radius: 2px;
+    color: var(--text-3);
+    font-family: var(--font-data);
+    font-size: 10px;
+    pointer-events: none;
+  }
+
+  &.vertical .zone-number { top: 50%; left: 6px; transform: translateY(-50%); }
+  &.horizontal .zone-number { top: 3px; left: 5px; }
+
+  .ship {
+    position: relative;
+    width: calc(min(var(--zone-size), 46px) * 0.62);
+    height: calc(min(var(--zone-size), 46px) * 0.62);
+    color: var(--text-3);
+    cursor: pointer;
+
+    svg { width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+
+    &.player { width: calc(min(var(--zone-size), 46px) * 0.85); height: calc(min(var(--zone-size), 46px) * 0.85); color: var(--text-1); }
+    &.hazard svg { fill: var(--fill-planned); stroke: var(--text-3); }
+    &.undetected { opacity: 0.4; }
+    &.dragging { opacity: 0.6; }
+    &:hover { color: var(--text-1); }
+
+    .shield-ring { fill: none; stroke: var(--shield); stroke-opacity: 0.6; }
+
+    /* Hull over shields, two hairlines under the marker, coloured as the sheet's bars */
+    .ship-bar {
+      position: absolute;
+      top: calc(100% + 1px);
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      pointer-events: none;
+
+      i { display: block; height: 2px; border-radius: 1px; }
+      .hull { background: var(--danger); }
+      .shields { background: var(--shield); }
+    }
+
+    /* Selection and current state are the only amber on the panel */
+    &.targeted::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+    }
+
+    &.current::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Out of the fight: faded, and crossed out */
+    &.defeated { opacity: 0.35; }
+    &.defeated svg { background: linear-gradient(45deg, transparent 46%, var(--text-1) 46% 54%, transparent 54%),
+      linear-gradient(-45deg, transparent 46%, var(--text-1) 46% 54%, transparent 54%); }
+  }
+
+  /* A crowded zone: smaller markers, rings drawn
+     closer so they stay off the next marker. Every size here is set by the zone's ship count in
+     SensorPanel#_prepareContext, never by the zone growing */
+  .zone.crowd, .zone.packed {
+    .ship.targeted::before { inset: -3px; }
+    .ship.current::after { inset: -4px; }
+  }
+
+  .zone.crowd {
+    gap: 7px 2px;
+    align-content: center;
+
+    .ship, .ship.player { width: 18px; height: 18px; }
+  }
+
+  &.horizontal .zone.crowd {
+    /* Two columns of two */
+    align-content: flex-start;
+    gap: 7px 3px;
+    padding-inline: 3px;
+
+    .ship, .ship.player { width: 20px; height: 20px; }
+  }
+
+  .zone.packed {
+    gap: 4px 2px;
+    align-content: center;
+
+    .ship, .ship.player { width: 11px; height: 11px; }
+    .ship-bar { gap: 0; i { height: 1px; } }
+    .ship.targeted::before { inset: -2px; }
+    .ship.current::after { inset: -2px; border-width: 1px; }
+  }
+
+  &.horizontal .zone.packed { align-content: flex-start; padding-top: 15px; }
+}
+
+@keyframes sbattle-drift-x { to { transform: translate3d(-1024px, 0, 0); } }
+@keyframes sbattle-drift-y { to { transform: translate3d(0, -1024px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf2e-sbattle.sensor-panel .starfield i { animation: none !important; }
+}
