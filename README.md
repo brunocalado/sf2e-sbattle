@@ -6,6 +6,8 @@ SF2e Starship Battle runs that battle in Foundry. The crew stand on the starship
 
 ![A starship battle: ships trade beams on the sensor panel, the screen flashes red and shakes, and an enemy fighter is destroyed](docs/battle.webp)
 
+The full battle, with sound, is on YouTube: [watch the video](https://youtu.be/iss3ExjbTnU).
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
 The module is in alpha. Its data and scenes may change between versions, and a world set up with an older version may need its starships and interior made again.
