@@ -2,7 +2,7 @@
   "id": "sf2e-sbattle",
   "title": "SF2e Starship Battle",
   "description": "Tactical starship combat for the Starfinder Second Edition system.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14"

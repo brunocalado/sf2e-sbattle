@@ -1,3 +1,7 @@
+# 0.0.2
+
+- [Changed] First version published on the Foundry VTT package listing; no functional changes since 0.0.1.
+
 # 0.0.1
 
 - [Added] Starships: a "Create Starship" button in the Actors directory (GM only) makes a player starship from one of the three Tech Core frames, or an enemy starship from its stat block. A starship is a system NPC with the starship trait.
