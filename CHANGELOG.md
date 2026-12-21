@@ -1,3 +1,7 @@
+# 0.0.3
+
+- [Changed] Release workflow: the Foundry package token is now configured, so versions are also registered on the Foundry VTT package listing.
+
 # 0.0.2
 
 - [Changed] First version published on the Foundry VTT package listing; no functional changes since 0.0.1.
