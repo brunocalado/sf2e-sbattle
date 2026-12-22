@@ -231,7 +231,10 @@ The GM can set most of these rules aside:
 
 Checks the crew member makes (Repair Station, Jump Start, Scan Target) roll on the player's own
 client with the system's dialog, modifiers and Hero Points. The bar has selects for the skill and,
-for Jump Start, the DC. Every result is posted to chat.
+for Jump Start, the DC. Every result is posted to chat. When one of these checks is rerolled (a Hero
+Point, or any other reroll), the action is resolved again with the result that counts, and the old
+card is struck through. If the starship changed in between, nothing is applied and the GM gets a
+whisper to settle it by hand.
 
 ### Firing a gunnery
 

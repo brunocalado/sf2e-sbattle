@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Fixed] Rerolling a Repair Station, Jump Start or Scan Target check (a Hero Point, or any other reroll) now resolves the action with the result that counts. If the starship changed in between, nothing is applied and the GM is told.
+
 # 0.0.3
 
 - [Changed] Release workflow: the Foundry package token is now configured, so versions are also registered on the Foundry VTT package listing.

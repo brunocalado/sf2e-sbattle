@@ -65,6 +65,8 @@ function onUpdateActor(actor, changes, options) {
   // module's message is what puts the conditions back.
   const hp = changes.system?.attributes?.hp?.value;
   if (hp === undefined || options.damageUndo) return;
+  // Nor is a reroll's restore a repair: it brings the conditions of that moment with it.
+  if (options[MODULE_ID]?.restored) return;
   // An enemy's Hull Points edited by hand to 0 (an unlinked token's sheet fires this too): the system
   // marks defeat only inside its own applyDamage, which sets damageTaken. Its Actor#_onUpdate clears
   // a defeat on every rise above 0, healing and hand edits alike, on the updating user's client:
@@ -354,6 +356,21 @@ async function removeHullCombatants(actor) {
     await keepingTurn(combat, () => combatant.delete({ turnEvents: false }));
   }
 }
+
+/**
+ * Put back what a station action changed, before a reroll of its check resolves it again. `hull` is
+ * the hull combatants of that moment, as [combat id, data]: one that left initiative since returns
+ * as it was, with the initiative it had.
+ */
+export const restoreStarship = (actor, update, hull = []) => serial(async () => {
+  await actor.update(update, { [MODULE_ID]: { restored: true } });
+  await syncInoperable(actor);
+  for (const [combatId, data] of hull) {
+    const combat = game.combats.get(combatId);
+    if (!combat || combat.combatants.has(data._id)) continue;
+    await keepingTurn(combat, () => combat.createEmbeddedDocuments("Combatant", [data], { keepId: true, turnEvents: false }));
+  }
+});
 
 async function defeatHull(actor) {
   const defeated = [];

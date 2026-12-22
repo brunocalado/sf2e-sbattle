@@ -211,3 +211,7 @@
   .station-recorded { width: 0; min-width: 100%; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .station-warn { color: var(--text-2); }
 }
+
+/* A station action's chat card that a reroll replaced. The chat has its own light and dark themes and
+   none of the module's tokens, so it is faded rather than coloured. */
+.chat-message .sbattle-superseded > :not(.sbattle-superseded-note) { opacity: 0.55; text-decoration: line-through; }

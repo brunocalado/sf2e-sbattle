@@ -311,7 +311,11 @@
       "SeekNoneHidden": "none.",
       "FreeOpening": "free (opening)",
       "GMOverride": "GM override: {reasons}",
-      "TakenAnyway": "Taken anyway: {reasons}"
+      "TakenAnyway": "Taken anyway: {reasons}",
+      "Rerolled": "Rerolled: {old} → {new}.",
+      "RerolledSame": "Rerolled: {outcome}. Nothing changes.",
+      "RerolledByHand": "{who} rerolled {action}: {old} → {new}. The starship changed since, so nothing was applied; settle it by hand.",
+      "Superseded": "Rerolled: see the newer card."
     },
     "Bar": {
       "DragHint": "Drag to move · double-click to dock",
