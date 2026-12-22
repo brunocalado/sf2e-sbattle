@@ -19,6 +19,7 @@ import { handleStationAction, registerStationActionHooks } from "./station-actio
 import { registerStationBarHooks } from "./station-bar.js";
 import { registerDamageHooks } from "./damage.js";
 import { registerGunneryHooks } from "./gunnery.js";
+import { registerAreaFireHooks } from "./area-fire.js";
 import { registerSpectacleHooks } from "./spectacle.js";
 import { registerHazardHooks } from "./hazards.js";
 
@@ -189,6 +190,7 @@ registerStationBarHooks();
 registerStationActionHooks();
 registerDamageHooks();
 registerGunneryHooks();
+registerAreaFireHooks();
 registerSpectacleHooks();
 registerHazardHooks();
 

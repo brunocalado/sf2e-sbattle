@@ -75,6 +75,13 @@
       "StrikeRangeHint": "Range in zones, checked on the GM's enemy bar. Empty: not checked.",
       "Ordnance": "Ordnance",
       "OrdnanceAgile": "Ordnance weapons are not agile: remove agile from the traits unless this weapon is meant to have it.",
+      "Area": "Area",
+      "AreaHint": "An area weapon fires with Area Fire instead of Strikes. A cone or a line is as long as the range.",
+      "AreaNone": "None",
+      "AreaCone": "Cone",
+      "AreaLine": "Line",
+      "AreaBurst": "Burst",
+      "AreaSize": "Burst size",
       "NoWeapon": "No weapon installed.",
       "WeaponToInstall": "Weapon to install",
       "InstallWeapon": "Install weapon",
@@ -191,7 +198,8 @@
       "lockOn": "Lock On",
       "seekStarships": "Seek Starships",
       "targetLock": "Target Lock",
-      "scanTarget": "Scan Target"
+      "scanTarget": "Scan Target",
+      "areaFire": "Area Fire"
     },
     "Grades": {
       "commercial": "commercial",
@@ -207,6 +215,17 @@
       "success": "success",
       "failure": "failure",
       "criticalFailure": "critical failure"
+    },
+    "AreaDamage": {
+      "criticalSuccess": "no damage",
+      "success": "half damage",
+      "failure": "full damage",
+      "criticalFailure": "double damage"
+    },
+    "Areas": {
+      "cone": "{value}-zone cone",
+      "line": "{value}-zone line",
+      "burst": "{value}-zone burst"
     },
     "Reasons": {
       "NotMalfunctioning": "This station is not malfunctioning.",
@@ -233,7 +252,10 @@
       "OutOfRange": "Out of range ({distance}, range {range}).",
       "OrdnanceHeading": "Ordnance fires only along the heading.",
       "NotReady": "The weapon is not ready: a Game Master must be connected.",
-      "NoBattle": "Weapons fire during a battle's combat."
+      "NoBattle": "Weapons fire during a battle's combat.",
+      "NoAreaWeapon": "This gunnery has no area weapon.",
+      "AreaOutOfRange": "That area is out of range.",
+      "AreaGunnerLeft": "The gunner no longer has this weapon."
     },
     "Refuse": {
       "RollMissing": "That roll does not exist.",
@@ -253,7 +275,9 @@
       "OpeningFree": "Before the combat begins, {action} is taken free.",
       "NotFree": "{action} is not free now.",
       "Costs": "{action} costs {costs} actions.",
-      "ChooseZones": "Choose 1 to {speed} zones."
+      "ChooseZones": "Choose 1 to {speed} zones.",
+      "ChooseArea": "Choose an area on the sensor map.",
+      "NotInArea": "That target is not in the area."
     },
     "Effects": {
       "Evade": "Evade",
@@ -315,7 +339,20 @@
       "Rerolled": "Rerolled: {old} → {new}.",
       "RerolledSame": "Rerolled: {outcome}. Nothing changes.",
       "RerolledByHand": "{who} rerolled {action}: {old} → {new}. The starship changed since, so nothing was applied; settle it by hand.",
-      "Superseded": "Rerolled: see the newer card."
+      "Superseded": "Rerolled: see the newer card.",
+      "AreaFireZone": "{who} fires the {weapon}: a {area} over zone {from}.",
+      "AreaFireZones": "{who} fires the {weapon}: a {area} over zones {from}–{to}.",
+      "AreaFireHidden": "Hidden targets of the same Area Fire.",
+      "AreaFireSave": "Basic Reflex save.",
+      "AreaFireSaveDC": "Basic Reflex save, DC {dc}.",
+      "AreaFireNone": "Nothing in the area to hit.",
+      "AreaFirePending": "no save yet",
+      "AreaFireResult": "{outcome}: {damage}",
+      "AreaFireTotal": "rolled {total}, {result}",
+      "AreaFireApplied": "{outcome}: {damage}, applied",
+      "AreaFireRollSave": "Roll Reflex",
+      "AreaFireRollDamage": "Roll damage",
+      "AreaFireApply": "Apply damage"
     },
     "Bar": {
       "DragHint": "Drag to move · double-click to dock",
@@ -450,9 +487,9 @@
       "BypassKept": "{name} takes {amount} bypassing damage: Hull Points {from} → {to}, Shield Points kept at {shields}.",
       "ZeroNonlethal": "{name} is reduced to 0 Hull Points by nonlethal damage: inoperable, not compromised. Every battle station is malfunctioning.",
       "ZeroHull": "{name} is reduced to 0 Hull Points: compromised {value}, inoperable. Every battle station is malfunctioning.",
-      "ZeroHullCritical": "{name} is reduced to 0 Hull Points by a critical hit: compromised {value}, inoperable. Every battle station is malfunctioning.",
+      "ZeroHullCritical": "{name} is reduced to 0 Hull Points by a critical hit or critically failed save: compromised {value}, inoperable. Every battle station is malfunctioning.",
       "Worse": "{name} takes damage while compromised: compromised {from} → {to}. Its battle stations malfunction again.",
-      "WorseCritical": "{name} takes damage while compromised (critical hit): compromised {from} → {to}. Its battle stations malfunction again.",
+      "WorseCritical": "{name} takes damage while compromised (critical hit or critically failed save): compromised {from} → {to}. Its battle stations malfunction again.",
       "EntersInitiative": "It enters initiative directly before this turn.",
       "Destroyed": "{name} reaches compromised {value} and is destroyed.",
       "RegainHull": "{name} regains Hull Points.",

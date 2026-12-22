@@ -17,6 +17,7 @@ import {
   statisticOf, modelName, identifiedTypes, actionLabel, gradeLabel, turnOf,
 } from "./station-actions.js";
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
+import { areaAction, areaLabel, weaponArea } from "./area-fire.js";
 import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken } from "./sensor.js";
 import { addCrew } from "./battle-scene.js";
 import { crewCandidates } from "./battle-dialog.js";
@@ -56,7 +57,8 @@ function userTarget() {
  * The gunnery's weapon and one Strike button per MAP variant, as on a character sheet. The buttons
  * carry fireBlocks' reasons before the click (range, heading, target); the bar re-renders on every
  * input it reads. Firing checks them again, as the fallback. A GM's buttons stay live over guards
- * alone, as a station action's.
+ * alone, as a station action's. An area weapon has its Area Fire there instead, which is a station
+ * action: the bar puts that button in this row.
  */
 function weaponView(token, starship, station) {
   const weapon = station.weapon;
@@ -64,13 +66,20 @@ function weaponView(token, starship, station) {
   const strike = gunneryStrike(token.actor, station);
   const { dice } = weaponStats(starship, station);
   const type = CONFIG.PF2E.damageTypes[weapon.damageType];
+  // A cone or a line is as long as the range, so only a burst says both.
+  const reach = !weapon.area ? zones(weapon.range)
+    : [weapon.area.type === "burst" ? zones(weapon.range) : "", areaLabel(weaponArea(weapon))].filter(Boolean).join(" · ");
+  const named = {
+    name: weapon.name,
+    stats: `${dice}${weapon.die} ${type ? game.i18n.localize(type).toLowerCase() : weapon.damageType}`
+      + ` · ${reach}${weapon.ordnance ? ` · ${loc("Bar.Ordnance")}` : ""}`,
+  };
+  if (weapon.area) return named;
   const blocks = fireBlocks({ token, starship, station });
   const { strict, guard } = splitBlocks(blocks);
   const notReady = loc(NOT_READY);
   return {
-    name: weapon.name,
-    stats: `${dice}${weapon.die} ${type ? game.i18n.localize(type).toLowerCase() : weapon.damageType}`
-      + ` · ${zones(weapon.range)}${weapon.ordnance ? ` · ${loc("Bar.Ordnance")}` : ""}`,
+    ...named,
     variants: strike?.variants.map((v, index) => ({ index, label: index ? v.label : loc("Bar.StrikeVariant", { variant: v.label }) })) ?? [],
     // Said on its own line only when no other block hides it, and never twice.
     notReady: blocks.length === 1 && blocks[0].reason === notReady ? notReady : "",
@@ -280,7 +289,11 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       const crew = stationCrew(region).length;
       const weapon = station.type === "gunnery" ? weaponView(token, starship, station) : null;
       // Blue only when the crew can clear all the line says.
-      if (weapon?.name) entries.unshift(weapon.notReady ? [] : weapon.blocks);
+      if (weapon?.name && station.weapon.area) {
+        const [fire] = actions.splice(actions.findIndex(a => a.id === "areaFire"), 1);
+        const dc = areaAction(token.actor, station)?.statistic.dc.value;
+        weapon.areaFire = { ...fire, cost: dc ? `${fire.cost} (${loc("Bar.DC", { dc })})` : fire.cost };
+      } else if (weapon?.name) entries.unshift(weapon.notReady ? [] : weapon.blocks);
       const said = lineBlocks(entries);
       return {
         tokenUuid: token.uuid, stationId: station.id, key,
@@ -550,6 +563,13 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     if (def?.stepper === "zones") data.zones = Number(group.querySelector(".stepper-value")?.dataset.zones);
     if (def?.skills) data.skill = button.dataset.skill;
     if (def?.target) data.targetUuid = userTarget()?.uuid ?? null;
+    if (def?.area) {
+      // Unlike any other choice, an area can be out of reach while the button is not blocked.
+      if (event.shiftKey && game.user.isGM) data.override = true;
+      const area = await pickWeaponArea(group.dataset, !!data.override);
+      if (!area) return;
+      Object.assign(data, area);
+    }
     button.disabled = true;
     if (def?.roll) {
       data.messageId = await rollForAction(fromUuidSync(group.dataset.tokenUuid), def, button.dataset.skill,
@@ -713,6 +733,17 @@ async function postOtherAction(token, station) {
       <p>${loc("Bar.OtherCard", { who: escapeHTML(token.name), station: label })}${
         target ? ` ${loc("Bar.OtherTarget", { target: escapeHTML(target.name) })}` : ""}</p>`,
   });
+}
+
+/** Have this client's user pick where a gunnery's area weapon fires; null when they cancel. */
+function pickWeaponArea({ tokenUuid, stationId }, all) {
+  const token = fromUuidSync(tokenUuid);
+  const helmed = token && helmedStations(token).find(h => h.station.id === stationId);
+  const weapon = helmed?.station.weapon;
+  const origin = helmed && starshipToken(token.parent, helmed.starship);
+  if (!weapon?.area || !origin) return null;
+  return game.modules.get(MODULE_ID).sensorPanel?.pickArea({ area: weaponArea(weapon), origin, title: weapon.name,
+    range: Number(weapon.range) || 0, ordnance: weapon.ordnance, all }) ?? null;
 }
 
 async function sendStationAction(payload) {

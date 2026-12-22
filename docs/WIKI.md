@@ -224,7 +224,7 @@ The GM can set most of these rules aside:
 |---|---|
 | Pilot's Console | Boost Thrusters (choose zones), Evade (1 or 2 actions), Change Heading |
 | Generator | Generate Shields |
-| Gunnery | Fire (one button per multiple attack penalty step), Lock On |
+| Gunnery | Fire (one button per multiple attack penalty step) or Area Fire, by the weapon, and Lock On |
 | Scanners | Seek Starships, Target Lock, Scan Target (tactical grade) |
 | Any station | Repair Station (while the station is malfunctioning) |
 | Generator, Scanners, Magic Conduit | Jump Start (while the starship is inoperable; warns within an hour of the last attempt) |
@@ -247,6 +247,23 @@ to it.
 
 The gunner has the weapon among their Strikes only while a combat runs on the battle scene; before
 that the bar says "Weapons fire during a battle's combat."
+
+A gunnery with an area weapon has one **Area Fire** button (2 actions) instead of the Strikes, with
+the save DC on it: the gunner's class DC plus the weapon's tracking. Click it, then click the area
+on the sensor panel: a side for a cone or a line, the border between two zones for a burst. Esc
+cancels. A line hits one target in each zone, so where several share a zone you pick one. A cone
+leaves out the starship that fires it; a burst does not.
+
+- Enemies and hazards roll their Reflex saves at once. A hazard without a Reflex save is not
+  affected.
+- The player starship's save waits on the card: anyone in the crew presses **Roll Reflex**.
+- The gunner presses **Roll damage** once for all the targets. Enemies and hazards take their share
+  by the result: none, half, full or double.
+- For the player starship the GM presses **Apply damage**, so the crew can reroll the save first.
+- Targets hidden from the players are on a second card that only the GM sees.
+
+A GM can Shift+click Area Fire to pick any area, past the range and the heading. A weapon's area is
+set in its **Area** field on the starship sheet.
 
 ### Enemy turns
 
@@ -327,7 +344,7 @@ next battle.
 
 ## Not automated yet
 
-Boost Battle Station, Hack Comms, Area Fire and Auto-Fire, actions above commercial grade other
+Boost Battle Station, Hack Comms, Auto-Fire, actions above commercial grade other
 than Scan Target, drone console and magic conduit actions, starship spells, and actions granted by
 upgrades. Run these by hand at the table; **Other action…** on the station bar puts them in chat.
 

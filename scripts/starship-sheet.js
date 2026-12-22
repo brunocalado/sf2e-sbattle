@@ -25,6 +25,8 @@ const FLAG_PATH = `flags.${MODULE_ID}.${FLAG_STARSHIP}`;
 const SAVES = { fortitude: "Fort", reflex: "Ref", will: "Will" };
 const capitalize = s => s.charAt(0).toUpperCase() + s.slice(1);
 const WEAPON_CATEGORIES = ["simple", "martial", "advanced"];
+// A burst is 1 to 3 zones; a cone or a line takes its length from the weapon's range.
+const weaponAreaOf = (type, value) => type === "burst" ? { type, value: Math.clamp(Math.round(value) || 1, 1, 3) } : { type };
 const localized = (config, keys = Object.keys(config)) =>
   Object.fromEntries(keys.map(k => [k, game.i18n.localize(config[k])]));
 
@@ -143,6 +145,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
         groups: localized(CONFIG.PF2E.weaponGroups),
         damageTypes: localized(CONFIG.PF2E.damageTypes),
         dice: Object.fromEntries(Object.keys(CONFIG.PF2E.damageDie).map(d => [d, d])),
+        areas: { "": loc("Sheet.AreaNone"), cone: loc("Sheet.AreaCone"), line: loc("Sheet.AreaLine"), burst: loc("Sheet.AreaBurst") },
         presets: {
           ...Object.fromEntries(Object.entries(STARSHIP_WEAPONS).map(([k, w]) => [k, `${w.name} (${game.i18n.localize(CONFIG.PF2E.weaponCategories[w.category])})`])),
           custom: loc("Sheet.Custom"),
@@ -220,7 +223,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
   /** The weapon as the gunnery's grade fires it: dice and tracking come from the grade. */
   #weaponView(weapon, level) {
     const { dice, tracking } = CONFIG.PF2E.weaponImprovements[stationGrade("gunnery", level)];
-    return { ...weapon, traitsText: weapon.traits.join(", "), damage: `${dice}${weapon.die}`, tracking,
+    return { ...weapon, traitsText: weapon.traits.join(", "), burst: weapon.area?.type === "burst", damage: `${dice}${weapon.die}`, tracking,
       // Ordnance is the slow, heavy kind; agile would lower its multiple attack penalty. Said, not
       // stripped: a custom weapon may be meant that way.
       warning: weapon.ordnance && weapon.traits.includes("agile") ? loc("Sheet.OrdnanceAgile") : "" };
@@ -315,9 +318,14 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
       const weapon = { ...s.weapon };
       if (field === "traits") {
         const typed = input.value.split(",").map(t => t.trim().toLowerCase().replace(/\s+/g, "-")).filter(Boolean);
-        weapon.traits = Array.from(new Set(typed.filter(t => t in CONFIG.PF2E.npcAttackTraits && !t.startsWith("tracking-"))));
+        weapon.traits = Array.from(new Set(typed.filter(t => t in CONFIG.PF2E.npcAttackTraits && !/^(tracking|area)-/.test(t))));
         if (typed.includes("ordnance")) weapon.ordnance = true;
+        // The system's burst sizes are in feet, ten to a zone.
+        const [, type, feet] = typed.map(t => t.match(/^area-(cone|line|burst)(?:-(\d+))?$/)).find(Boolean) ?? [];
+        if (type) weapon.area = weaponAreaOf(type, feet / 10);
       } else if (field === "range") weapon.range = Math.max(1, Math.trunc(Number(input.value)) || 1);
+      else if (field === "areaType") weapon.area = input.value ? weaponAreaOf(input.value, weapon.area?.value) : null;
+      else if (field === "areaValue") weapon.area = weaponAreaOf("burst", Number(input.value));
       else if (field === "name") weapon.name = input.value.trim() || weapon.name;
       else weapon[field] = input.value;
       return { ...s, weapon };
@@ -329,7 +337,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     const row = target.closest("[data-station-id]");
     const id = row.dataset.stationId;
     const preset = STARSHIP_WEAPONS[row.querySelector("select[data-weapon-preset]")?.value] ?? DEFAULT_WEAPON;
-    const stations = this.ship.stations.map(s => s.id === id ? { ...s, weapon: { ...preset, traits: [...preset.traits] } } : s);
+    const stations = this.ship.stations.map(s => s.id === id ? { ...s, weapon: { ...preset, traits: [...preset.traits], area: preset.area ? { ...preset.area } : null } } : s);
     return this.document.update({ [`${FLAG_PATH}.stations`]: stations });
   }
 

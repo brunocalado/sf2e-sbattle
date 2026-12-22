@@ -41,6 +41,11 @@
               {{#if ../weapon.disabled}}disabled data-tooltip-text="{{../weapon.tooltip}}"{{/if}}
               {{#if ../weapon.overridable}}data-overridable="true" data-reasons="{{../weapon.tooltip}}" data-tooltip-text="{{../weapon.tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{label}}</button>
       {{/each}}
+      {{#with weapon.areaFire}}
+      <button type="button" class="act fire{{#if overridable}} overridable{{/if}}" data-action="stationAction" data-id="{{id}}"
+              {{#if disabled}}disabled data-tooltip-text="{{tooltip}}"{{/if}}
+              {{#if overridable}}data-overridable="true" data-reasons="{{tooltip}}" data-tooltip-text="{{tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{label}} <span class="cost">{{cost}}</span></button>
+      {{/with}}
       {{#if weapon.notReady}}<span class="weapon-stats">{{weapon.notReady}}</span>{{/if}}
       {{/if}}
     </div>

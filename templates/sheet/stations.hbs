@@ -30,6 +30,8 @@
       <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.DamageType"}}</span><select data-weapon-field="damageType">{{selectOptions ../weaponOptions.damageTypes selected=weapon.damageType}}</select></label>
       <span class="weapon-damage" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.DamageHint"}}">{{localize "SF2E-SBATTLE.Sheet.Fires" damage=weapon.damage}}{{#if weapon.tracking}}{{localize "SF2E-SBATTLE.Sheet.Tracking" tracking=weapon.tracking}}{{/if}}</span>
       <label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.Range"}} <input type="number" data-weapon-field="range" value="{{weapon.range}}" min="1" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>
+      <label class="field" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.AreaHint"}}"><span>{{localize "SF2E-SBATTLE.Sheet.Area"}}</span><select data-weapon-field="areaType">{{selectOptions ../weaponOptions.areas selected=weapon.area.type}}</select></label>
+      {{#if weapon.burst}}<label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.AreaSize"}} <input type="number" data-weapon-field="areaValue" value="{{weapon.area.value}}" min="1" max="3" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>{{/if}}
       <span class="line-break"></span>
       <label class="field field-wide"><span>{{localize "SF2E-SBATTLE.Sheet.Traits"}}</span><input type="text" class="weapon-traits" data-weapon-field="traits" value="{{weapon.traitsText}}" placeholder="—"></label>
       <button type="button" name="ordnance-{{id}}" class="switch weapon-ordnance{{#if weapon.ordnance}} on{{/if}}" role="switch" aria-checked="{{#if weapon.ordnance}}true{{else}}false{{/if}}" data-action="toggleOrdnance" {{#unless ../editable}}disabled{{/unless}}>

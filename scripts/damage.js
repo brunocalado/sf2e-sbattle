@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, FLAG_STARSHIP, DESTROYED_AT, OFF_GUARD } from "./constants.js";
+import { MODULE_ID, FLAG_STARSHIP, DESTROYED_AT, OFF_GUARD, SAVE_CRITICAL_FAILURE } from "./constants.js";
 import { isStarship, starshipData, levelDC } from "./starship.js";
 import { sceneCombat, starshipToken } from "./station-actions.js";
 import { degreeOfSuccess, keepingTurn, loc } from "./helpers.js";
@@ -113,7 +113,7 @@ function onCreateChatMessage(message) {
     hpLost: lost["system.attributes.hp.value"] ?? 0,
     // Nothing changed means nothing was left to absorb it (0 HP and 0 SP).
     pastShields: !applied.updates.length || !(taken <= spLost) || bypassing > 0,
-    critical: options.has("check:outcome:critical-success"),
+    critical: options.has("check:outcome:critical-success") || options.has(SAVE_CRITICAL_FAILURE),
     nonlethal: options.has("item:trait:nonlethal"),
     bypass: bypassing,
     refund: bypassing,

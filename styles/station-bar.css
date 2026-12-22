@@ -215,3 +215,17 @@
 /* A station action's chat card that a reroll replaced. The chat has its own light and dark themes and
    none of the module's tokens, so it is faded rather than coloured. */
 .chat-message .sbattle-superseded > :not(.sbattle-superseded-note) { opacity: 0.55; text-decoration: line-through; }
+
+/* An Area Fire card: one row per target, its button under it, in the chat's own colours. */
+.chat-message .sbattle-area-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+
+  .sbattle-area-name { font-weight: 600; }
+  .sbattle-area-result { margin-left: auto; text-align: right; }
+  button { flex: 1 0 100%; }
+}
+.chat-message .sbattle-area > p { margin: 4px 0; }

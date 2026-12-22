@@ -10,12 +10,13 @@ import { MODULE_ID, GRADES, STATION_TYPES, OFF_GUARD } from "./constants.js";
 import { isStarship, starshipData, stationGrade, levelDC, sensorRange } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, zoneDistance } from "./sensor.js";
 import { helmedStations } from "./helming.js";
+import { areaBlocks, areaFire, readArea } from "./area-fire.js";
 import { damageSettled, hullCombatants, restoreStarship } from "./damage.js";
 import { degreeOfSuccess, stationLabel, loc, zones, rounds, list } from "./helpers.js";
 
 const { escapeHTML } = foundry.utils;
 const EVADE_SLUG = "sbattle-evade";
-const LOCK_ON_SLUG = "sbattle-lock-on";
+export const LOCK_ON_SLUG = "sbattle-lock-on";
 export const TARGET_LOCK_SLUG = "sbattle-target-lock";
 // A crew member's roll carries this roll option with a random id. The system deletes the message a
 // reroll replaces and links the two by nothing, but the reroll keeps the first roll's options; the
@@ -26,7 +27,8 @@ export const ROLL_OPTION = "sbattle:roll:";
 /*  The actions                                 */
 /* -------------------------------------------- */
 
-// run(ctx) → { fx, content, rolls? }, ctx = { user, token, scene, starship, shipToken, station, combat, opening, target, data }.
+// run(ctx) → { fx, content, rolls?, flags?, posted? }: flags go on the card beside fx, and posted(card) runs
+// once it exists. ctx = { user, token, scene, starship, shipToken, station, combat, opening, target, data }.
 // station: the station type, or the list of types, that offers the action.
 // opening: true marks an exploration activity's free action, offered free once per crew member at
 // the station they helm while the battle's combat is created but not begun (ctx.opening), when
@@ -45,6 +47,8 @@ export const ROLL_OPTION = "sbattle:roll:";
 //   after, and nothing wider, so what else happened to the starship since is never taken back.
 //   restore(ctx, owned) → the starship update that puts those back (hull combatants apart).
 // skills(ctx): the statistics the crew member chooses between for a check the GM's client rolls.
+// area: true has the user pick an area on the sensor panel first; read(ctx, data) takes what the payload
+//   chose into ctx.data, and returns why it can't, or null.
 // target: true sends the user's one target, a sensor token, as ctx.target.
 // label: the action's name as a key under SF2E-SBATTLE; actionLabel() localizes it.
 export const STATION_ACTIONS = {
@@ -69,6 +73,9 @@ export const STATION_ACTIONS = {
                             owned: jumpStartOwned, restore: jumpStartRestore } },
   lockOn:         { station: "gunnery", minGrade: "commercial", cost: 1, label: "Actions.lockOn", target: true, opening: true,
                     check: ctx => targetBlock(ctx), run: lockOn },
+  areaFire:       { station: "gunnery", minGrade: "commercial", cost: 2, label: "Actions.areaFire", area: true,
+                    requires: ({ station }) => station.weapon?.area ? null : loc("Reasons.NoAreaWeapon"),
+                    read: readArea, check: areaBlocks, run: areaFire },
   seekStarships:  { station: "scanners", minGrade: "commercial", cost: 1, label: "Actions.seekStarships", opening: true,
                     skills: () => ["computers", "perception"], check: onSensorMap, run: seekStarships },
   targetLock:     { station: "scanners", minGrade: "commercial", cost: 1, label: "Actions.targetLock", target: true,
@@ -583,7 +590,7 @@ export function registerStationActionHooks() {
     const check = message.flags?.[game.system.id]?.context;
     if (check?.type !== "skill-check" || !check.isReroll || !rollIdOf(check)) return;
     // In the station actions' own queue, so a reroll never lands in the middle of one.
-    queue = queue.then(() => reResolve(message, check)).catch(err => console.error(`${MODULE_ID} | reroll`, err));
+    enqueue(() => reResolve(message, check), "reroll");
   });
   Hooks.on("renderChatMessageHTML", renderSuperseded);
 }
@@ -692,6 +699,12 @@ const rolledWith = (def, skills) => loc("Refuse.RolledWith",
 // before either has recorded it.
 let queue = Promise.resolve();
 
+/** Run a job of the GM's client in that same queue. Never awaited from inside another job: it would wait for itself. */
+export function enqueue(job, label) {
+  queue = queue.then(job).catch(err => console.error(`${MODULE_ID} | ${label}`, err));
+  return queue;
+}
+
 /** CONFIG.queries handler. Only the GM's copy is ever called. */
 export function handleStationAction(queryData, context) {
   const result = queue.then(() => runStationAction(queryData, context));
@@ -760,6 +773,8 @@ async function runStationAction(queryData, { user }) {
     if (!skills.includes(data.skill)) return refuse(rolledWith(def, skills));
     ctx.data.skill = data.skill;
   }
+  const unreadable = def.read?.(ctx, data);
+  if (unreadable) return refuse(unreadable);
 
   const missing = def.requires?.(ctx);
   if (missing) return refuse(missing);
@@ -819,12 +834,13 @@ async function postAction(action, { token, station, data }, { result, resolution
     + `${note && `<p><em>${note}</em></p>`}<p>${result.content}</p>`;
   // Core shows a message's own content instead of its rolls when the content is HTML.
   for (const roll of rolls) content += await roll.render();
-  await ChatMessage.implementation.create({
+  const card = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token }),
     content,
     rolls,
-    flags: { [MODULE_ID]: { fx: result.fx, ...(resolution ? { resolution } : {}) } },
+    flags: { [MODULE_ID]: { fx: result.fx, ...result.flags, ...(resolution ? { resolution } : {}) } },
   });
+  await result.posted?.(card);
 }
 
 /* -------------------------------------------- */

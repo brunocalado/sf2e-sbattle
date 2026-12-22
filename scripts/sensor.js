@@ -47,6 +47,9 @@ export function fromBehind(fromZone, target) {
   return heading !== 0 && fromZone !== zone && zoneDirection(zone, fromZone) === -heading;
 }
 
+/** Whether a basic Reflex save can be asked of a token: a hazard without one is not affected by an area. */
+export const hasReflex = tokenDoc => !!tokenDoc.actor?.saves?.reflex;
+
 /* -------------------------------------------- */
 /*  Areas                                       */
 /* -------------------------------------------- */

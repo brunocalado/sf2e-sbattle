@@ -14,6 +14,7 @@ import {
 } from "./helpers.js";
 import {
   sensorZones, sensorTokens, shipZone, shipHeading, playerShipToken, zoneDistance, fromBehind, headingToPlayer, legalAreas,
+  hasReflex,
 } from "./sensor.js";
 import { addCombatant, addToBattle, isEnemy, isStarshipHazard } from "./battle-scene.js";
 import { openEnemyPicker } from "./battle-dialog.js";
@@ -240,7 +241,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The ships a line may hit, by zone: { zone: [token id] }. */
   #lineTargets() {
     const { origin, chosen } = this.#pick;
-    const ships = sensorTokens(this.scene).filter(t => t !== origin && (game.user.isGM || !t.hidden));
+    const ships = sensorTokens(this.scene).filter(t => t !== origin && hasReflex(t) && (game.user.isGM || !t.hidden));
     return Object.fromEntries(chosen.zones.map(z => [z, ships.filter(t => shipZone(t) === z).map(t => t.id)]));
   }
 

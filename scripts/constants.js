@@ -179,6 +179,10 @@ export const LEVEL_DCS = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31
 // A player starship is destroyed when its compromised value reaches this.
 export const DESTROYED_AT = 10;
 
+// A roll option on damage taken from a critically failed save, which compromises a starship as a
+// critical hit does. The system says nothing about the save on the damage it applies.
+export const SAVE_CRITICAL_FAILURE = "sbattle:save:critical-failure";
+
 // The system's off-guard condition. Granted by an effect, it leaves with the effect.
 export const OFF_GUARD = "Compendium.sf2e.conditions.Item.AJh5ex99aV6VTggg";
 
@@ -187,10 +191,9 @@ export const OFF_GUARD = "Compendium.sf2e.conditions.Item.AJh5ex99aV6VTggg";
 export const SCANNER_RANGE = [1, 1, 2, 2, 3, 3, 4];
 
 // The Tech Core's ranged starship weapons (Ranged Starship Weapons tables), in the book's order,
-// that "Install weapon" offers. Only weapons that can Strike: the area weapons (fragment launcher,
-// farseeker missiles, hypervelocity macron accelerator, pulse beam cannon, gravity cannon) can only
-// fire with Area Fire, which the module does not automate. Groups, damage types and traits use the
-// system's keys; ordnance is its own field, never a trait (the Starballista's "ordinance" is the
+// that "Install weapon" offers. One with an `area` fires with Area Fire and has no Strike: a cone or
+// a line is as long as its range, a burst has its own size in zones. Groups, damage types and traits
+// use the system's keys; ordnance is its own field, never a trait (the Starballista's "ordinance" is the
 // book's misprint of it). The book's "boost d8" is the system's boost-1d8 and "critical (flame)" its
 // critical-flame. The disruptor rifle's "volley 2 zones" is left out: the system's volley traits are
 // in feet (volley-20 to volley-60), and no zone distance maps to one of them.
@@ -198,14 +201,19 @@ export const STARSHIP_WEAPONS = {
   "acid-capsule-launcher": { name: "Acid Capsule Launcher", category: "simple", group: "corrosive", die: "d8", damageType: "acid", range: 4, traits: ["analog"], ordnance: false },
   "asteroid-breacher": { name: "Asteroid Breacher", category: "simple", group: "projectile", die: "d6", damageType: "piercing", range: 3, traits: ["concussive", "razing", "tech", "unwieldy"], ordnance: false },
   "coilgun": { name: "Coilgun", category: "simple", group: "projectile", die: "d6", damageType: "piercing", range: 3, traits: ["agile", "analog"], ordnance: false },
+  "fragment-launcher": { name: "Fragment Launcher", category: "simple", group: "projectile", die: "d8", damageType: "piercing", range: 2, traits: ["analog", "concussive"], ordnance: false, area: { type: "cone" } },
   "light-laser-cannon": { name: "Light Laser Cannon", category: "simple", group: "laser", die: "d8", damageType: "fire", range: 5, traits: ["tech"], ordnance: false },
   "pulsecaster-cannon": { name: "Pulsecaster Cannon", category: "simple", group: "shock", die: "d6", damageType: "electricity", range: 3, traits: ["agile", "tech"], ordnance: false },
   "starballista": { name: "Starballista", category: "simple", group: "projectile", die: "d10", damageType: "piercing", range: 6, traits: ["analog", "unwieldy"], ordnance: true },
   "chain-repeater": { name: "Chain Repeater", category: "martial", group: "projectile", die: "d8", damageType: "piercing", range: 2, traits: ["analog", "automatic"], ordnance: false },
   "disruptor-rifle": { name: "Disruptor Rifle", category: "martial", group: "shock", die: "d10", damageType: "electricity", range: 8, traits: ["tech"], ordnance: false },
+  "farseeker-missiles": { name: "Farseeker Missiles", category: "martial", group: "projectile", die: "d8", damageType: "piercing", range: 6, traits: ["razing", "tech"], ordnance: false, area: { type: "burst", value: 1 } },
+  "hypervelocity-macron-accelerator": { name: "Hypervelocity Macron Accelerator", category: "martial", group: "shock", die: "d10", damageType: "electricity", range: 2, traits: ["concussive", "tech"], ordnance: false, area: { type: "cone" } },
   "polarizing-beam": { name: "Polarizing Beam", category: "martial", group: "shock", die: "d8", damageType: "electricity", range: 2, traits: ["boost-1d8", "tech"], ordnance: true },
+  "pulse-beam-cannon": { name: "Pulse Beam Cannon", category: "martial", group: "shock", die: "d8", damageType: "electricity", range: 3, traits: ["nonlethal", "tech"], ordnance: false, area: { type: "line" } },
   "aeon-cannon": { name: "Aeon Cannon", category: "advanced", group: "laser", die: "d6", damageType: "fire", range: 4, traits: ["aeon", "agile", "caster", "tech"], ordnance: false },
   "artillery-cannon": { name: "Artillery Cannon", category: "advanced", group: "laser", die: "d10", damageType: "fire", range: 6, traits: ["critical-flame", "forceful", "razing", "tech"], ordnance: false },
+  "gravity-cannon": { name: "Gravity Cannon", category: "advanced", group: "shock", die: "d10", damageType: "bludgeoning", range: 5, traits: ["tech"], ordnance: true, area: { type: "line" } },
   "magnetar-rail": { name: "Magnetar Rail", category: "advanced", group: "projectile", die: "d12", damageType: "piercing", range: 6, traits: ["analog", "automatic"], ordnance: true },
 };
 

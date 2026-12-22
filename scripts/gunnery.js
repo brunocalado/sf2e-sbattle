@@ -32,7 +32,7 @@ const NO_RANGE_PENALTY = "ignore-range-penalty";
 
 export const strikeSlug = station => `sbattle-${station.id}`;
 
-/** The gunner's Strike for a gunnery, once the active GM has given them its effect. */
+/** The gunner's Strike, or Area Fire, for a gunnery, once the active GM has given them its effect. */
 export const gunneryStrike = (actor, station) =>
   actor?.system.actions?.find(a => a.slug === strikeSlug(station)) ?? null;
 
@@ -49,6 +49,9 @@ function gunneryEffect(starship, station) {
   const slug = strikeSlug(station);
   const traits = weapon.traits.filter(t => !t.startsWith("tracking-"));
   if (tracking) traits.push(`tracking-${tracking}`);
+  // The trait is what makes the system prepare an Area Fire instead of a Strike. Its burst sizes are
+  // in feet: ten to a zone.
+  if (weapon.area) traits.push(weapon.area.type === "burst" ? `area-burst-${weapon.area.value * 10}` : `area-${weapon.area.type}`);
   return {
     name: loc("Gunnery.EffectName", { weapon: weapon.name }),
     type: "effect",
@@ -82,7 +85,7 @@ const effectKey = f => `${f.starship}|${f.stationId}`;
 const gunneryEffects = actor => actor?.itemTypes?.effect.filter(e => e.getFlag(MODULE_ID, FLAG)) ?? [];
 
 /** Whether a combat, created or begun, is on the scene: Start battle creates the battle's. */
-const inBattle = scene => !!scene && game.combats.some(c => c.scene?.id === scene.id);
+export const inBattle = scene => !!scene && game.combats.some(c => c.scene?.id === scene.id);
 
 /**
  * Give every crew member on the active scene exactly the gunnery effects of the gunneries they helm

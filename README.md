@@ -36,12 +36,14 @@ The station bar sits above the hotbar and shows the actions of the station your 
 |---|---|
 | Pilot's Console | Boost Thrusters, Evade, Change Heading |
 | Generator | Generate Shields |
-| Gunnery | Fire (one button per multiple attack penalty step), Lock On |
+| Gunnery | Fire (one button per multiple attack penalty step) or Area Fire, by the weapon, and Lock On |
 | Scanners | Seek Starships, Target Lock, Scan Target (tactical grade) |
 | Any station | Repair Station, while the station is malfunctioning |
 | Generator, Scanners, Magic Conduit | Jump Start, while the starship is inoperable |
 
 While initiative is rolled and before the GM begins the combat, each crew member at the Pilot's Console, a Gunnery or the Scanners can take one free action from their exploration activity, once per battle: Evade for the pilot, Lock On for a gunner, Seek Starships or Scan Target (tactical grade) at the Scanners.
+
+A gunnery with an area weapon has **Area Fire** instead of Strikes. The gunner picks the cone, line or burst on the sensor panel, everything in it rolls a Reflex save, and one damage roll is applied to each target by its result.
 
 On an enemy starship's turn, the GM's station bar shows that ship's Strikes, movement and abilities. The GM can also add a crew member who arrives late to a station, or take one out. The bar can be dragged by the grip on its top edge.
 
@@ -65,7 +67,7 @@ A Game Master must be connected during a battle, because the GM's client checks 
 
 ## Not automated yet
 
-Boost Battle Station, Hack Comms, Area Fire and Auto-Fire, actions above commercial grade other than Scan Target, drone console and magic conduit actions, starship spells, and actions granted by upgrades. Run these by hand at the table. **Other action…** on the station bar posts one of them to chat with its cost and, if it needs one, a skill check.
+Boost Battle Station, Hack Comms, Auto-Fire, actions above commercial grade other than Scan Target, drone console and magic conduit actions, starship spells, and actions granted by upgrades. Run these by hand at the table. **Other action…** on the station bar posts one of them to chat with its cost and, if it needs one, a skill check.
 
 ## Installation
 
