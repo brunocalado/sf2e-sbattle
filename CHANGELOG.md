@@ -3,6 +3,7 @@
 - [Added] Area Fire: the fragment launcher, farseeker missiles, hypervelocity macron accelerator, pulse beam cannon and gravity cannon can be installed in a gunnery. The gunner picks the area on the sensor panel; every starship in it, and every hazard with a Reflex save, rolls a basic Reflex save against the gunner's class DC plus tracking, and takes the damage by its result, Shield Points first. The player starship's own save is rolled by its crew.
 - [Added] An enemy starship's Area Fire is on the GM's bar: pick the area on the sensor panel, the starships in it roll their saves, and the damage is applied by result.
 - [Added] An Area Fire sweeps its zones on the sensor panel for every client.
+- [Added] docs/GUIDE.md: a quick reference with one table per battle station for players and the damage sequence, repairs and the actions not automated for the GM, each with its page in the book.
 - [Fixed] Rerolling a Repair Station, Jump Start or Scan Target check (a Hero Point, or any other reroll) now resolves the action with the result that counts. If the starship changed in between, nothing is applied and the GM is told.
 
 # 0.0.3

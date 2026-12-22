@@ -41,7 +41,7 @@ The station bar sits above the hotbar and shows the actions of the station your 
 | Any station | Repair Station, while the station is malfunctioning |
 | Generator, Scanners, Magic Conduit | Jump Start, while the starship is inoperable |
 
-While initiative is rolled and before the GM begins the combat, each crew member at the Pilot's Console, a Gunnery or the Scanners can take one free action from their exploration activity, once per battle: Evade for the pilot, Lock On for a gunner, Seek Starships or Scan Target (tactical grade) at the Scanners.
+While initiative is rolled and before the GM begins the combat, each crew member at the Pilot's Console, a Gunnery or the Scanners can take the free actions of their exploration activity, each once per battle: Evade for the pilot, Lock On for a gunner, Seek Starships and Scan Target (tactical grade) at the Scanners.
 
 A gunnery with an area weapon has **Area Fire** instead of Strikes. The gunner picks the cone, line or burst on the sensor panel, everything in it rolls a Reflex save, and one damage roll is applied to each target by its result.
 
@@ -63,7 +63,7 @@ Two more client settings concern the screen. **Station labels** shows each stati
 4. Let the crew take their opening actions while initiative is rolled, then begin the combat.
 5. Crew members act from the station bar, and everyone targets on the sensor panel.
 
-A Game Master must be connected during a battle, because the GM's client checks and applies every station action. The full guide, with the damage rules and troubleshooting, is in [Running a Starship Battle](docs/WIKI.md).
+A Game Master must be connected during a battle, because the GM's client checks and applies every station action. The full guide, with the damage rules and troubleshooting, is in [Running a Starship Battle](docs/WIKI.md). For the table, the [quick reference](docs/GUIDE.md) has one short section for each battle station and one for the GM, with the page of each rule.
 
 ## Not automated yet
 

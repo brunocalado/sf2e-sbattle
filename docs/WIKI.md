@@ -1,7 +1,8 @@
 # Running a Starship Battle
 
 How to set up and run tactical starship combat with **SF2e Starship Battle**, following the
-Starfinder Tech Core chapter "Tactical Starship Combat".
+Starfinder Tech Core chapter "Tactical Starship Combat". Players can start with the
+[quick reference](GUIDE.md): what each battle station does, with the page of each rule.
 
 The short version:
 
@@ -329,8 +330,8 @@ stations throw sparks.
 ### Effects
 
 Starship actions play on the sensor panel for every client, with sound: beams and missiles (which
-stop short on a miss), an Area Fire sweeping its zones, shield ripples, hull sparks and shakes, thruster trails, scans, locks and a
-destroyed starship breaking apart. Effects of a ship hidden from the players play for the GM only.
+stop short on a miss), an Area Fire sweeping its zones, shield ripples, hull sparks and shakes,
+thruster trails, scans, locks and a destroyed starship breaking apart. Effects of a ship hidden from the players play for the GM only.
 A hit that spends the last Shield Points has a sound of its own.
 
 The worst moments reach the whole screen: a critical hit on the player starship's hull and an enemy
@@ -356,9 +357,9 @@ next battle.
 
 ## Not automated yet
 
-Boost Battle Station, Hack Comms, Auto-Fire, actions above commercial grade other
-than Scan Target, drone console and magic conduit actions, starship spells, and actions granted by
-upgrades. Run these by hand at the table; **Other action…** on the station bar puts them in chat.
+The [quick reference](GUIDE.md#not-automated-and-where-it-is-in-the-book) lists what the module leaves to
+the table, with the station, the grade and the page of each. Run these by hand; **Other action…** on the
+station bar puts them in chat.
 
 ## Troubleshooting
 
