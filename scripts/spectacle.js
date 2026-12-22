@@ -8,7 +8,7 @@
 
 import {
   MODULE_ID, BATTLE_STATION, STATION_COLORS, SETTING_REDUCE_EFFECTS, SETTING_SOUND_EFFECTS,
-  SETTING_STATION_LABELS,
+  SETTING_STATION_LABELS, SAVE_CRITICAL_FAILURE,
 } from "./constants.js";
 import { isStarship, starshipData, sensorRange } from "./starship.js";
 import { sensorZones, shipZone, shipHeading, playerShipToken } from "./sensor.js";
@@ -133,7 +133,7 @@ function damageFx(message) {
   const to = scene && token ? game.scenes.get(scene)?.tokens.get(token)
     : actor.token ?? (canvas.scene ? starshipToken(canvas.scene, actor) : null);
   if (!to) return null;
-  const critical = sys.context.options?.includes("check:outcome:critical-success");
+  const critical = sys.context.options?.some(o => o === "check:outcome:critical-success" || o === SAVE_CRITICAL_FAILURE);
   // The update reaches a client before the message that reports it, so the actor already reads 0. An
   // enemy's last hit is known only here: its defeat posts no message of the module's own.
   const defeated = kind === "hullHit" && actor.system.attributes.hp.value === 0;
@@ -165,8 +165,10 @@ function playFx(fx) {
   const from = fx.from ? onPanel(fx.from) : null;
   const to = fx.to ? onPanel(fx.to) : null;
   if (!app || (fx.from && !from) || (fx.to && !to)) return;
-  if (!SOUNDS[fx.kind]) return;
-  playSound(fx.kind);
+  // An Area Fire sounds as a Strike with the same weapon would.
+  const sound = fx.kind === "area" ? fx.weapon : fx.kind;
+  if (!SOUNDS[sound]) return;
+  playSound(sound);
   if (fx.shieldsDown) playSound("shieldsDown");
   const subject = to ?? from;
   screenFx(fx, subject);
@@ -175,6 +177,7 @@ function playFx(fx) {
   const critical = fx.outcome === "criticalSuccess";
   switch (fx.kind) {
     case "beam": case "missile": return stage.bolt(from, to, fx.kind, fx.outcome);
+    case "area": return stage.area(fx, (fx.targets ?? []).map(onPanel).filter(t => t));
     case "shieldHit": return stage.ring(to, "shield");
     case "hullHit": return stage.hullHit(to, critical);
     case "boost": return stage.trail(from);
@@ -303,13 +306,49 @@ class Stage {
     else tl.to(missile, { scale: 3, opacity: 0, duration: 0.2, ease: "power2.out" });
   }
 
-  ring(tokenDoc, tone, count = 1) {
+  /**
+   * An Area Fire: its zones light one after the other from the firing ship outward, or a burst's from
+   * its centre, then a ring on each target. One element for each zone, cut to the area's shape: a cone
+   * widens to its last zone, a line stays narrow, a burst fills its zones.
+   */
+  area({ zones, shape, weapon }, targets) {
+    const length = zones.length;
+    const step = 0.09;
+    // Which way the zones run on screen: a cone or line fired toward zone 1 opens the other way.
+    const back = length > 1 ? zones[1] < zones[0] : false;
+    // A cone or line starts at the ship, in the middle of its first zone.
+    const width = at => shape === "burst" ? 1 : shape === "line" ? 0.22 : 0.06 + 0.94 * Math.max(0, at - 0.5) / Math.max(0.5, length - 0.5);
+    zones.forEach((zone, i) => {
+      const r = this.app.element.querySelector(`.zone[data-zone="${zone}"]`)?.getBoundingClientRect();
+      if (!r) return;
+      const start = shape !== "burst" && i === 0 ? 0.5 : 0;
+      // The corners along the shot (0 to 1) and across it, mapped to the panel's layout.
+      const corner = (along, across) => {
+        const [x, y] = [100 * (back ? 1 - along : along), 100 * across];
+        return this.app.vertical ? `${y}% ${x}%` : `${x}% ${y}%`;
+      };
+      const [near, far] = [width(i + start) / 2, width(i + 1) / 2];
+      const cell = this.add(`fx-area ${weapon === "missile" ? "missile" : "beam"}`);
+      cell.dataset.zone = zone;
+      cell.style.clipPath = `polygon(${[[start, 0.5 - near], [1, 0.5 - far], [1, 0.5 + far], [start, 0.5 + near]].map(c => corner(...c)).join(", ")})`;
+      gsap.set(cell, { x: r.left - this.origin.left, y: r.top - this.origin.top, width: r.width, height: r.height, opacity: 0 });
+      const delay = step * (shape === "burst" ? Math.abs(i - (length - 1) / 2) : i);
+      this.timeline(cell).to(cell, { opacity: 1, duration: 0.12, delay, ease: "power2.out" })
+        .to(cell, { opacity: 0, duration: 0.5, ease: "power1.in" }, "+=0.12");
+    });
+    for (const target of targets) {
+      const i = zones.indexOf(shipZone(target));
+      this.ring(target, "neutral", 1, 0.12 + step * (shape === "burst" ? Math.abs(i - (length - 1) / 2) : Math.max(0, i)));
+    }
+  }
+
+  ring(tokenDoc, tone, count = 1, delay = 0) {
     const p = this.point(tokenDoc);
     for (let i = 0; i < count; i++) {
       const ring = this.add(`fx-ring ${tone}`, p);
       gsap.set(ring, { width: p.r * 2 + 6, height: p.r * 2 + 6 });
       this.timeline(ring).fromTo(ring, { scale: 0.6, opacity: 1 },
-        { scale: 1.9, opacity: 0, duration: 0.7, ease: "power2.out", delay: i * 0.22 });
+        { scale: 1.9, opacity: 0, duration: 0.7, ease: "power2.out", delay: delay + i * 0.22 });
     }
   }
 

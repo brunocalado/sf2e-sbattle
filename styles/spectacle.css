@@ -39,6 +39,17 @@
     &.critical { box-shadow: 0 0 6px var(--text-1), 0 0 14px var(--danger); }
   }
 
+  /* One zone of an Area Fire. An energy weapon washes it in light; a projectile weapon peppers it. */
+  .fx-area {
+    background: color-mix(in srgb, var(--text-1) 70%, transparent);
+
+    &.missile {
+      background:
+        radial-gradient(circle, var(--text-1) 0 1.5px, transparent 2px) 0 0 / 9px 9px,
+        color-mix(in srgb, var(--text-2) 35%, transparent);
+    }
+  }
+
   .fx-ring {
     border: 2px solid var(--text-2);
     border-radius: 50%;

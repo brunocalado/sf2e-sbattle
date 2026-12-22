@@ -148,12 +148,15 @@ function fireArea({ token, shipToken, action, area, choice, picks }) {
   const state = { volley: foundry.utils.randomID(), gunner: token.actor.uuid, action: action.slug,
     dc: action.statistic.dc.value, damage: null };
   const hidden = rows(targets.filter(t => t.hidden));
+  const shown = rows(targets.filter(t => !t.hidden));
   const [from, to] = [zones[0], zones.at(-1)].sort((a, b) => a - b);
   return {
-    fx: null,
+    // Every client gets this, so it names no hidden target.
+    fx: { kind: "area", from: shipToken.uuid, to: null, outcome: null, shape: area.type, zones,
+      targets: shown.map(row => row.uuid), weapon: action.item.group === "projectile" ? "missile" : "beam" },
     content: loc(from === to ? "Chat.AreaFireZone" : "Chat.AreaFireZones",
       { who: escapeHTML(token.name), weapon: escapeHTML(action.label), area: areaLabel(area), from: from + 1, to: to + 1 }),
-    flags: { [FLAG]: { ...state, targets: rows(targets.filter(t => !t.hidden)) } },
+    flags: { [FLAG]: { ...state, targets: shown } },
     // Once the action's own card exists. The saves come after the query has been answered, in the queue.
     async posted(card) {
       const cards = [card];

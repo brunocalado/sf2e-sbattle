@@ -329,7 +329,7 @@ stations throw sparks.
 ### Effects
 
 Starship actions play on the sensor panel for every client, with sound: beams and missiles (which
-stop short on a miss), shield ripples, hull sparks and shakes, thruster trails, scans, locks and a
+stop short on a miss), an Area Fire sweeping its zones, shield ripples, hull sparks and shakes, thruster trails, scans, locks and a
 destroyed starship breaking apart. Effects of a ship hidden from the players play for the GM only.
 A hit that spends the last Shield Points has a sound of its own.
 

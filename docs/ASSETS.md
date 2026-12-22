@@ -22,8 +22,8 @@ anyway. The files are unmodified copies, renamed; the two from Freesound are its
 
 | File | Plays for | Source |
 |---|---|---|
-| `sounds/beam-1.mp3`, `sounds/beam-2.mp3` | A Strike with a weapon outside the projectile group (one at random) | `laser2`, `laser3` from Digital Audio, Kenney (https://kenney.nl/assets/digital-audio) |
-| `sounds/missile.mp3` | A Strike with a projectile weapon | "Missile firing fl", NHMWretched (https://freesound.org/people/NHMWretched/sounds/151858/) |
+| `sounds/beam-1.mp3`, `sounds/beam-2.mp3` | A Strike or Area Fire with a weapon outside the projectile group (one at random) | `laser2`, `laser3` from Digital Audio, Kenney (https://kenney.nl/assets/digital-audio) |
+| `sounds/missile.mp3` | A Strike or Area Fire with a projectile weapon | "Missile firing fl", NHMWretched (https://freesound.org/people/NHMWretched/sounds/151858/) |
 | `sounds/shield-1.ogg`, `sounds/shield-2.ogg` | Damage that only Shield Points took (one at random) | `forceField_000`, `forceField_001` from Sci-fi Sounds, Kenney (https://kenney.nl/assets/sci-fi-sounds) |
 | `sounds/shields-up.ogg` | Generate Shields | `forceField_003` from Sci-fi Sounds, Kenney (same page) |
 | `sounds/shields-down.mp3` | A hit that spends the last Shield Points | `lowDown` from Digital Audio, Kenney (https://kenney.nl/assets/digital-audio) |
