@@ -13,7 +13,7 @@ import {
 import { isStarship, starshipData, stationGrade } from "./starship.js";
 import { helmedStations, stationCrew } from "./helming.js";
 import {
-  STATION_ACTIONS, actsOn, blocksFor, splitBlocks, reasonsText, gradeReached, sceneCombat, openingCombat, starshipToken,
+  STATION_ACTIONS, ROLL_OPTION, actsOn, blocksFor, splitBlocks, reasonsText, gradeReached, sceneCombat, openingCombat, starshipToken,
   statisticOf, modelName, identifiedTypes, actionLabel, gradeLabel, turnOf,
 } from "./station-actions.js";
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
@@ -650,7 +650,8 @@ async function rollForAction(token, def, skill, dc) {
   if (!statistic) return null;
   let message = null;
   await statistic.roll({
-    token, dc: { value: dc }, extraRollOptions: [def.roll.option], traits: ["concentrate", "manipulate"],
+    token, dc: { value: dc }, extraRollOptions: [def.roll.option, `${ROLL_OPTION}${foundry.utils.randomID()}`],
+    traits: ["concentrate", "manipulate"],
     callback: (_roll, _outcome, created) => { message = created; },
   });
   return message?.id ?? null;

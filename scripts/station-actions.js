@@ -10,12 +10,16 @@ import { MODULE_ID, GRADES, STATION_TYPES, OFF_GUARD } from "./constants.js";
 import { isStarship, starshipData, stationGrade, levelDC, sensorRange } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, zoneDistance } from "./sensor.js";
 import { helmedStations } from "./helming.js";
+import { damageSettled, hullCombatants } from "./damage.js";
 import { degreeOfSuccess, stationLabel, loc, zones, rounds, list } from "./helpers.js";
 
 const { escapeHTML } = foundry.utils;
 const EVADE_SLUG = "sbattle-evade";
 const LOCK_ON_SLUG = "sbattle-lock-on";
 export const TARGET_LOCK_SLUG = "sbattle-target-lock";
+// A crew member's roll carries this roll option with a random id. The system deletes the message a
+// reroll replaces and links the two by nothing, but the reroll keeps the first roll's options.
+export const ROLL_OPTION = "sbattle:roll:";
 
 /* -------------------------------------------- */
 /*  The actions                                 */
@@ -36,6 +40,8 @@ export const TARGET_LOCK_SLUG = "sbattle-target-lock";
 // roll: the crew member rolls a skill check on their own client, so the system's dialog, modifiers
 // and Hero Points stay theirs; the query then names the roll's chat message, which the GM checks.
 //   skills(ctx) → skill slugs; dcs(ctx, skill) → [{ value, bonus }] the character may roll against.
+//   owned(ctx) → what run may change, read from the documents: the card keeps it from before and
+//   after, and nothing wider, so what else happened to the starship since is never taken back.
 // skills(ctx): the statistics the crew member chooses between for a check the GM's client rolls.
 // target: true sends the user's one target, a sensor token, as ctx.target.
 // label: the action's name as a key under SF2E-SBATTLE; actionLabel() localizes it.
@@ -51,12 +57,14 @@ export const STATION_ACTIONS = {
                     requires: ({ station }) => station.malfunctioning ? null : loc("Reasons.NotMalfunctioning"),
                     check: repairLockout, run: repairStation,
                     roll: { skills: () => ["computers", "crafting"], option: "action:repair-station",
-                            dcs: ({ station, starship }) => [{ value: station.malfunctionDC ?? levelDC(starship.system.details.level.value), bonus: 0 }] } },
+                            dcs: ({ station, starship }) => [{ value: station.malfunctionDC ?? levelDC(starship.system.details.level.value), bonus: 0 }],
+                            owned: repairOwned } },
   jumpStart:      { station: ["generator", "magicConduit", "scanners"], minGrade: "commercial", cost: 2, stationTrait: false,
                     label: "Actions.jumpStart",
                     requires: ({ starship }) => starshipData(starship).conditions?.inoperable ? null : loc("Reasons.NotInoperable"),
                     check: jumpStartReady, run: jumpStart,
-                    roll: { skills: ({ station }) => JUMP_START_SKILLS[station.type], dcs: jumpStartDCs, option: "action:jump-start" } },
+                    roll: { skills: ({ station }) => JUMP_START_SKILLS[station.type], dcs: jumpStartDCs, option: "action:jump-start",
+                            owned: jumpStartOwned } },
   lockOn:         { station: "gunnery", minGrade: "commercial", cost: 1, label: "Actions.lockOn", target: true, opening: true,
                     check: ctx => targetBlock(ctx), run: lockOn },
   seekStarships:  { station: "scanners", minGrade: "commercial", cost: 1, label: "Actions.seekStarships", opening: true,
@@ -69,7 +77,8 @@ export const STATION_ACTIONS = {
                             dcs: ({ target }) => {
                               const dc = target?.actor?.saves?.will?.dc?.value;
                               return Number.isFinite(dc) ? [{ value: dc, bonus: 0 }] : [];
-                            } } },
+                            },
+                            owned: scanOwned } },
 };
 
 /** An action's name in the client's language. */
@@ -244,6 +253,10 @@ function jumpStartReady({ starship }) {
   return recent ? block(loc("Reasons.JumpStartRecent", recent), "advisory") : null;
 }
 
+function repairOwned({ station }) {
+  return { malfunctioning: !!station.malfunctioning, repairLockedBy: station.repairLockedBy ?? null, immuneBy: station.immuneBy ?? null };
+}
+
 async function repairStation(ctx) {
   const { starship, station, combat, token, data: { roll } } = ctx;
   const outcome = roll.outcome;
@@ -260,6 +273,17 @@ async function repairStation(ctx) {
   }[outcome];
   const content = loc(`Chat.${key}`, { station: stationLabel(station.type), who: escapeHTML(token.name) });
   return { fx: fx("repair", ctx, { outcome }), content };
+}
+
+/** Regained Hull Points also end compromised, raise wrecked and take the hull's turn out of initiative (damage.js). */
+function jumpStartOwned({ starship }) {
+  const ship = starshipData(starship);
+  const hp = starship.system.attributes.hp;
+  return {
+    stations: ship.stations.map(s => ({ id: s.id, malfunctioning: !!s.malfunctioning, repairLockedBy: s.repairLockedBy ?? null })),
+    jumpStart: ship.jumpStart ?? null, conditions: { ...ship.conditions }, hp: hp.value, sp: hp.temp ?? 0,
+    hull: hullCombatants(starship).map(c => [c.parent.id, c.toObject()]),
+  };
 }
 
 async function jumpStart(ctx) {
@@ -406,6 +430,10 @@ export const modelName = tokenDoc => game.actors.get(tokenDoc.actorId)?.prototyp
 /** What the starship has recorded about a model: the station types identified, or null if never scanned. */
 export const identifiedTypes = (starship, model) =>
   (starshipData(starship).identified ?? []).find(e => e.model === model)?.types ?? null;
+
+function scanOwned({ starship, target }) {
+  return { identified: (starshipData(starship).identified ?? []).find(e => e.model === modelName(target)) ?? null };
+}
 
 async function scanTarget(ctx) {
   const { starship, target, data: { roll } } = ctx;
@@ -598,9 +626,13 @@ export const reasonsText = blocks => [...new Set(blocks.map(b => b.reason))].joi
 /*  The GM query                                */
 /* -------------------------------------------- */
 
+/** The id the station bar gave a check it rolled for an action. */
+const rollIdOf = check => check.options?.find(o => o.startsWith(ROLL_OPTION))?.slice(ROLL_OPTION.length);
+
 /**
  * The roll a crew member made for an action: theirs, by the helming character, with an allowed
- * skill against an allowed DC, and not used before. Returns { message, skill, dc, outcome } or why not.
+ * skill against an allowed DC, and not used before. Returns { message, skill, dc, outcome,
+ * rollId } or why not.
  */
 function checkRollMessage(def, ctx, messageId) {
   const message = typeof messageId === "string" ? game.messages.get(messageId) : null;
@@ -615,7 +647,9 @@ function checkRollMessage(def, ctx, messageId) {
   if (!skill) return rolledWith(def, skills);
   const dc = def.roll.dcs(ctx, skill).find(d => d.value === check.dc?.value);
   if (!dc) return loc("Refuse.WrongDC");
-  return { message, skill, dc, outcome: check.outcome };
+  const rollId = rollIdOf(check);
+  if (!rollId) return loc("Refuse.NotSkillCheck");
+  return { message, skill, dc, outcome: check.outcome, rollId };
 }
 
 const refuse = reason => ({ ok: false, reason });
@@ -710,7 +744,22 @@ async function runStationAction(queryData, { user }) {
     await checked.message.setFlag(MODULE_ID, "spent", true);
   }
 
+  // Cloned: an update merges into the very flag objects this reads.
+  const before = foundry.utils.deepClone(def.roll?.owned(ctx));
   const result = await def.run(ctx);
+  let resolution = null;
+  if (def.roll) {
+    // What damage.js does about regained Hull Points is part of what the action changed; its hook
+    // has queued it by now, since updateActor fires before the update resolves.
+    await damageSettled();
+    ctx.station = starshipData(starship).stations.find(s => s.id === stationId) ?? station;
+    const { rollId, skill, dc, outcome } = ctx.data.roll;
+    resolution = {
+      roll: rollId, action, user: user.id, actor: token.actor.id, tokenUuid, stationId,
+      starship: starship.uuid, targetUuid: ctx.target?.uuid ?? null,
+      skill, dc, outcome, before, after: def.roll.owned(ctx), rerolled: false,
+    };
+  }
   if (def.frequency === "round" && ctx.combat) {
     await ctx.combat.update({ [`flags.${MODULE_ID}.used.${station.id}.${action}`]: ctx.combat.round });
   }
@@ -729,7 +778,7 @@ async function runStationAction(queryData, { user }) {
     speaker: ChatMessage.implementation.getSpeaker({ token }),
     content,
     rolls,
-    flags: { [MODULE_ID]: { fx: result.fx } },
+    flags: { [MODULE_ID]: { fx: result.fx, ...(resolution ? { resolution } : {}) } },
   });
   return { ok: true };
 }

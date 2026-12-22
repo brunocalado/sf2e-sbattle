@@ -29,6 +29,12 @@ function serial(fn) {
   return result;
 }
 
+/** Resolves once every rule queued so far has run, and whatever those queued in turn. */
+export async function damageSettled() {
+  let seen;
+  do await (seen = queue); while (seen !== queue);
+}
+
 // The last damage update's options.damageTaken per starship. The damage-taken message keeps only
 // the values that changed, so at 0 Hull Points it cannot tell "the Shield Points absorbed all of
 // it" from "some of it went past them"; the update just before it can.
@@ -320,7 +326,8 @@ async function setCompromised(actor, value, { scene = null, lead = "", rolls = [
 /*  The hull integrity turn                     */
 /* -------------------------------------------- */
 
-const hullCombatants = actor =>
+/** The combatants a compromised starship takes its hull integrity turns as. */
+export const hullCombatants = actor =>
   game.combats.contents.flatMap(c => c.combatants.filter(t => t.actorId === actor.id && t.getFlag(MODULE_ID, "hull")));
 
 /**
