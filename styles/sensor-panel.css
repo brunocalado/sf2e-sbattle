@@ -118,6 +118,56 @@
   &.horizontal .ship-strip { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   &.horizontal .strip-gauge { min-width: 140px; }
 
+  /* Choosing an area. Over the title and the ship's gauges, so the zones stay where they were under
+     the pointer. */
+  .pick-strip {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background: var(--bg-callout);
+    border-bottom: 1px solid var(--border-strong);
+    border-radius: 6px 6px 0 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .pick-title { color: var(--text-1); font-weight: 600; }
+  .pick-buttons { display: flex; gap: 6px; }
+
+  .pick-buttons button {
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    padding: 4px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text-1);
+    font-family: var(--font-text);
+    font-size: 12px;
+    line-height: 1.3;
+    cursor: pointer;
+
+    &:hover { border-color: var(--text-4); box-shadow: none; }
+    &.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  }
+
+  &.horizontal .pick-strip { flex-direction: row; align-items: center; gap: 12px; }
+  &.horizontal .pick-buttons { margin-left: auto; }
+
+  /* It is taller or shorter than what it covers, so that goes blank; with no player starship there is
+     too little to cover, and it takes its own room. */
+  &.picking .sensor-head, &.picking .ship-strip { visibility: hidden; }
+  .sensor-head + .pick-strip { position: static; margin-bottom: 6px; }
+
+  &.picking .zone { cursor: crosshair; }
+  &.picking .ship { cursor: inherit; }
+  &.picking .ship.offered { color: var(--text-1); cursor: pointer; }
+
   .sensor-zones {
     position: relative;
     display: flex;
@@ -164,6 +214,10 @@
     border: 0 solid var(--border-divider);
 
     &.in-range { background: var(--dot-grid); }
+    /* What an area would damage: hatched, so it is neither the sensor range's tint nor a selection */
+    &.area-preview {
+      background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--danger) 38%, transparent) 0 3px, transparent 3px 8px);
+    }
     /* The zone of the ship whose turn it is */
     &.current { box-shadow: inset 0 0 0 1px var(--accent); }
     &.drop { outline: 1px dashed var(--text-3); outline-offset: -2px; }

@@ -15,6 +15,16 @@
     {{#if strip.chips.length}}<div class="strip-chips">{{#each strip.chips}}<span class="chip">{{this}}</span>{{/each}}</div>{{/if}}
   </div>
   {{/if}}
+  {{#if pick}}
+  <div class="pick-strip">
+    {{#if pick.title}}<span class="pick-title">{{pick.title}}</span>{{/if}}
+    <span class="pick-hint">{{pick.hint}}</span>
+    <div class="pick-buttons">
+      {{#if pick.line}}<button type="button" class="primary" data-action="pickFire">{{localize "SF2E-SBATTLE.Panel.Fire"}}</button>{{/if}}
+      <button type="button" data-action="pickCancel">{{localize "SF2E-SBATTLE.Panel.Cancel"}}</button>
+    </div>
+  </div>
+  {{/if}}
   <div class="sensor-zones">
     {{!-- Not classes: "far" is one of Font Awesome's --}}
     <div class="starfield" aria-hidden="true"><i data-layer="far"></i><i data-layer="mid"></i><i data-layer="near"></i></div>

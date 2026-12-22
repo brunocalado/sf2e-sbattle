@@ -438,7 +438,12 @@
       "RemoveConfirm": "Remove {name} from the battle? Its token is deleted, with the Hull Points, Shield Points and conditions it has now.",
       "Count": "{count} zones",
       "Hull": "Hull",
-      "Shields": "Shields"
+      "Shields": "Shields",
+      "PickDirection": "Click the side to fire at.",
+      "PickBorder": "Click the border to centre the burst on.",
+      "PickLine": "One target per zone: click the ones to hit.",
+      "Fire": "Fire",
+      "Cancel": "Cancel"
     },
     "Damage": {
       "Bypass": "{name} takes {amount} bypassing damage: Hull Points {from} → {to}.",

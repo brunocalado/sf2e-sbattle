@@ -13,7 +13,7 @@ import {
   percent, loc, zones as zoneCount, dragToMove, clearStaleTooltip, switchField, bindSwitches, formValues,
 } from "./helpers.js";
 import {
-  sensorZones, sensorTokens, shipZone, shipHeading, playerShipToken, zoneDistance, fromBehind, headingToPlayer,
+  sensorZones, sensorTokens, shipZone, shipHeading, playerShipToken, zoneDistance, fromBehind, headingToPlayer, legalAreas,
 } from "./sensor.js";
 import { addCombatant, addToBattle, isEnemy, isStarshipHazard } from "./battle-scene.js";
 import { openEnemyPicker } from "./battle-dialog.js";
@@ -35,7 +35,10 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     id: `${MODULE_ID}-sensor-panel`,
     classes: [MODULE_ID, "sensor-panel"],
     window: { frame: false, positioned: false },
-    actions: { target: SensorPanel.#onTarget, addShip: SensorPanel.#onAddShip },
+    actions: {
+      target: SensorPanel.#onTarget, addShip: SensorPanel.#onAddShip,
+      pickFire: SensorPanel.#onPickFire, pickCancel: SensorPanel.#onPickCancel,
+    },
   };
 
   static PARTS = { zones: { template: `modules/${MODULE_ID}/templates/sensor-panel.hbs` } };
@@ -45,6 +48,11 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   #menuOpen = false;
   /** The open enemy picker, brought forward rather than opened twice. */
   #picker = null;
+  /**
+   * The area this client's user is choosing, or null: what pickArea was given, its `resolve`, `hover`
+   * (the choice under the pointer), and for a line, once its direction is chosen, `chosen` and `picks`.
+   */
+  #pick = null;
 
   get scene() {
     return canvas.scene;
@@ -56,6 +64,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @override */
   async _prepareContext(options) {
+    this.#refreshPick();
     const scene = this.scene;
     const count = sensorZones(scene);
     const vertical = count === 15;
@@ -78,6 +87,8 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       inRange: playerZone !== null && zoneDistance(index, playerZone) <= range,
     }));
     const drawn = sensorTokens(scene).filter(t => isGM || !t.hidden);
+    const pick = this.#pick;
+    const offered = pick?.chosen ? this.#lineTargets() : null;
     for (const t of drawn) {
       const zone = Math.clamp(shipZone(t), 0, count - 1);
       const isPlayer = t.id === player?.id;
@@ -89,7 +100,9 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       if (isCurrent) zones[zone].current = true;
       const classes = [
         isPlayer ? "player" : hazard ? "hazard" : "npc",
-        targets.has(t.id) ? "targeted" : "",
+        // While an area is picked, the only rings are the ones it hits.
+        (pick ? pick.picks?.[zone] === t.id : targets.has(t.id)) ? "targeted" : "",
+        offered?.[zone]?.includes(t.id) ? "offered" : "",
         isCurrent ? "current" : "",
         combat?.combatants.find(c => c.tokenId === t.id)?.isDefeated ? "defeated" : "",
         // Not "hidden": core's own .hidden rule removes the element from the page.
@@ -115,7 +128,9 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       const n = zone.ships.length;
       zone.crowd = n >= packedAt ? "packed" : n >= crowdAt ? "crowd" : "";
     }
-    return { zones, count, vertical, isGM, strip: player?.actor ? this.#strip(player) : null };
+    return { zones, count, vertical, isGM, strip: player?.actor ? this.#strip(player) : null,
+      pick: pick && { line: !!offered, title: pick.title,
+        hint: loc(offered ? "Panel.PickLine" : pick.area.type === "burst" ? "Panel.PickBorder" : "Panel.PickDirection") } };
   }
 
   /** The player starship's Hull and Shield Points and its conditions, under the panel's title. */
@@ -150,6 +165,151 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       + (fromBehind(shipZone(attacker), target) ? loc("Panel.FromBehind") : "");
   }
 
+  /* -------------------------------------------- */
+  /*  Picking an area                             */
+  /* -------------------------------------------- */
+
+  /**
+   * Let this client's user choose an area on the map. Nothing about it reaches another client: the
+   * hover lasts a second, and everyone sees the area once it is fired.
+   * @param {object} options
+   * @param {{ type: "cone" | "line" | "burst", value: number }} options.area
+   * @param {TokenDocument} options.origin  the firing ship's sensor token
+   * @param {string} [options.title]        what is being fired
+   * @param {number} [options.range]        a burst's range
+   * @param {boolean} [options.ordnance]
+   * @param {boolean} [options.all]         a GM's override: every direction and every border
+   * @returns {Promise<{ direction?: number, border?: number, picks?: Record<number, string> } | null>}
+   *   `picks` is a line's one target per zone, { zone: token id }. Null when cancelled: Esc, Cancel,
+   *   the firing ship leaving the map, another pick, or the panel closing.
+   */
+  pickArea({ area, origin, title = "", range = 0, ordnance = false, all = false }) {
+    this.#endPick(null);
+    return new Promise(resolve => {
+      this.#pick = { area, origin, title, range, ordnance, all, resolve, hover: null, chosen: null, picks: null };
+      // Before core's own Esc, which would release the user's tokens or open the menu.
+      window.addEventListener("keydown", this.#onPickKey, { capture: true });
+      this.render();
+    });
+  }
+
+  #endPick(result) {
+    const pick = this.#pick;
+    if (!pick) return;
+    this.#pick = null;
+    window.removeEventListener("keydown", this.#onPickKey, { capture: true });
+    pick.resolve(result);
+    if (this.rendered) this.render();
+  }
+
+  #onPickKey = event => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.#endPick(null);
+  };
+
+  /** The areas on offer now: the firing ship may have moved or turned since the pick began. */
+  #areas() {
+    const { area, origin, range, ordnance, all } = this.#pick;
+    return legalAreas(area, { origin: shipZone(origin), heading: shipHeading(origin),
+      range: all ? Infinity : range, ordnance: ordnance && !all }, sensorZones(this.scene));
+  }
+
+  /** The area a point of the map stands for: the firing ship's side it is on, or the border it is nearer to. */
+  #areaAt(event) {
+    const el = event.target.closest(".zone");
+    if (!el) return null;
+    const { area, origin } = this.#pick;
+    const areas = this.#areas();
+    const zone = Number(el.dataset.zone);
+    const box = el.getBoundingClientRect();
+    const far = this.vertical ? event.clientY > box.top + box.height / 2 : event.clientX > box.left + box.width / 2;
+    if (area.type !== "burst") {
+      // In the firing ship's own zone the half decides, so a ship at the end of the map can still
+      // fire off it at what shares its zone.
+      const from = shipZone(origin);
+      const direction = zone === from ? (far ? 1 : -1) : Math.sign(zone - from);
+      return areas.find(a => a.direction === direction) ?? (zone === from ? areas[0] : null) ?? null;
+    }
+    if (!area.value) return areas.find(a => a.border === zone) ?? null;
+    const [near, other] = far ? [zone, zone - 1] : [zone - 1, zone];
+    return areas.find(a => a.border === near) ?? areas.find(a => a.border === other) ?? null;
+  }
+
+  /** The ships a line may hit, by zone: { zone: [token id] }. */
+  #lineTargets() {
+    const { origin, chosen } = this.#pick;
+    const ships = sensorTokens(this.scene).filter(t => t !== origin && (game.user.isGM || !t.hidden));
+    return Object.fromEntries(chosen.zones.map(z => [z, ships.filter(t => shipZone(t) === z).map(t => t.id)]));
+  }
+
+  /** Bring the pick up to date with the map before a render draws it. */
+  #refreshPick() {
+    const pick = this.#pick;
+    if (!pick) return;
+    if (this.scene?.tokens.get(pick.origin.id) !== pick.origin || shipZone(pick.origin) === null) return this.#endPick(null);
+    const areas = this.#areas();
+    const same = a => a && (areas.find(b => b.direction === a.direction && b.border === a.border) ?? null);
+    pick.hover = same(pick.hover);
+    pick.chosen = same(pick.chosen);
+    if (!pick.chosen) {
+      pick.picks = null;
+      return;
+    }
+    const targets = this.#lineTargets();
+    for (const [zone, id] of Object.entries(pick.picks)) if (!targets[zone]?.includes(id)) delete pick.picks[zone];
+  }
+
+  #showArea() {
+    const { zones = [] } = this.#pick.chosen ?? this.#pick.hover ?? {};
+    for (const el of this.element.querySelectorAll(".zone")) el.classList.toggle("area-preview", zones.includes(Number(el.dataset.zone)));
+  }
+
+  #bindPick() {
+    const map = this.element.querySelector(".sensor-zones");
+    const hover = area => {
+      if (!this.#pick || this.#pick.chosen) return;
+      this.#pick.hover = area;
+      this.#showArea();
+    };
+    map.addEventListener("pointermove", event => { if (this.#pick) hover(this.#areaAt(event)); });
+    map.addEventListener("pointerleave", () => hover(null));
+    map.addEventListener("click", event => this.#onPickClick(event));
+    this.#showArea();
+  }
+
+  #onPickClick(event) {
+    const pick = this.#pick;
+    if (!pick) return;
+    if (pick.chosen) {
+      const id = event.target.closest(".ship")?.dataset.tokenId;
+      const zone = Object.entries(this.#lineTargets()).find(([, ids]) => ids.includes(id))?.[0];
+      if (zone === undefined) return;
+      if (pick.picks[zone] === id) delete pick.picks[zone];
+      else pick.picks[zone] = id;
+      return this.render();
+    }
+    const area = this.#areaAt(event);
+    if (!area) return;
+    const { zones: _zones, ...choice } = area;
+    if (pick.area.type !== "line") return this.#endPick(choice);
+    pick.chosen = area;
+    // Only a zone with several ships leaves anything to choose.
+    pick.picks = Object.fromEntries(Object.entries(this.#lineTargets()).filter(([, ids]) => ids.length === 1).map(([z, [id]]) => [z, id]));
+    this.render();
+  }
+
+  static #onPickFire() {
+    if (this.#pick?.chosen) this.#endPick({ direction: this.#pick.chosen.direction, picks: this.#pick.picks });
+  }
+
+  static #onPickCancel() {
+    this.#endPick(null);
+  }
+
+  /* -------------------------------------------- */
+
   /** @override */
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
@@ -172,6 +332,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const player = playerShipToken(this.scene);
     this.element.classList.toggle("red-alert", !!player?.actor && (starshipData(player.actor)?.conditions?.compromised ?? 0) > 0);
     this.element.classList.toggle("still", game.settings.get(MODULE_ID, SETTING_REDUCE_EFFECTS));
+    this.element.classList.toggle("picking", !!context.pick);
     this.#drawStars(context.vertical);
     this.#dock();
     // Every user moves their own screen's panel, players included.
@@ -179,6 +340,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     head.addEventListener("pointerdown", event => this.#onMoveStart(event));
     head.addEventListener("dblclick", () => this.#storePosition(null));
     if (context.isGM) this.#bindGMControls();
+    if (context.pick) this.#bindPick();
     // A render while the ship menu is open (a token moved) must not bring the tooltips back.
     if (this.#menuOpen) this.#holdTooltips();
     clearStaleTooltip();
@@ -187,6 +349,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   _onClose(options) {
     super._onClose(options);
+    this.#endPick(null);
     this.#observer?.disconnect();
     this.#observer = null;
     dropStarLayers();
@@ -346,7 +509,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       ship.addEventListener("dblclick", () => {
         const tokenDoc = this.scene.tokens.get(ship.dataset.tokenId);
         const heading = tokenDoc && shipHeading(tokenDoc);
-        if (heading) tokenDoc.setFlag(MODULE_ID, "heading", -heading);
+        if (heading && !this.#pick) tokenDoc.setFlag(MODULE_ID, "heading", -heading);
       });
     }
   }
@@ -382,7 +545,7 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #onDragStart(event, ship) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.#pick) return;
     const start = { x: event.clientX, y: event.clientY };
     let dragging = false;
     let over = null;
@@ -417,7 +580,8 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
    * controlled tokens. Ship tokens have no vision, so controlling one never narrows the GM's view.
    */
   static #onTarget(event, target) {
-    if (this.#suppressClick) return;
+    // A click that chose an area has already ended the pick when it gets here.
+    if (this.#suppressClick || this.element.classList.contains("picking")) return;
     const token = this.scene.tokens.get(target.dataset.tokenId)?.object;
     if (!token) return;
     if (event.ctrlKey || event.metaKey) return token.isOwner && controlShip(token, !event.shiftKey);
