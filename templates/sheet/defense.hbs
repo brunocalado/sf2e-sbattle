@@ -38,7 +38,7 @@
       {{#each strikes}}
       <div class="strike-row">
         <button type="button" class="strike" data-action="rollStrike" data-index="{{index}}">
-          <span>{{label}}</span><span class="mod">{{numberFormat modifier sign=true}}</span>{{#if damage}}<span class="damage">{{damage}}</span>{{/if}}</button>
+          <span>{{label}}</span><span class="mod">{{#if dc}}{{localize "SF2E-SBATTLE.Bar.DC" dc=dc}}{{else}}{{numberFormat modifier sign=true}}{{/if}}</span>{{#if damage}}<span class="damage">{{damage}}</span>{{/if}}</button>
         {{#if itemId}}<label class="strike-range" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.StrikeRangeHint"}}">
           <input type="number" data-strike-range="{{itemId}}" value="{{range}}" min="1" max="15" step="1" placeholder="—"
                  aria-label="{{localize "SF2E-SBATTLE.Sheet.Range"}}" {{#unless ../editable}}disabled{{/unless}}>

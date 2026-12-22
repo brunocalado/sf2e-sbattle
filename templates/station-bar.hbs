@@ -95,6 +95,7 @@
     <div class="station-weapon">
       <span class="weapon-name">{{label}}</span>
       <span class="weapon-stats">{{stats}}</span>
+      {{#if areaFire}}<button type="button" class="act fire" data-action="enemyArea" data-index="{{index}}">{{areaFire}}</button>{{/if}}
       {{#each variants}}
       <button type="button" class="act fire{{#if ../block}} overridable{{/if}}" data-action="enemyStrike" data-index="{{../index}}" data-variant="{{n}}"
               {{#if ../block}}data-overridable="true" data-reasons="{{../block}}" data-tooltip-text="{{../block}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{label}}</button>

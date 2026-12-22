@@ -17,8 +17,8 @@ import {
   statisticOf, modelName, identifiedTypes, actionLabel, gradeLabel, turnOf,
 } from "./station-actions.js";
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
-import { areaAction, areaLabel, weaponArea } from "./area-fire.js";
-import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken } from "./sensor.js";
+import { areaAction, areaLabel, enemyArea, enemyAreaFire, weaponArea } from "./area-fire.js";
+import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken, legalAreas } from "./sensor.js";
 import { addCrew } from "./battle-scene.js";
 import { crewCandidates } from "./battle-dialog.js";
 
@@ -209,7 +209,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     window: { frame: false, positioned: false },
     actions: {
       stationAction: StationActionBar.#onAction, step: StationActionBar.#onStep, fire: StationActionBar.#onFire,
-      enemyStrike: StationActionBar.#onEnemyStrike, enemyStep: StationActionBar.#onEnemyStep,
+      enemyStrike: StationActionBar.#onEnemyStrike, enemyArea: StationActionBar.#onEnemyArea, enemyStep: StationActionBar.#onEnemyStep,
       enemyMove: StationActionBar.#onEnemyMove, enemyTurn: StationActionBar.#onEnemyTurn,
       enemyAbility: StationActionBar.#onEnemyAbility, focusStation: StationActionBar.#onFocus,
       toggleGroup: StationActionBar.#onToggleGroup,
@@ -387,6 +387,12 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     // A Strike with a range set (on the enemy's sheet) is checked before the click like a gunnery's;
     // the GM may still Shift+click through, as with a station action. One without fires unchecked.
     const strikes = actor.system.actions.map((a, index) => {
+      if (a.type === "area-fire") {
+        const { area, range } = enemyArea(a);
+        return { index, label: a.label, stats: [areaLabel(area),
+          area.type === "burst" && (Number.isFinite(range) ? zones(range) : loc("Bar.NoRange"))].filter(s => s).join(" · "),
+          areaFire: loc("Bar.EnemyArea", { dc: a.statistic.dc.value }) };
+      }
       const range = Number(a.item?.getFlag(MODULE_ID, STRIKE_RANGE)) || null;
       return { index, label: a.label, block: range ? enemyStrikeBlock(enemy, range) : null,
         stats: range ? zones(range) : loc("Bar.NoRange"),
@@ -621,6 +627,21 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     if (!strike) return;
     return rollStrike(strike.variants[Number(button.dataset.variant)],
       { token, event, reasons: button.dataset.overridable ? button.dataset.reasons : "" });
+  }
+
+  static async #onEnemyArea(event, button) {
+    const token = StationActionBar.#enemyOf(button);
+    const action = token?.actor?.system.actions[Number(button.dataset.index)];
+    if (action?.type !== "area-fire") return;
+    const { area, range } = enemyArea(action);
+    const all = event.shiftKey;
+    const choice = await game.modules.get(MODULE_ID).sensorPanel?.pickArea({ area, origin: token, title: action.label, range, all });
+    if (!choice) return;
+    // Shift offers every area: only one past the range is something the GM set aside.
+    const legal = legalAreas(area, { origin: shipZone(token), range }, sensorZones(token.parent))
+      .some(a => (a.direction ?? a.border) === (choice.direction ?? choice.border));
+    return enemyAreaFire({ token, action, choice,
+      note: legal ? "" : loc("Chat.GMOverride", { reasons: loc("Reasons.AreaOutOfRange") }) });
   }
 
   static #onEnemyStep(event, button) {

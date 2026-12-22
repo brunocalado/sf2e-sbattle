@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, SAVE_CRITICAL_FAILURE } from "./constants.js";
+import { MODULE_ID, SAVE_CRITICAL_FAILURE, STRIKE_RANGE } from "./constants.js";
 import { isStarship, starshipData } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, areaZones, legalAreas, hasReflex } from "./sensor.js";
 import { gunneryStrike, inBattle, NOT_READY } from "./gunnery.js";
@@ -38,6 +38,19 @@ const SHARES = { criticalSuccess: 0, success: 0.5, failure: 1, criticalFailure: 
 /** A weapon's area in zones: a cone or a line is as long as the weapon's range, a burst has its own size. */
 export const weaponArea = ({ area, range }) =>
   ({ type: area.type, value: Math.max(1, Number(area.type === "burst" ? area.value : range) || 1) });
+
+// Tech Core: 10 feet of an area are one zone. The system keeps an enemy attack's area in feet.
+const FEET_PER_ZONE = 10;
+
+/**
+ * An enemy's Area Fire attack in zones: { area, range }. A burst's range is the one the enemy's sheet
+ * keeps for its Strikes, and like theirs it is not checked while it is empty.
+ */
+export function enemyArea({ item }) {
+  const { type, value } = item.system.area;
+  return { area: { type, value: Math.max(1, Math.round(value / FEET_PER_ZONE)) },
+    range: Number(item.getFlag(MODULE_ID, STRIKE_RANGE)) || Infinity };
+}
 
 export const areaLabel = ({ type, value }) => loc(`Areas.${type}`, { value });
 
@@ -101,15 +114,34 @@ export function areaBlocks({ token, scene, station, shipToken, data }) {
 
 export function areaFire({ token, scene, station, shipToken, data }) {
   const area = weaponArea(station.weapon);
-  const zones = areaZones(area, { origin: shipZone(shipToken), ...data }, sensorZones(scene));
-  // A cone leaves out the starship it comes from; a burst does not.
-  const targets = area.type === "line" ? data.picks
-    : sensorTokens(scene).filter(t => zones.includes(shipZone(t)) && !(area.type === "cone" && t === shipToken));
-  return fireArea({ token, action: areaAction(token.actor, station), area, zones, targets });
+  return fireArea({ token, shipToken, action: areaAction(token.actor, station), area, choice: data, picks: data.picks });
 }
 
-/** One shot, as a station action's result: `token` is the firer, `action` its Area Fire in the system. */
-function fireArea({ token, action, area, zones, targets }) {
+/**
+ * An enemy starship's Area Fire, on the client of the GM who clicked it: like its Strikes, it needs no
+ * other client's word. `choice` is what the sensor panel's pickArea gave; `note` a line of its card.
+ */
+export async function enemyAreaFire({ token, action, choice, note = "" }) {
+  const picks = Object.values(choice.picks ?? {}).map(id => token.parent.tokens.get(id)).filter(t => t);
+  const result = fireArea({ token, shipToken: token, action, area: enemyArea(action).area, choice, picks });
+  const card = await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ token }),
+    content: `<p><strong>${loc("Actions.areaFire")}</strong> ◆◆</p>${note && `<p><em>${note}</em></p>`}<p>${result.content}</p>`,
+    flags: { [MODULE_ID]: { fx: result.fx, ...result.flags } },
+  });
+  return result.posted(card);
+}
+
+/**
+ * One shot, as a station action's result: `token` is the firer, `shipToken` the starship it fires from
+ * (an enemy is both), `action` its Area Fire in the system, `picks` a line's targets.
+ */
+function fireArea({ token, shipToken, action, area, choice, picks }) {
+  const scene = shipToken.parent;
+  const zones = areaZones(area, { origin: shipZone(shipToken), ...choice }, sensorZones(scene));
+  // A cone leaves out the starship it comes from; a burst does not.
+  const targets = area.type === "line" ? picks
+    : sensorTokens(scene).filter(t => zones.includes(shipZone(t)) && !(area.type === "cone" && t === shipToken));
   const locks = token.actor.itemTypes.effect.filter(e => e.slug === LOCK_ON_SLUG).map(e => e.getFlag(MODULE_ID, "lockOn"));
   const rows = list => list.filter(hasReflex).map(t => (
     { id: t.id, uuid: t.uuid, name: t.name, lockedOn: locks.includes(t.uuid), save: null, applied: false }));

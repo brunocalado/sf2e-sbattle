@@ -278,6 +278,18 @@ group for it:
 Set a Strike's **range in zones** on the enemy's starship sheet, and the bar warns when the target
 is too far; leave it empty and the range is not checked. Shift+click takes the shot anyway.
 
+An enemy's **Area Fire** has its own button, with the save DC on it, and works as a gunnery's: pick
+the area on the sensor panel, roll the damage from the card, and apply it to the player starship once
+its crew has rolled the save. To enter one from a stat block, add an attack to the enemy's own sheet
+in the system and open it:
+
+- set its **action** to Area Fire, and its **area** to the shape and the size in feet, 10 feet for
+  each zone: a 5-zone line is a 50-foot line;
+- set the attack modifier to the stat block's DC minus 10: +10 for DC 20;
+- for a burst, set its range in zones on the starship sheet, as for a Strike.
+
+The bar does not check the heading for an enemy's ordnance.
+
 Apply the damage from the chat card as usual: Ctrl+click a ship on the panel selects its token for
 the Damage button without panning to it.
 

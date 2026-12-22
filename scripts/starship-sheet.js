@@ -162,7 +162,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
       // An enemy Strike's range in zones lives on its item: the system's range is in feet, which
       // means nothing on the sensor map.
       strikes: player ? [] : actor.system.actions.map((a, index) => ({
-        index, label: a.label, modifier: a.totalModifier,
+        index, label: a.label, modifier: a.totalModifier, dc: a.type === "area-fire" ? a.statistic.dc.value : null,
         itemId: a.item?.id ?? null, range: a.item?.getFlag(MODULE_ID, STRIKE_RANGE) ?? "",
         // "2d6 fire + 1d4 persistent bleed", as the NPC sheet stores it.
         damage: Object.values(a.item?.system.damageRolls ?? {}).map(({ damage, damageType, category }) => {

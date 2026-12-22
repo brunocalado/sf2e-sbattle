@@ -408,6 +408,7 @@
       "MoveAlongHeading": "Move along heading",
       "ChangeHeading": "Change Heading",
       "PostToChat": "Post to chat",
+      "EnemyArea": "Area Fire ◆◆ (DC {dc})",
       "NoRange": "no range set"
     },
     "Dialog": {

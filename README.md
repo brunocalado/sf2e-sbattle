@@ -45,7 +45,7 @@ While initiative is rolled and before the GM begins the combat, each crew member
 
 A gunnery with an area weapon has **Area Fire** instead of Strikes. The gunner picks the cone, line or burst on the sensor panel, everything in it rolls a Reflex save, and one damage roll is applied to each target by its result.
 
-On an enemy starship's turn, the GM's station bar shows that ship's Strikes, movement and abilities. The GM can also add a crew member who arrives late to a station, or take one out. The bar can be dragged by the grip on its top edge.
+On an enemy starship's turn, the GM's station bar shows that ship's Strikes, Area Fire, movement and abilities. The GM can also add a crew member who arrives late to a station, or take one out. The bar can be dragged by the grip on its top edge.
 
 ### Damage and effects
 
