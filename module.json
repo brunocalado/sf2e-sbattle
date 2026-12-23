@@ -47,6 +47,7 @@
   ],
   "styles": [
     "styles/base.css",
+    "styles/sf2e-design.css",
     "styles/starship-sheet.css",
     "styles/create-starship.css",
     "styles/sensor-panel.css",
