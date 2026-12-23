@@ -85,6 +85,7 @@ function weaponView(token, starship, station) {
     notReady: blocks.length === 1 && blocks[0].reason === notReady ? notReady : "",
     disabled: strict.length > 0 || (guard.length > 0 && !game.user.isGM),
     overridable: game.user.isGM && !strict.length && guard.length > 0,
+    fixable: stoppedByFault(blocks),
     tooltip: reasonsText(blocks), blocks,
   };
 }
@@ -106,6 +107,9 @@ function lineBlocks(entries) {
   byReason.delete(loc("Reasons.Malfunctioning"));
   return [...byReason.values()].sort((a, b) => b.stops - a.stops).slice(0, 2).map(r => r.block);
 }
+
+/** Whether repairing the station is all it takes: its malfunction stops the action, and nothing the crew cannot clear does. */
+const stoppedByFault = blocks => blocks.some(b => b.reason === loc("Reasons.Malfunctioning")) && blocks.every(b => b.fixable);
 
 /** What the starship recorded about the targeted starship's model with Scan Target, shown before any roll. */
 function recordedLine(starship, target) {
@@ -281,7 +285,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
           actions.push({
             id, label: actionLabel(def), cost: opening ? loc(taken ? "Bar.Used" : "Bar.Free") : "◆".repeat(cost), opening,
             actions: !opening && Array.isArray(def.cost) ? cost : null,
-            disabled, overridable, advised, tooltip: reasonsText(blocks),
+            disabled, overridable, advised, fixable: stoppedByFault(blocks), tooltip: reasonsText(blocks),
             stepper: zones !== null ? { zones, fewer: !disabled && zones > 1, more: !disabled && zones < speed } : null,
             ...(def.roll || def.skills ? this.#choicesFor(key, id, def, ctx) : {}),
           });

@@ -9,6 +9,7 @@
 - [Changed] Dialogs share the look of the other SF2e modules, and a confirmation's buttons say what they do.
 - [Changed] The battle dialog's buttons, fields and switches share the look of the other SF2e modules.
 - [Changed] The starship sheet's buttons, fields and switches share the look of the other SF2e modules, and red marks damage without colouring the text.
+- [Changed] The station bar and the sensor panel use the chamfered button of the other SF2e modules.
 
 # 0.0.3
 

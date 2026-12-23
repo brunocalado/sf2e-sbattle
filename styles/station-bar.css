@@ -51,19 +51,9 @@
     align-items: center;
     gap: 8px;
 
-    span { color: var(--text-2); font-family: var(--font-data); font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; }
-    select {
-      flex: 1;
-      width: auto;
-      height: auto;
-      padding: 4px 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      color: var(--text-1);
-      font-family: var(--font-text);
-      font-size: 13px;
-    }
+    > span:first-child { color: var(--text-2); font-family: var(--font-data); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .sf-select { flex: 1; }
+    select { height: 28px; padding-left: 6px; font-size: 13px; }
   }
 
   .station-group + .station-group { padding-top: 10px; border-top: 1px solid var(--border-divider); }
@@ -82,21 +72,33 @@
   .station-group.current { position: relative; }
   .station-group.current .marker { background: var(--accent); }
   .station-group.current::before { content: ""; position: absolute; inset: 0 auto 0 -8px; width: 2px; background: var(--accent); }
-  button.fold { padding: 0; background: none; border: none; }
-  button.fold:hover:not(:disabled) { background: none; }
-  button.fold i { width: 1em; color: var(--text-2); font-size: 10px; }
+  /* A disclosure mark, not a button to the eye: it has no box of its own */
+  .fold {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    line-height: 1.2;
+    cursor: pointer;
+
+    &:hover { background: none; }
+    i { width: 1em; color: var(--text-2); font-size: 10px; }
+  }
   .station-title { color: var(--text-1); font-family: var(--font-heading); font-size: 14px; font-weight: 600; }
   .station-ship { color: var(--text-2); }
 
   .station-grade, .station-who {
     color: var(--text-2);
     font-family: var(--font-data);
-    font-size: 11px;
-    letter-spacing: 0.13em;
+    font-size: 12px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
-  /* The state behind every dashed button of the station; the starship sheet's switch has the same blue */
+  /* The state behind every blue button of the station; the starship sheet's switch has the same blue */
   .station-chip {
     padding: 1px 6px;
     background: var(--bg-card);
@@ -109,9 +111,9 @@
   }
 
   .station-who { margin-left: auto; padding-left: 12px; }
-  button.icon { padding: 5px 8px; color: var(--text-2); font-size: 12px; }
+  .icon { height: 28px; }
   /* Pans the view back to the crew member's station */
-  button.focus { align-self: center; padding: 2px 6px; color: var(--text-2); font-size: 11px; }
+  .focus { align-self: center; height: 22px; padding: 0 8px; }
 
   /* --shield colours Shield Points only */
   .station-shields { color: var(--shield); font-family: var(--font-data); font-size: 12px; }
@@ -120,45 +122,25 @@
   .station-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; }
   .action { display: inline-flex; align-items: center; gap: 6px; }
   /* A skill or DC select touches the button it belongs to */
-  .action:has(> select.choice) { gap: 0; }
-  .action > .act:has(+ select.choice) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-  .action > select.choice { border-left: none; border-radius: 0; }
-  .action > select.choice:last-child { border-radius: 0 5px 5px 0; }
+  .action:has(> .choice) { gap: 2px; }
+  .choice select { width: auto; height: 31px; padding: 0 22px 0 8px; font-size: 13px; }
+  .choice > i { right: 8px; }
 
-  button {
-    width: auto;
-    height: auto;
-    margin: 0;
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: 5px;
-    color: var(--text-1);
-    font-family: var(--font-text);
-    font-size: 14px;
-    line-height: 1.2;
-    cursor: pointer;
-    box-shadow: none;
-
-    &:hover:not(:disabled) { background: var(--bg-nav-active); border-color: var(--fill-planned); }
-    /* Unavailable reads as an empty dashed outline; an action's label is quieter (.act below) but
-       stays above the minimum for text meant to be read */
-    &:disabled { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-2); cursor: not-allowed; }
-  }
-
-  /* A live action's border is one the eye can find on the plate */
-  .act { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-color: var(--text-4); }
-  /* Blocked, or blocked for the crew while a GM may Shift+click through: a dashed outline and the
-     quietest readable label (--text-3), the overridable one still live */
-  .act:disabled, .act.overridable { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-3); }
-  /* Shift held: the buttons a click would now fire past their guards look live again, still dashed */
-  &.shift-armed .act.overridable { border-color: var(--text-2); color: var(--text-1); }
-  .act:disabled .cost, .act.overridable .cost { color: var(--text-3); }
-  /* Runs on a click, but a rule check advises against it (its tooltip says which): a small mark only */
-  .act .advice { color: var(--text-2); font-size: 11px; }
+  /* Taller and wider than a small button: the size the rows of the bar are built on */
+  .act { gap: 6px; height: 31px; padding: 0 11px; font-size: 14px; }
+  /* Blocked for the crew while a GM may Shift+click through: the disabled look, its label still read */
+  .act.overridable { --sf-line: var(--border); --sf-fill: var(--bg-raised); color: var(--text-2); }
+  .act.overridable:hover { --sf-line: var(--text-4); }
+  /* Only the station's malfunction is in the way, so repairing it frees the action */
+  .act.fixable { --sf-line: var(--pending); }
+  .act.fixable .fault { color: var(--pending); }
+  /* Shift held: a click now fires these past their guards */
+  &.shift-armed .act.overridable { --sf-line: var(--accent); --sf-fill: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--bg-card); color: var(--text-1); }
   .cost { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
+  .act:disabled .cost { color: inherit; }
 
   .stepper { display: inline-flex; align-items: center; gap: 4px; }
-  .stepper button { width: 22px; padding: 3px 0; }
+  .stepper .sf-btn { --sf-cut: 6px; width: 22px; height: 28px; }
 
   .stepper-value {
     min-width: 1.4em;
@@ -167,28 +149,13 @@
     text-align: center;
   }
 
-  .stepper-unit { color: var(--text-2); font-family: var(--font-data); font-size: 11px; text-transform: uppercase; }
-
-  /* Skill and DC of an action the crew member rolls */
-  select.choice {
-    width: auto;
-    height: auto;
-    padding: 5px 6px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: 5px;
-    color: var(--text-1);
-    font-family: var(--font-text);
-    font-size: 13px;
-
-    &:disabled { background: transparent; border-style: dashed; border-color: var(--fill-planned); color: var(--text-2); cursor: not-allowed; }
-  }
+  .stepper-unit { color: var(--text-2); font-family: var(--font-data); font-size: 12px; text-transform: uppercase; }
 
   /* A gunnery's weapon and its Strike buttons, one per MAP variant */
   .station-weapon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
   .weapon-name { color: var(--text-1); font-weight: 600; }
   .weapon-stats { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
-  .fire { font-family: var(--font-data); font-size: 13px; }
+  .fire { height: 30px; font-family: var(--font-data); font-size: 13px; }
 
   .station-reason, .station-warn, .station-note { margin: 7px 0 0; font-size: 13px; color: var(--text-2); }
 

@@ -1,7 +1,7 @@
 <div class="sensor-body">
   <header class="sensor-head" data-tooltip-text="{{localize "SF2E-SBATTLE.Panel.DragHint"}}">
     <span class="sensor-title">{{localize "SF2E-SBATTLE.Panel.Title"}}</span>
-    {{#if isGM}}<button type="button" class="sensor-add" data-action="addShip" aria-label="{{localize "SF2E-SBATTLE.Panel.AddToBattle"}}"
+    {{#if isGM}}<button type="button" class="sf-btn is-quiet is-icon sensor-add" data-action="addShip" aria-label="{{localize "SF2E-SBATTLE.Panel.AddToBattle"}}"
             data-tooltip-text="{{localize "SF2E-SBATTLE.Panel.AddToBattle"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
     <span class="sensor-count">{{localize "SF2E-SBATTLE.Panel.Count" count=count}}</span>
   </header>
@@ -20,8 +20,8 @@
     {{#if pick.title}}<span class="pick-title">{{pick.title}}</span>{{/if}}
     <span class="pick-hint">{{pick.hint}}</span>
     <div class="pick-buttons">
-      {{#if pick.line}}<button type="button" class="primary" data-action="pickFire">{{localize "SF2E-SBATTLE.Panel.Fire"}}</button>{{/if}}
-      <button type="button" data-action="pickCancel">{{localize "SF2E-SBATTLE.Panel.Cancel"}}</button>
+      {{#if pick.line}}<button type="button" class="sf-btn is-small is-primary" data-action="pickFire">{{localize "SF2E-SBATTLE.Panel.Fire"}}</button>{{/if}}
+      <button type="button" class="sf-btn is-small" data-action="pickCancel">{{localize "SF2E-SBATTLE.Panel.Cancel"}}</button>
     </div>
   </div>
   {{/if}}
