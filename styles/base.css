@@ -136,9 +136,20 @@
     var(--mark) bottom 5px right 5px / 10px 1px no-repeat, var(--mark) bottom 5px right 5px / 1px 10px no-repeat;
 }
 
-/* An on/off switch, on the starship sheet and in the module's dialogs. The role in the selector lifts
+/* What the shared switch does not know: a station's state (.state). On is working, the quiet
+   default, and stays grey. A malfunction blocks the station's actions until the crew repairs it:
+   blue, never amber */
+.sf2e-sbattle .sf-switch {
+  &.state.on .track { background: var(--fill-planned); border-color: var(--fill-planned); }
+  &.state.on .knob { background: var(--text-1); }
+  &.malfunctioning, &.malfunctioning:hover:not(:disabled) { border-color: var(--pending); color: var(--pending); }
+  &.malfunctioning .track { border-color: var(--pending); }
+  &.malfunctioning .knob { background: var(--pending); }
+}
+
+/* An on/off switch, on the starship sheet. The role in the selector lifts
    it over the sheet's own button rule, which is more specific than the class alone. */
-.sf2e-sbattle .switch[role="switch"] {
+.sf2e-sbattle .switch:where(:not(.sf-switch))[role="switch"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;

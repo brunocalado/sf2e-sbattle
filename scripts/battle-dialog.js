@@ -128,7 +128,7 @@ export class BattleDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-battle-dialog`,
     tag: "form",
-    classes: [MODULE_ID, "battle-dialog"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "battle-dialog"],
     window: { title: "SF2E-SBATTLE.Dialog.Title", icon: "fa-solid fa-satellite-dish", resizable: true },
     position: { width: 560, height: "auto" },
     form: { handler: BattleDialog.#onChange, submitOnChange: true, closeOnSubmit: false },

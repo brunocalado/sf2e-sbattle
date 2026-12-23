@@ -60,7 +60,7 @@ export const selectField = (name, options, attributes = "") =>
 
 /** A row of a DialogV2 form whose value is the module's on/off switch instead of the system's checkbox. */
 export const switchField = (name, label, on) => `<div class="form-group"><label>${label}</label>
-  <button type="button" class="switch${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${label}" data-switch="${name}">
+  <button type="button" class="sf-switch switch${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${label}" data-switch="${name}">
     <span class="track" aria-hidden="true"><span class="knob"></span></span></button></div>`;
 
 /** Make the switches of a rendered dialog flip on a click (and so on Space and Enter). */

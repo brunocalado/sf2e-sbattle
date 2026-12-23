@@ -7,6 +7,7 @@
 - [Fixed] Rerolling a Repair Station, Jump Start or Scan Target check (a Hero Point, or any other reroll) now resolves the action with the result that counts. If the starship changed in between, nothing is applied and the GM is told.
 - [Changed] Damage and alerts use the red shared by the SF2e modules, and muted text is brighter.
 - [Changed] Dialogs share the look of the other SF2e modules, and a confirmation's buttons say what they do.
+- [Changed] The battle dialog's buttons, fields and switches share the look of the other SF2e modules.
 
 # 0.0.3
 

@@ -15,9 +15,6 @@
     background-color: var(--bg-app);
     background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
     background-size: 24px 24px;
-    color: var(--text-2);
-    font-family: var(--font-text);
-    font-size: 14px;
   }
 
   .battle-body, .battle-setup { display: flex; flex-direction: column; gap: 14px; }
@@ -45,41 +42,18 @@
     justify-content: space-between;
     margin: 0 0 10px;
     border: none;
-    color: var(--text-3);
+    color: var(--text-2);
     font-family: var(--font-data);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .source { color: var(--text-3); letter-spacing: 0.05em; text-transform: none; }
+  .source { letter-spacing: 0.05em; text-transform: none; }
 
-  input, select {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text-1);
-    font-family: var(--font-text);
-
-    &:focus { border-color: var(--border-strong); box-shadow: none; outline: 1px solid var(--accent); }
-  }
-
-  input[type="number"] { width: 52px; font-family: var(--font-data); text-align: center; }
-
-  /* Content only: the window header's controls draw their icon in Font Awesome on the button itself,
-     so a font set here would blank them. :where() keeps the specificity the rules below rely on */
-  :where(.window-content) button {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    color: var(--text-1);
-    font-family: var(--font-text);
-
-    &:hover { border-color: var(--text-4); box-shadow: none; }
-  }
-
-  :where(.window-content) button.icon { flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border-color: transparent; background: none; color: var(--text-3); }
+  /* Two digits at most, beside a name that needs the room */
+  .sf-input[type="number"] { width: 52px; text-align: center; }
 
   .layout-choice { display: flex; gap: 8px; }
 
@@ -103,7 +77,7 @@
     /* The radio keeps the keyboard and the form's value; the card is what is drawn of it */
     input { appearance: none; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
     &:hover { border-color: var(--border-lit); }
-    &.on { border-color: var(--accent); box-shadow: var(--sheen), 0 0 0 3px var(--accent-glow), inset 2px 0 0 var(--accent); color: var(--text-1); }
+    &.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-card); border-color: var(--accent); box-shadow: var(--sheen), 0 0 0 3px var(--accent-glow), inset 2px 0 0 var(--accent); color: var(--text-1); }
     &:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   }
 
@@ -123,39 +97,28 @@
     gap: 10px;
     min-height: 36px;
 
-    > select { flex: 1; }
+    > .sf-select { flex: 1; }
     img { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 1px solid var(--border); border-radius: 4px; }
     .name { flex: 1; min-width: 0; overflow: hidden; color: var(--text-1); text-overflow: ellipsis; white-space: nowrap; }
   }
 
   .ship-row + .ship-row { border-top: 1px solid var(--border-divider); padding-top: 6px; margin-top: 6px; }
 
-  .crew select { flex: 0 0 220px; }
+  .crew .sf-select { flex: 0 0 220px; }
   .crew .shared { color: var(--warning); }
 
   .zone {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--text-3);
+    color: var(--text-2);
     font-family: var(--font-data);
-    font-size: 11px;
-    letter-spacing: 0.13em;
+    font-size: 12px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .heading { flex: 0 0 32px; width: 32px; height: 28px; padding: 0; font-family: var(--font-data); }
-
-  .tag {
-    padding: 1px 6px;
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    color: var(--text-3);
-    font-family: var(--font-data);
-    font-size: 10px;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
+  .heading, .icon { flex: 0 0 32px; }
 
   /* A slot recessed into the plate, where enemies are dropped */
   .enemy-drop {
@@ -168,7 +131,7 @@
     &.over { border-color: var(--text-3); }
   }
 
-  .hint { margin: 6px 0 0; color: var(--text-3); font-size: 13px; }
+  .hint { margin: 6px 0 0; }
   .ship-row ~ .hint { margin-top: 10px; }
 
   .add-enemy { margin-top: 8px; }
@@ -183,17 +146,7 @@
   /* What blocks the battle is the crew's to fix: blue, as in the station bar */
   .blocked { flex: 1; margin: 0; color: var(--pending); font-size: 13px; }
 
-  /* The one primary button; the dialog's only other amber is the chosen layout */
-  .start {
-    flex: 0 0 auto;
-    padding: 6px 16px;
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-
-    &:disabled { background: var(--bg-card); border-color: var(--border-strong); color: var(--text-3); }
-  }
+  .start { flex: 0 0 auto; }
 }
 
 /* The enemy picker: a search box over a scrolling list of world and compendium enemies */
