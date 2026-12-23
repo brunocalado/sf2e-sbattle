@@ -8,6 +8,7 @@
 - [Changed] Damage and alerts use the red shared by the SF2e modules, and muted text is brighter.
 - [Changed] Dialogs share the look of the other SF2e modules, and a confirmation's buttons say what they do.
 - [Changed] The battle dialog's buttons, fields and switches share the look of the other SF2e modules.
+- [Changed] The starship sheet's buttons, fields and switches share the look of the other SF2e modules, and red marks damage without colouring the text.
 
 # 0.0.3
 

@@ -9,39 +9,39 @@
     <div class="station-row" data-station-id="{{id}}">
       <span class="station-name">{{label}} <span class="station-id">{{id}}</span></span>
       {{#if ../player}}<span class="station-grade">{{grade}}</span>{{/if}}
-      <input type="text" data-station-field="upgrades" value="{{upgradesText}}" placeholder="—">
+      <input type="text" class="sf-input" data-station-field="upgrades" value="{{upgradesText}}" placeholder="—">
       {{!-- A switch's name lets core give the focus back after the render a flip causes --}}
-      <button type="button" name="state-{{id}}" class="switch state{{#if malfunctioning}} malfunctioning{{else}} on{{/if}}" role="switch" aria-label="{{localize "SF2E-SBATTLE.Sheet.Working"}}"
+      <button type="button" name="state-{{id}}" class="sf-switch switch state{{#if malfunctioning}} malfunctioning{{else}} on{{/if}}" role="switch" aria-label="{{localize "SF2E-SBATTLE.Sheet.Working"}}"
               aria-checked="{{#if malfunctioning}}false{{else}}true{{/if}}" data-action="toggleMalfunction" {{#unless ../editable}}disabled{{/unless}}>
         <span class="track" aria-hidden="true"><span class="knob"></span></span>
         {{#if malfunctioning}}{{localize "SF2E-SBATTLE.Sheet.Malfunctioning"}}{{else}}{{localize "SF2E-SBATTLE.Sheet.Working"}}{{/if}}</button>
       {{#if fixed}}<span class="fixed" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.FixedStation"}}"><i class="fa-solid fa-lock" inert></i></span>
-      {{else}}{{#if ../editable}}<button type="button" class="icon" data-action="removeStation" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.RemoveStation"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}{{/if}}
+      {{else}}{{#if ../editable}}<button type="button" class="sf-btn is-quiet is-icon icon" data-action="removeStation" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.RemoveStation"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}{{/if}}
     </div>
     {{#if weaponRow}}
     <div class="weapon-row" data-station-id="{{id}}">
       {{#if weapon}}
-      <input type="text" class="weapon-name" data-weapon-field="name" value="{{weapon.name}}" aria-label="{{localize "SF2E-SBATTLE.Sheet.WeaponName"}}">
-      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Category"}}</span><select data-weapon-field="category">{{selectOptions ../weaponOptions.categories selected=weapon.category}}</select></label>
-      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Group"}}</span><select data-weapon-field="group">{{selectOptions ../weaponOptions.groups selected=weapon.group}}</select></label>
-      {{#if ../editable}}<button type="button" class="icon" data-action="removeWeapon" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.RemoveWeapon"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+      <input type="text" class="sf-input weapon-name" data-weapon-field="name" value="{{weapon.name}}" aria-label="{{localize "SF2E-SBATTLE.Sheet.WeaponName"}}">
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Category"}}</span><span class="sf-select"><select data-weapon-field="category">{{selectOptions ../weaponOptions.categories selected=weapon.category}}</select><i class="fa-solid fa-chevron-down" inert></i></span></label>
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.Group"}}</span><span class="sf-select"><select data-weapon-field="group">{{selectOptions ../weaponOptions.groups selected=weapon.group}}</select><i class="fa-solid fa-chevron-down" inert></i></span></label>
+      {{#if ../editable}}<button type="button" class="sf-btn is-quiet is-icon icon" data-action="removeWeapon" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.RemoveWeapon"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
       <span class="line-break"></span>
-      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.DamageDie"}}</span><select data-weapon-field="die">{{selectOptions ../weaponOptions.dice selected=weapon.die}}</select></label>
-      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.DamageType"}}</span><select data-weapon-field="damageType">{{selectOptions ../weaponOptions.damageTypes selected=weapon.damageType}}</select></label>
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.DamageDie"}}</span><span class="sf-select"><select data-weapon-field="die">{{selectOptions ../weaponOptions.dice selected=weapon.die}}</select><i class="fa-solid fa-chevron-down" inert></i></span></label>
+      <label class="field"><span>{{localize "SF2E-SBATTLE.Sheet.DamageType"}}</span><span class="sf-select"><select data-weapon-field="damageType">{{selectOptions ../weaponOptions.damageTypes selected=weapon.damageType}}</select><i class="fa-solid fa-chevron-down" inert></i></span></label>
       <span class="weapon-damage" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.DamageHint"}}">{{localize "SF2E-SBATTLE.Sheet.Fires" damage=weapon.damage}}{{#if weapon.tracking}}{{localize "SF2E-SBATTLE.Sheet.Tracking" tracking=weapon.tracking}}{{/if}}</span>
-      <label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.Range"}} <input type="number" data-weapon-field="range" value="{{weapon.range}}" min="1" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>
-      <label class="field" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.AreaHint"}}"><span>{{localize "SF2E-SBATTLE.Sheet.Area"}}</span><select data-weapon-field="areaType">{{selectOptions ../weaponOptions.areas selected=weapon.area.type}}</select></label>
-      {{#if weapon.burst}}<label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.AreaSize"}} <input type="number" data-weapon-field="areaValue" value="{{weapon.area.value}}" min="1" max="3" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>{{/if}}
+      <label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.Range"}} <input type="number" class="sf-input" data-weapon-field="range" value="{{weapon.range}}" min="1" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>
+      <label class="field" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.AreaHint"}}"><span>{{localize "SF2E-SBATTLE.Sheet.Area"}}</span><span class="sf-select"><select data-weapon-field="areaType">{{selectOptions ../weaponOptions.areas selected=weapon.area.type}}</select><i class="fa-solid fa-chevron-down" inert></i></span></label>
+      {{#if weapon.burst}}<label class="weapon-range">{{localize "SF2E-SBATTLE.Sheet.AreaSize"}} <input type="number" class="sf-input" data-weapon-field="areaValue" value="{{weapon.area.value}}" min="1" max="3" step="1"> {{localize "SF2E-SBATTLE.Sheet.Zones"}}</label>{{/if}}
       <span class="line-break"></span>
-      <label class="field field-wide"><span>{{localize "SF2E-SBATTLE.Sheet.Traits"}}</span><input type="text" class="weapon-traits" data-weapon-field="traits" value="{{weapon.traitsText}}" placeholder="—"></label>
-      <button type="button" name="ordnance-{{id}}" class="switch weapon-ordnance{{#if weapon.ordnance}} on{{/if}}" role="switch" aria-checked="{{#if weapon.ordnance}}true{{else}}false{{/if}}" data-action="toggleOrdnance" {{#unless ../editable}}disabled{{/unless}}>
+      <label class="field field-wide"><span>{{localize "SF2E-SBATTLE.Sheet.Traits"}}</span><input type="text" class="sf-input weapon-traits" data-weapon-field="traits" value="{{weapon.traitsText}}" placeholder="—"></label>
+      <button type="button" name="ordnance-{{id}}" class="sf-switch switch weapon-ordnance{{#if weapon.ordnance}} on{{/if}}" role="switch" aria-checked="{{#if weapon.ordnance}}true{{else}}false{{/if}}" data-action="toggleOrdnance" {{#unless ../editable}}disabled{{/unless}}>
         <span class="track" aria-hidden="true"><span class="knob"></span></span> {{localize "SF2E-SBATTLE.Sheet.Ordnance"}}</button>
       {{#if weapon.warning}}<p class="weapon-warning"><i class="fa-solid fa-triangle-exclamation" inert></i> {{weapon.warning}}</p>{{/if}}
       {{else}}
       <span class="weapon-none">{{localize "SF2E-SBATTLE.Sheet.NoWeapon"}}</span>
       {{#if ../editable}}
-      <select data-weapon-preset aria-label="{{localize "SF2E-SBATTLE.Sheet.WeaponToInstall"}}">{{selectOptions ../weaponOptions.presets selected="coilgun"}}</select>
-      <button type="button" class="secondary" data-action="installWeapon"><i class="fa-solid fa-plus" inert></i> {{localize "SF2E-SBATTLE.Sheet.InstallWeapon"}}</button>
+      <span class="sf-select"><select data-weapon-preset aria-label="{{localize "SF2E-SBATTLE.Sheet.WeaponToInstall"}}">{{selectOptions ../weaponOptions.presets selected="coilgun"}}</select><i class="fa-solid fa-chevron-down" inert></i></span>
+      <button type="button" class="sf-btn is-small" data-action="installWeapon"><i class="fa-solid fa-plus" inert></i> {{localize "SF2E-SBATTLE.Sheet.InstallWeapon"}}</button>
       {{/if}}
       {{/if}}
     </div>
@@ -51,11 +51,11 @@
   {{else}}<p class="empty">{{localize "SF2E-SBATTLE.Sheet.NoStations"}}</p>{{/if}}
   {{#if inBattle}}<details class="configuration" data-part="stations" {{#if configOpen.stations}}open{{/if}}>
     <summary>{{localize "SF2E-SBATTLE.Sheet.Configuration"}}</summary>
-    <p class="hint">{{localize "SF2E-SBATTLE.Sheet.ConfigurationHint"}}</p>{{/if}}
+    <p class="hint sf-hint">{{localize "SF2E-SBATTLE.Sheet.ConfigurationHint"}}</p>{{/if}}
   {{#if editable}}{{#if canAddStation}}
   <div class="add-station">
-    <select>{{selectOptions stationTypes selected=addType localize=true}}</select>
-    <button type="button" class="secondary" data-action="addStation"><i class="fa-solid fa-plus" inert></i> {{localize "SF2E-SBATTLE.Sheet.AddStation"}}</button>
+    <span class="sf-select"><select>{{selectOptions stationTypes selected=addType localize=true}}</select><i class="fa-solid fa-chevron-down" inert></i></span>
+    <button type="button" class="sf-btn" data-action="addStation"><i class="fa-solid fa-plus" inert></i> {{localize "SF2E-SBATTLE.Sheet.AddStation"}}</button>
   </div>
   {{/if}}{{/if}}
   {{#if inBattle}}</details>{{/if}}

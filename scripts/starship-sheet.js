@@ -32,7 +32,7 @@ const localized = (config, keys = Object.keys(config)) =>
 
 export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: [MODULE_ID, "starship-sheet"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "starship-sheet"],
     position: { width: 720, height: 760 },
     window: { resizable: true },
     form: { submitOnChange: true },
