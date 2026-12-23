@@ -53,8 +53,8 @@
 
   /* Text */
   --text-1: #ECEFF4; /* headings and main text */
-  --text-2: #B4BBC8; /* body and descriptions */
-  --text-3: #8A92A3; /* metadata and labels: the minimum for text meant to be read */
+  --text-2: #CDD3DE; /* body, descriptions and labels */
+  --text-3: #B6BDCA; /* placeholders, disabled controls and finished items: never a label or body text */
   --text-4: #5C6372; /* separators and decoration only, never readable text */
 
   /* Signal colours */
@@ -67,6 +67,8 @@
   --accent-glow: color-mix(in srgb, var(--accent) 18%, transparent); /* the selected card's outer glow only */
   --focus: #ECEFF4;   /* keyboard focus ring; never amber, so focus and selection never look alike */
   --warning: #FF8A65; /* a conflict the player must fix; 6.9:1 on --bg-raised, 7.5:1 on --bg-card */
+  --danger: #F27A6D;  /* harm in play (damage, triggered, critical failure), on icons, borders and fills; --on-accent on it 7.2:1 */
+  --good: #7FD1A0;    /* a check that went the actor's way, on icons, borders and fills; --on-accent on it 10.7:1 */
 
   /* Depth: app background → panels → cards. Text never sits on a gradient, grain or glow: it
      always sits on a solid token colour. */
@@ -94,15 +96,29 @@
   --trad-divine: #E3C98F;
   --trad-arcane: #8FB4E8;
 
+  /* Rarity: an 8px dot inside the rarity tag, never on text or a background. Common has none. */
+  --rarity-uncommon: #E0935C;
+  --rarity-rare: #7FA2F0;
+  --rarity-unique: #B98AE6;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 4px; /* controls, tags, inner boxes */
+  --radius: 6px;    /* cards, windows, panels */
+
   /* Type */
   --font-heading: "SF2eSB Space Grotesk", sans-serif;
   --font-text: "SF2eSB Inter", sans-serif;
   --font-data: "SF2eSB JetBrains Mono", monospace;
   /* sf2e-design:tokens:end */
 
-  /* Signal colours this module adds: starship combat shows damage and danger */
+  /* The signal colour this module adds. Harm uses the shared --danger. */
   --shield: #7FD0E6;   /* Shield Points bar and shield-hit effect */
-  --danger: #E5604F;   /* Hull damage, compromised, red alert, critical hits */
 
   /* Hull plating, this module only (SF2e Builder stays flat): the starship sheet's panels, the
      station bar, the sensor panel and the module's dialogs. The grain is drawn by the browser

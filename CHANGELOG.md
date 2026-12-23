@@ -5,6 +5,7 @@
 - [Added] An Area Fire sweeps its zones on the sensor panel for every client.
 - [Added] docs/GUIDE.md: a quick reference with one table per battle station for players and the damage sequence, repairs and the actions not automated for the GM, each with its page in the book.
 - [Fixed] Rerolling a Repair Station, Jump Start or Scan Target check (a Hero Point, or any other reroll) now resolves the action with the result that counts. If the starship changed in between, nothing is applied and the GM is told.
+- [Changed] Damage and alerts use the red shared by the SF2e modules, and muted text is brighter.
 
 # 0.0.3
 

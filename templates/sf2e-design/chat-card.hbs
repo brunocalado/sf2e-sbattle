@@ -1,0 +1,41 @@
+{{!-- The shared SF2e chat card. sync.py writes this file into each module as
+     templates/sf2e-design/chat-card.hbs, with the module's id as the root's first class. Edit it
+     in _sf2e-design, never in a module. The data it takes is listed in _sf2e-design/README.md.
+     Every string arrives already localized. --}}
+<article class="sf2e-sbattle sf-card">
+  <header class="sf-card-head">
+    <span class="sf-card-source">{{source}}</span>
+    {{#if kind}}<span class="sf-card-kind">{{kind}}</span>{{/if}}
+  </header>
+  <div class="sf-card-title">
+    <div class="sf-card-icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="{{icon}}" inert></i>{{/if}}</div>
+    <div>
+      <h4>{{title}}</h4>
+      {{#if subtitle}}<p>{{subtitle}}</p>{{/if}}
+    </div>
+  </div>
+  {{#if (or state rows.length text)}}
+  <div class="sf-card-body">
+    {{#if state}}
+    <div><span class="sf-state {{state.classes}}"><i class="{{state.icon}}" inert></i>{{state.label}}</span></div>
+    {{/if}}
+    {{#if rows.length}}
+    <dl class="sf-data">
+      {{#each rows}}
+      <dt>{{label}}</dt>
+      <dd>{{value}}{{#if delta}}<small{{#if harm}} class="is-harm"{{/if}}>{{delta}}</small>{{/if}}</dd>
+      {{#if meter}}<dd class="wide"><span class="sf-meter"><span style="width: {{meter}}%"></span></span></dd>{{/if}}
+      {{/each}}
+    </dl>
+    {{/if}}
+    {{#if text}}<p>{{text}}</p>{{/if}}
+  </div>
+  {{/if}}
+  {{#if actions.length}}
+  <footer class="sf-card-actions">
+    {{#each actions}}
+    <button type="button" class="sf-btn{{#if primary}} is-primary{{/if}}" data-action="{{action}}">{{#if icon}}<i class="{{icon}}" inert></i>{{/if}}{{label}}</button>
+    {{/each}}
+  </footer>
+  {{/if}}
+</article>
