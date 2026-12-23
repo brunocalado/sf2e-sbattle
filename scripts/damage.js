@@ -9,7 +9,7 @@
 import { MODULE_ID, FLAG_STARSHIP, DESTROYED_AT, OFF_GUARD, SAVE_CRITICAL_FAILURE } from "./constants.js";
 import { isStarship, starshipData, levelDC } from "./starship.js";
 import { sceneCombat, starshipToken } from "./station-actions.js";
-import { degreeOfSuccess, keepingTurn, loc } from "./helpers.js";
+import { chatCard, changeRow, degreeOfSuccess, keepingTurn, loc, outcomeChip } from "./helpers.js";
 
 // Shield Points are the npc's temporary HP, which the system's damage application already spends
 // first. What the module adds runs from the record the system writes for every application of
@@ -17,7 +17,6 @@ import { degreeOfSuccess, keepingTurn, loc } from "./helpers.js";
 // clicking client is often a player's, preUpdateActor never sees a critical hit, and damage on a
 // starship already at 0 HP and 0 SP updates nothing at all. Nothing here patches a system method.
 
-const { escapeHTML } = foundry.utils;
 const FLAG_PATH = `flags.${MODULE_ID}.${FLAG_STARSHIP}`;
 const INOPERABLE_SLUG = "sbattle-inoperable";
 
@@ -153,9 +152,10 @@ export function bypassDamage(actor, amount) {
 async function resolveHit(actor, hit) {
   const hp = actor.system.attributes.hp;
   const ship = foundry.utils.deepClone(starshipData(actor));
-  const name = escapeHTML(actor.name);
+  const { name } = actor;
   const update = {};
   const lines = [];
+  const rows = [];
   let hpNow = hit.hpAfter;
   let hpLost = hit.hpLost;
 
@@ -167,8 +167,10 @@ async function resolveHit(actor, hit) {
     if (hit.refund) update["system.attributes.hp.temp"] = hp.temp + hit.refund;
     hpNow = Math.max(0, hpNow - take);
     hpLost += take;
-    lines.push(loc(hit.refund ? "Damage.BypassKept" : "Damage.Bypass",
-      { name, amount: hit.bypass, from: hp.value, to: hp.value - take, shields: hp.temp + hit.refund }));
+    lines.push(loc("Damage.Bypass", { name, amount: hit.bypass }));
+    // An enemy's maximum stays the GM's: a meter would show the players how much of it is left.
+    rows.push(changeRow(loc("Chat.HullPoints"), hp.value, hp.value - take, { max: ship.kind === "player" ? hp.max : 0 }));
+    if (hit.refund) rows.push({ label: loc("Chat.ShieldPoints"), value: hp.temp + hit.refund });
   }
   const undo = { starship: ship, hp: lines.length ? { value: hp.value, temp: hp.temp } : null, created: null, defeated: [] };
   const hpBefore = hpNow + hpLost;
@@ -182,7 +184,7 @@ async function resolveHit(actor, hit) {
       const defeated = await defeatEnemy(actor);
       if (defeated) undo.defeated.push(defeated);
     }
-    return post(actor, { scene: hit.scene, lines, undo });
+    return post(actor, { scene: hit.scene, lines, rows, undo });
   }
 
   const c = { ...ship.conditions };
@@ -198,19 +200,21 @@ async function resolveHit(actor, hit) {
     } else {
       event = "compromised";
       c.compromised = Math.min(DESTROYED_AT, (hit.critical ? 2 : 1) + (c.wrecked ?? 0));
-      lines.push(loc(hit.critical ? "Damage.ZeroHullCritical" : "Damage.ZeroHull", { name, value: c.compromised }));
+      lines.push(loc(hit.critical ? "Damage.ZeroHullCritical" : "Damage.ZeroHull", { name }));
+      rows.push(conditionRow("Compromised", ship.conditions.compromised, c.compromised));
     }
   } else if (hpNow === 0 && c.compromised > 0 && (hit.pastShields || hpLost > 0)) {
     event = "worse";
     const from = c.compromised;
     c.compromised = Math.min(DESTROYED_AT, from + (hit.critical ? 2 : 1));
-    lines.push(loc(hit.critical ? "Damage.WorseCritical" : "Damage.Worse", { name, from, to: c.compromised }));
+    lines.push(loc(hit.critical ? "Damage.WorseCritical" : "Damage.Worse", { name }));
+    rows.push(conditionRow("Compromised", from, c.compromised));
   }
 
   if (!event) {
     if (!lines.length) return;
     await actor.update(update);
-    return post(actor, { scene: hit.scene, lines, undo });
+    return post(actor, { scene: hit.scene, lines, rows, undo });
   }
 
   const dc = levelDC(actor.system.details.level.value);
@@ -232,11 +236,11 @@ async function resolveHit(actor, hit) {
   let fx = event === "inoperable" ? null : { kind: "compromised" };
   if (c.compromised >= DESTROYED_AT) {
     fx = { kind: "destroyed" };
-    lines.push(loc("Damage.Destroyed", { name, value: DESTROYED_AT }));
+    lines.push(loc("Damage.Destroyed", { name }));
     undo.defeated.push(...await defeatHull(actor));
   }
   undo.canPlusOne = event !== "inoperable" && c.compromised < DESTROYED_AT;
-  return post(actor, { scene: hit.scene, lines, fx, undo });
+  return post(actor, { scene: hit.scene, lines, rows, fx, undo });
 }
 
 /** Mark an enemy starship's combatant defeated, as the system does at 0 HP when its setting says so. */
@@ -277,6 +281,9 @@ const inoperableEffect = () => ({
   },
 });
 
+/** The card's row for a condition whose value changed: a rise is the harm, unlike points. */
+const conditionRow = (name, from = 0, to) => changeRow(loc(`Damage.${name}`), from, to, { harm: to > from });
+
 /** The inoperable effect exists exactly while the flag says the starship is inoperable. */
 async function syncInoperable(actor) {
   const want = !!starshipData(actor).conditions?.inoperable;
@@ -289,39 +296,43 @@ async function syncInoperable(actor) {
 async function regainHull(actor) {
   const ship = starshipData(actor);
   if (ship.kind !== "player" || actor.system.attributes.hp.value < 1) return;
-  const lead = loc("Damage.RegainHull", { name: escapeHTML(actor.name) });
-  if (ship.conditions.compromised > 0) return loseCompromised(actor, { lead });
+  const lead = loc("Damage.RegainHull", { name: actor.name });
+  const card = { kind: loc("Damage.Recovery"), icon: "fa-solid fa-wrench" };
+  if (ship.conditions.compromised > 0) return loseCompromised(actor, { lead, card });
   if (!ship.conditions.inoperable) return;
   await actor.update({ [`${FLAG_PATH}.conditions.inoperable`]: false });
   await syncInoperable(actor);
-  return post(actor, { lines: [`${lead} ${loc("Damage.NoLongerInoperable")}`] });
+  return post(actor, { card, lines: [lead, loc("Damage.NoLongerInoperable")] });
 }
 
 /** Compromised ends: wrecked +1, inoperable ends, the hull integrity turn leaves initiative. Malfunctions stay. */
-async function loseCompromised(actor, { scene = null, lead = "", rolls = [] } = {}) {
+async function loseCompromised(actor, { scene = null, lead = "", card = {}, rolls = [] } = {}) {
   const c = starshipData(actor).conditions;
   const conditions = { ...c, compromised: 0, wrecked: (c.wrecked ?? 0) + 1, inoperable: false };
   await actor.update({ [`${FLAG_PATH}.conditions`]: conditions });
   await syncInoperable(actor);
   await removeHullCombatants(actor);
-  return post(actor, { scene, rolls, lines: [lead,
-    loc("Damage.Recovered", { name: escapeHTML(actor.name), value: conditions.wrecked })] });
+  return post(actor, { scene, rolls, card, lines: [lead, loc("Damage.Recovered", { name: actor.name })],
+    rows: [conditionRow("Compromised", c.compromised, 0), conditionRow("Wrecked", c.wrecked, conditions.wrecked)] });
 }
 
-/** Set the compromised value from a hull integrity check or the GM's +1: 0 ends it, 10 destroys the starship. */
-async function setCompromised(actor, value, { scene = null, lead = "", rolls = [] } = {}) {
+/**
+ * Set the compromised value from a hull integrity check or the GM's +1: 0 ends it, 10 destroys the
+ * starship. `card` replaces parts of the chat card (see post).
+ */
+async function setCompromised(actor, value, { scene = null, lead = "", card = {}, rolls = [] } = {}) {
   const from = starshipData(actor).conditions.compromised;
   const to = Math.clamp(value, 0, DESTROYED_AT);
-  if (to === 0) return loseCompromised(actor, { scene, lead: `${lead} ${loc("Damage.CompromisedChange", { from, to: 0 })}`, rolls });
+  if (to === 0) return loseCompromised(actor, { scene, lead, card, rolls });
   await actor.update({ [`${FLAG_PATH}.conditions.compromised`]: to });
-  const lines = [`${lead} ${loc("Damage.CompromisedChange", { from, to })}`];
+  const lines = [lead];
   let fx = null;
   if (to >= DESTROYED_AT) {
     fx = { kind: "destroyed" };
-    lines.push(loc("Damage.Destroyed", { name: escapeHTML(actor.name), value: DESTROYED_AT }));
+    lines.push(loc("Damage.Destroyed", { name: actor.name }));
     await defeatHull(actor);
   }
-  return post(actor, { scene, lines, rolls, fx });
+  return post(actor, { scene, lines, rows: [conditionRow("Compromised", from, to)], card, rolls, fx });
 }
 
 /* -------------------------------------------- */
@@ -394,8 +405,9 @@ async function hullIntegrityCheck(combat, combatant) {
   const dc = 10 + compromised;
   const roll = await new foundry.dice.Roll("1d20").evaluate();
   const degree = degreeOfSuccess(roll.total, roll.dice[0].total, dc);
-  const lead = loc("Damage.HullCheck", { dc, outcome: loc(`Outcomes.${DEGREES[degree]}`) });
-  return setCompromised(actor, compromised + [2, 1, -1, -2][degree], { scene: combat.scene, lead, rolls: [roll] });
+  const card = { kind: loc("Damage.Compromised"), icon: "fa-solid fa-dice-d20", title: loc("Damage.HullCheck"),
+    state: outcomeChip(DEGREES[degree]), subtitle: loc("Damage.HullCheckDC", { name: actor.name, dc }) };
+  return setCompromised(actor, compromised + [2, 1, -1, -2][degree], { scene: combat.scene, card, rolls: [roll] });
 }
 
 /** Clear repair lockouts and repair immunity that last until this actor's next turn (every one when null). */
@@ -417,20 +429,20 @@ async function clearTurnLocks(actorId) {
 /* -------------------------------------------- */
 
 /**
- * One message per change, spoken by the starship. `undo` adds the GM-only controls: "+1
+ * One message per change, spoken by the starship: `lines` are the sentences of its card, `card` what
+ * differs from a damage report. `undo` adds the GM-only controls: "+1
  * compromised" covers a critical failure on a save, which no damage record shows; "Undo" a hit the
  * rules got wrong.
  */
-async function post(actor, { scene = null, lines, rolls = [], fx = null, undo = null }) {
+async function post(actor, { scene = null, lines, rows = [], card = {}, rolls = [], fx = null, undo = null }) {
   const token = scene ? starshipToken(scene, actor) : null;
-  let content = lines.filter(Boolean).map(l => `<p>${l}</p>`).join("");
+  const actions = [];
+  if (undo?.canPlusOne) actions.push({ action: "plusOne", label: loc("Damage.PlusOne") });
+  if (undo) actions.push({ action: "undo", label: loc("Damage.Undo") });
+  let content = await chatCard({ kind: loc("Damage.Kind"), icon: "fa-solid fa-burst", title: actor.name,
+    rows, text: lines.filter(Boolean).join(" "), actions, ...card });
   // Core shows a message's own content instead of its rolls when the content is HTML.
   for (const roll of rolls) content += await roll.render();
-  if (undo) {
-    content += `<div class="sbattle-gm-controls">`
-      + (undo.canPlusOne ? `<button type="button" data-sbattle-action="plusOne">${loc("Damage.PlusOne")}</button>` : "")
-      + `<button type="button" data-sbattle-action="undo">${loc("Damage.Undo")}</button></div>`;
-  }
   const flags = { fx: fx ? { kind: fx.kind, from: token?.uuid ?? null, to: null, outcome: null } : null };
   if (undo) flags.undo = { ...undo, actor: actor.uuid, scene: scene?.id ?? null, done: false };
   return ChatMessage.implementation.create({
@@ -441,16 +453,18 @@ async function post(actor, { scene = null, lines, rolls = [], fx = null, undo = 
 }
 
 function onRenderChatMessage(message, html) {
-  const controls = html.querySelector(".sbattle-gm-controls");
-  if (!controls) return;
   const undo = message.getFlag(MODULE_ID, "undo");
-  if (!game.user.isGM || !undo || undo.done) return controls.remove();
-  if (!undo.canPlusOne) controls.querySelector('[data-sbattle-action="plusOne"]')?.remove();
+  const controls = undo && html.querySelector(".sf-card-actions");
+  if (!controls) return;
+  if (!game.user.isGM || undo.done) return controls.remove();
+  const plus = controls.querySelector('[data-action="plusOne"]');
+  if (undo.canPlusOne) plus?.setAttribute("data-tooltip-text", loc("Damage.PlusOneHint"));
+  else plus?.remove();
   controls.addEventListener("click", event => {
-    const button = event.target.closest("[data-sbattle-action]");
+    const button = event.target.closest("[data-action]");
     if (!button) return;
     for (const b of controls.querySelectorAll("button")) b.disabled = true;
-    serial(() => button.dataset.sbattleAction === "undo" ? undoHit(message) : plusOne(message));
+    serial(() => button.dataset.action === "undo" ? undoHit(message) : plusOne(message));
   });
 }
 

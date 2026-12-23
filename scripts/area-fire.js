@@ -6,12 +6,12 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, SAVE_CRITICAL_FAILURE, STRIKE_RANGE } from "./constants.js";
+import { MODULE_ID, SAVE_CRITICAL_FAILURE, STATION_ICONS, STRIKE_RANGE } from "./constants.js";
 import { isStarship, starshipData } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, areaZones, legalAreas, hasReflex } from "./sensor.js";
 import { gunneryStrike, inBattle, NOT_READY } from "./gunnery.js";
 import { block, enqueue, LOCK_ON_SLUG } from "./station-actions.js";
-import { loc } from "./helpers.js";
+import { chatCard, loc } from "./helpers.js";
 
 // The system prepares an area weapon's Area Fire on the gunner: its DC (class DC plus tracking), its
 // damage and every save are the system's own rolls. What the system cannot know is added here: the
@@ -27,7 +27,6 @@ import { loc } from "./helpers.js";
 // A target that no crew rolls for is settled at once. One a crew member rolls for waits for the GM's
 // Apply: until then its save can still be rerolled, so no result is ever applied and then changed.
 
-const { escapeHTML } = foundry.utils;
 const FLAG = "areaFire";
 // On a save: this, the card's id, ":" and the token's id. On a damage roll: this and the card's id.
 // The system keeps a roll's options on its message, and on the message of any reroll of it.
@@ -119,18 +118,20 @@ export function areaFire({ token, scene, station, shipToken, data }) {
 
 /**
  * An enemy starship's Area Fire, on the client of the GM who clicked it: like its Strikes, it needs no
- * other client's word. `choice` is what the sensor panel's pickArea gave; `note` a line of its card.
+ * other client's word. `choice` is what the sensor panel's pickArea gave; `note` a line under its card.
  */
 export async function enemyAreaFire({ token, action, choice, note = "" }) {
   const picks = Object.values(choice.picks ?? {}).map(id => token.parent.tokens.get(id)).filter(t => t);
   const result = fireArea({ token, shipToken: token, action, area: enemyArea(action).area, choice, picks });
   const card = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token }),
-    content: `<p><strong>${loc("Actions.areaFire")}</strong> ◆◆</p>${note && `<p><em>${note}</em></p>`}<p>${result.content}</p>`,
+    content: await areaCard({ subtitle: "◆◆", text: result.text }) + (note && `<p><em>${note}</em></p>`),
     flags: { [MODULE_ID]: { fx: result.fx, ...result.flags } },
   });
   return result.posted(card);
 }
+
+const areaCard = data => chatCard({ icon: STATION_ICONS.gunnery, title: loc("Actions.areaFire"), ...data });
 
 /**
  * One shot, as a station action's result: `token` is the firer, `shipToken` the starship it fires from
@@ -154,8 +155,8 @@ function fireArea({ token, shipToken, action, area, choice, picks }) {
     // Every client gets this, so it names no hidden target.
     fx: { kind: "area", from: shipToken.uuid, to: null, outcome: null, shape: area.type, zones,
       targets: shown.map(row => row.uuid), weapon: action.item.group === "projectile" ? "missile" : "beam" },
-    content: loc(from === to ? "Chat.AreaFireZone" : "Chat.AreaFireZones",
-      { who: escapeHTML(token.name), weapon: escapeHTML(action.label), area: areaLabel(area), from: from + 1, to: to + 1 }),
+    text: loc(from === to ? "Chat.AreaFireZone" : "Chat.AreaFireZones",
+      { who: token.name, weapon: action.label, area: areaLabel(area), from: from + 1, to: to + 1 }),
     flags: { [FLAG]: { ...state, targets: shown } },
     // Once the action's own card exists. The saves come after the query has been answered, in the queue.
     async posted(card) {
@@ -165,7 +166,7 @@ function fireArea({ token, shipToken, action, area, choice, picks }) {
         cards.push(await ChatMessage.implementation.create({
           speaker: ChatMessage.implementation.getSpeaker({ token }),
           whisper: gmIds(),
-          content: `<p>${loc("Chat.AreaFireHidden")}</p>`,
+          content: await areaCard({ text: loc("Chat.AreaFireHidden") }),
           flags: { [MODULE_ID]: { [FLAG]: { ...state, targets: hidden } } },
         }));
       }

@@ -6,13 +6,13 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, GRADES, STATION_TYPES, OFF_GUARD } from "./constants.js";
+import { MODULE_ID, GRADES, STATION_TYPES, STATION_ICONS, OFF_GUARD } from "./constants.js";
 import { isStarship, starshipData, stationGrade, levelDC, sensorRange } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, zoneDistance } from "./sensor.js";
 import { helmedStations } from "./helming.js";
 import { areaBlocks, areaFire, readArea } from "./area-fire.js";
 import { damageSettled, hullCombatants, restoreStarship } from "./damage.js";
-import { degreeOfSuccess, stationLabel, loc, zones, rounds, list } from "./helpers.js";
+import { degreeOfSuccess, stationLabel, loc, zones, rounds, list, chatCard, changeRow, outcomeChip } from "./helpers.js";
 
 const { escapeHTML } = foundry.utils;
 const EVADE_SLUG = "sbattle-evade";
@@ -27,8 +27,9 @@ export const ROLL_OPTION = "sbattle:roll:";
 /*  The actions                                 */
 /* -------------------------------------------- */
 
-// run(ctx) → { fx, content, rolls?, flags?, posted? }: flags go on the card beside fx, and posted(card) runs
-// once it exists. ctx = { user, token, scene, starship, shipToken, station, combat, opening, target, data }.
+// run(ctx) → { fx, text, state?, rows?, rolls?, flags?, posted? }: text, state and rows are parts of the
+// chat card (chatCard), so names in them are never escaped here; flags go on the card beside fx, and
+// posted(card) runs once it exists. ctx = { user, token, scene, starship, shipToken, station, combat, opening, target, data }.
 // station: the station type, or the list of types, that offers the action.
 // opening: true marks an exploration activity's free action, offered free once per crew member at
 // the station they helm while the battle's combat is created but not begun (ctx.opening), when
@@ -162,7 +163,8 @@ async function boostThrusters(ctx) {
   await shipToken.setFlag(MODULE_ID, "zone", to);
   return {
     fx: fx("boost", ctx),
-    content: loc("Chat.Boost", { starship: escapeHTML(ctx.starship.name), distance: zones(Math.abs(to - from)), from: from + 1, to: to + 1 }),
+    text: loc("Chat.Boost", { starship: ctx.starship.name, distance: zones(Math.abs(to - from)) }),
+    rows: [changeRow(loc("Chat.Zone"), from + 1, to + 1, { harm: false })],
   };
 }
 
@@ -201,7 +203,7 @@ async function evade(ctx) {
     flags: since ? { [MODULE_ID]: { evade: since } } : {},
   }]);
   return { fx: fx("evade", ctx),
-    content: loc(opening ? "Chat.EvadeOpening" : "Chat.EvadeRound", { starship: escapeHTML(starship.name), bonus }) };
+    text: loc(opening ? "Chat.EvadeOpening" : "Chat.EvadeRound", { starship: starship.name, bonus }) };
 }
 
 async function changeHeading(ctx) {
@@ -210,7 +212,7 @@ async function changeHeading(ctx) {
   if (starshipData(starship).conditions?.offKilter) {
     await starship.update({ [`flags.${MODULE_ID}.starship.conditions.offKilter`]: false });
   }
-  return { fx: fx("heading", ctx), content: loc("Chat.Heading", { starship: escapeHTML(starship.name) }) };
+  return { fx: fx("heading", ctx), text: loc("Chat.Heading", { starship: starship.name }) };
 }
 
 /**
@@ -234,7 +236,8 @@ async function generateShields(ctx) {
   return {
     fx: fx("shields", ctx),
     rolls: [roll],
-    content: loc("Chat.Shields", { starship: escapeHTML(starship.name), before, after, max }),
+    text: loc("Chat.Shields", { starship: starship.name, max }),
+    rows: [changeRow(loc("Chat.ShieldPoints"), before, after, { max })],
   };
 }
 
@@ -284,8 +287,8 @@ async function repairStation(ctx) {
     criticalSuccess: "RepairCritical", success: "RepairSuccess", failure: "RepairFailure",
     criticalFailure: combat ? "RepairCriticalFailureCombat" : "RepairCriticalFailure",
   }[outcome];
-  const content = loc(`Chat.${key}`, { station: stationLabel(station.type), who: escapeHTML(token.name) });
-  return { fx: fx("repair", ctx, { outcome }), content };
+  return { fx: fx("repair", ctx, { outcome }), state: outcomeChip(outcome),
+    text: loc(`Chat.${key}`, { station: stationLabel(station.type), who: token.name }) };
 }
 
 /** Regained Hull Points also end compromised, raise wrecked and take the hull's turn out of initiative (damage.js). */
@@ -316,11 +319,11 @@ async function jumpStart(ctx) {
   // No critical failure entry in the book: nothing happens.
   if (outcome === "criticalFailure") {
     await starship.update(attempt);
-    return { fx: fx("repair", ctx, { outcome }), content: loc("Chat.NothingHappens") };
+    return { fx: fx("repair", ctx, { outcome }), state: outcomeChip(outcome), text: loc("Chat.NothingHappens") };
   }
   const ship = starshipData(starship);
   const update = { ...attempt, [stationsPath]: ship.stations.map(s => ({ ...s, malfunctioning: false, repairLockedBy: null })) };
-  let content = loc("Chat.JumpStart");
+  const rows = [];
   const rolls = [];
   if (outcome === "success" || outcome === "criticalSuccess") {
     const formula = `${outcome === "criticalSuccess" ? 4 : 2}d6${roll.dc.bonus ? ` + ${roll.dc.bonus}` : ""}`;
@@ -332,11 +335,12 @@ async function jumpStart(ctx) {
     Object.assign(update, {
       "system.attributes.hp.value": hpTo, "system.attributes.hp.temp": spTo,
     });
-    content += ` ${loc("Chat.JumpStartRestored", { hpFrom: hp.value, hpTo, spFrom: temp, spTo })}`;
+    rows.push(changeRow(loc("Chat.HullPoints"), hp.value, hpTo, { max: hp.max }),
+      changeRow(loc("Chat.ShieldPoints"), temp, spTo, { max: Number(ship.shieldMax) || 0 }));
   }
   // Hull Points above 0 end compromised through damage.js, which raises wrecked: as the book has it.
   await starship.update(update);
-  return { fx: fx("repair", ctx, { outcome }), content, rolls };
+  return { fx: fx("repair", ctx, { outcome }), state: outcomeChip(outcome), text: loc("Chat.JumpStart"), rows, rolls };
 }
 
 function onSensorMap({ shipToken }) {
@@ -398,7 +402,7 @@ async function lockOn(ctx) {
   }]);
   return {
     fx: fx("lock", ctx, { to: target.uuid }),
-    content: loc("Chat.LockOn", { gunner: escapeHTML(token.name), target: escapeHTML(target.name), until }),
+    text: loc("Chat.LockOn", { gunner: token.name, target: target.name, until }),
   };
 }
 
@@ -411,8 +415,7 @@ async function targetLock(ctx) {
     callback: (_roll, _outcome, created) => { message = created; },
   });
   const outcome = message?.flags?.[game.system.id]?.context?.outcome ?? null;
-  const name = escapeHTML(target.name);
-  if (!outcome) return { fx: fx("lock", ctx, { to: target.uuid }), content: loc("Chat.WillNotRolled", { target: name }) };
+  if (!outcome) return { fx: fx("lock", ctx, { to: target.uuid }), text: loc("Chat.WillNotRolled", { target: target.name }) };
   // "1 round" ends when the crew member's next turn starts: the effect's origin, whose turn the
   // system counts the expiry on and removes it at (measured on an enemy combatant).
   const count = { success: 1, failure: 1, criticalFailure: 2 }[outcome] ?? 0;
@@ -438,11 +441,12 @@ async function targetLock(ctx) {
     // gunnery.js ends a success's lock on the starship's next Strike at this target.
     flags: { [MODULE_ID]: { targetLock: { by: token.actor.id, untilStrike: outcome === "success" } } },
   }]);
-  const ship = escapeHTML(starship.name);
-  const result = loc(`Chat.TargetLock${outcome.charAt(0).toUpperCase()}${outcome.slice(1)}`, { target: name, starship: ship });
+  const result = loc(`Chat.TargetLock${outcome.charAt(0).toUpperCase()}${outcome.slice(1)}`, { target: target.name, starship: starship.name });
   return {
     fx: fx("lock", ctx, { to: target.uuid, outcome }),
-    content: loc("Chat.TargetLock", { target: name, gunner: escapeHTML(token.name), dc, outcome: loc(`Outcomes.${outcome}`), result }),
+    // The target's save, not the crew member's check: the chip says so, or it would read the wrong way round.
+    state: outcomeChip(outcome, loc("Chat.WillSave", { outcome: loc(`Outcomes.${outcome}`) })),
+    text: loc("Chat.TargetLock", { gunner: token.name, dc, result }),
   };
 }
 
@@ -486,12 +490,12 @@ async function scanTarget(ctx) {
   const names = theirs.length ? theirs.map(s => stationLabel(s.type)).join(", ") : loc("Chat.NoneRecorded");
   const labels = list => list.map(stationLabel).join(", ");
   const range = loc("Chat.SensorRange", { range: zones(sensorRange(target.actor)) });
-  let content = loc("Chat.ScanModel", { model: escapeHTML(model) });
-  if (!success) content += ` ${loc("Chat.ScanStations", { names })} `
+  let text = loc("Chat.ScanModel", { model });
+  if (!success) text += ` ${loc("Chat.ScanStations", { names })} `
     + (learned.length ? loc("Chat.ScanIdentified", { names: labels(learned) }) : loc("Chat.ScanNoNew"));
-  else if (theirs.length) content += ` ${loc("Chat.ScanAll", { names, range })}`;
-  else content += ` ${loc("Chat.ScanNoStations", { range })}`;
-  return { fx: fx("scan", ctx, { to: target.uuid, outcome: roll.outcome }), content };
+  else if (theirs.length) text += ` ${loc("Chat.ScanAll", { names, range })}`;
+  else text += ` ${loc("Chat.ScanNoStations", { range })}`;
+  return { fx: fx("scan", ctx, { to: target.uuid, outcome: roll.outcome }), state: outcomeChip(roll.outcome), text };
 }
 
 /**
@@ -500,13 +504,13 @@ async function scanTarget(ctx) {
  * module knows only hidden or visible: any success reveals the token.
  */
 async function seekStarships(ctx) {
-  const { token, scene, starship, shipToken, data: { skill } } = ctx;
+  const { token, scene, starship, shipToken, station, data: { skill } } = ctx;
   let roll = null;
   await statisticOf(token.actor, skill).roll({
     messageMode: "blind", skipDialog: true, extraRollOptions: ["action:seek-starships"],
     traits: ["concentrate", "manipulate"], callback: rolled => { roll = rolled; },
   });
-  if (!roll) return { fx: fx("scan", ctx), content: loc("Chat.CheckNotRolled") };
+  if (!roll) return { fx: fx("scan", ctx), text: loc("Chat.CheckNotRolled") };
   const die = roll.dice[0]?.total;
   const range = sensorRange(starship);
   const checked = sensorTokens(scene)
@@ -526,14 +530,16 @@ async function seekStarships(ctx) {
   await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token }),
     whisper: game.users.filter(u => u.isGM).map(u => u.id),
-    content: `<p>${loc("Chat.SeekTotal", { total: roll.total })}</p>`
-      + (lines.length ? `<ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : `<p>${loc("Chat.SeekNoneHidden")}</p>`),
+    content: await chatCard({
+      kind: stationLabel(station.type), icon: STATION_ICONS[station.type], title: loc("Actions.seekStarships"),
+      text: `${loc("Chat.SeekTotal", { total: roll.total })} ${loc(lines.length ? "Chat.SeekHidden" : "Chat.SeekNoneHidden")}`,
+    }) + (lines.length ? `<ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""),
   });
   const label = statisticOf(token.actor, skill)?.label ?? skill;
   return {
     fx: fx("scan", ctx),
-    content: `${loc("Chat.Seek", { who: escapeHTML(token.name), skill: escapeHTML(label) })} `
-      + (found.length ? loc("Chat.SeekRevealed", { names: found.map(t => escapeHTML(t.name)).join(", ") }) : loc("Chat.SeekNothing")),
+    text: `${loc("Chat.Seek", { who: token.name, skill: label })} `
+      + (found.length ? loc("Chat.SeekRevealed", { names: found.map(t => t.name).join(", ") }) : loc("Chat.SeekNothing")),
   };
 }
 
@@ -825,13 +831,13 @@ async function resolveAction(action, ctx) {
   } };
 }
 
-/** The action's card; `note` is a line of localized text under its title. */
+/** The action's card; `note` is a line of localized text under it. */
 async function postAction(action, { token, station, data }, { result, resolution, note = "" }) {
   const def = STATION_ACTIONS[action];
   const cost = data.opening ? loc("Chat.FreeOpening") : "◆".repeat(data.actions ?? def.cost);
   const rolls = result.rolls ?? [];
-  let content = `<p><strong>${actionLabel(def)}</strong> ${cost} · ${stationLabel(station.type)}</p>`
-    + `${note && `<p><em>${note}</em></p>`}<p>${result.content}</p>`;
+  let content = await chatCard({ kind: stationLabel(station.type), icon: STATION_ICONS[station.type], title: actionLabel(def),
+    subtitle: cost, state: result.state, rows: result.rows, text: result.text }) + (note && `<p><em>${note}</em></p>`);
   // Core shows a message's own content instead of its rolls when the content is HTML.
   for (const roll of rolls) content += await roll.render();
   const card = await ChatMessage.implementation.create({
@@ -878,12 +884,13 @@ async function reResolve(message, check) {
   await card.setFlag(MODULE_ID, "resolution.rerolled", true);
 
   const change = { old: loc(`Outcomes.${record.outcome}`), new: loc(`Outcomes.${outcome}`) };
+  const reroll = { kind: loc("Chat.Reroll"), icon: "fa-solid fa-dice-d20", title: actionLabel(def), state: outcomeChip(outcome) };
   const token = fromUuidSync(record.tokenUuid);
   // Scan Target has no critical entries.
   if (outcome === record.outcome || (record.action === "scanTarget" && succeeded(outcome) === succeeded(record.outcome))) {
     return ChatMessage.implementation.create({
       speaker: message.speaker,
-      content: `<p><strong>${actionLabel(def)}</strong></p><p>${loc("Chat.RerolledSame", { outcome: change.new })}</p>`,
+      content: await chatCard({ ...reroll, text: loc("Chat.RerolledSame") }),
     });
   }
 
@@ -901,8 +908,8 @@ async function reResolve(message, check) {
     return ChatMessage.implementation.create({
       speaker: message.speaker,
       whisper: game.users.filter(u => u.isGM).map(u => u.id),
-      content: `<p>${loc("Chat.RerolledByHand", { ...change, action: actionLabel(def),
-        who: escapeHTML(token?.name ?? message.speaker.alias ?? "") })}</p>`,
+      content: await chatCard({ ...reroll, text: loc("Chat.RerolledByHand", { old: change.old,
+        who: token?.name ?? message.speaker.alias ?? "" }) }),
     });
   }
 

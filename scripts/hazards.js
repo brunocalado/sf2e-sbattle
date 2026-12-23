@@ -9,9 +9,7 @@
 import { MODULE_ID } from "./constants.js";
 import { sensorTokens, shipZone } from "./sensor.js";
 import { isStarshipHazard } from "./battle-scene.js";
-import { loc } from "./helpers.js";
-
-const { escapeHTML } = foundry.utils;
+import { chatCard, loc } from "./helpers.js";
 
 // The zone each of this client's own zone changes leaves from, read before the change lands: by
 // updateToken the old zone is gone from the document.
@@ -54,27 +52,29 @@ async function postHazardCard(ship, hazard, through) {
   const items = actor.itemTypes.action.filter(i => ["reaction", "free"].includes(i.system.actionType.value));
   const disable = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
     actor.system.details.disable ?? "", { rollData: actor.getRollData() });
-  const buttons = items.map(i => `<button type="button" data-sbattle-hazard-item="${escapeHTML(i.uuid)}">${escapeHTML(i.name)}</button>`).join("");
   const ChatMessage = foundry.documents.ChatMessage.implementation;
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ token: hazard }),
     whisper: game.users.filter(u => u.isGM).map(u => u.id),
-    content: `<p>${loc(through ? "Hazard.PassedThrough" : "Hazard.Entered", { ship: escapeHTML(ship.name), hazard: escapeHTML(hazard.name) })}</p>`
-      + (buttons ? `<div class="sbattle-hazard-actions">${buttons}</div>` : "") + disable,
-    flags: { [MODULE_ID]: { hazard: hazard.uuid } },
+    content: await chatCard({
+      kind: loc("Hazard.Kind"), icon: "fa-solid fa-meteor", title: hazard.name,
+      text: loc(through ? "Hazard.PassedThrough" : "Hazard.Entered", { ship: ship.name, hazard: hazard.name }),
+      actions: items.map(i => ({ action: "hazardItem", label: i.name })),
+    }) + disable,
+    // In the order of the card's buttons, which cannot carry a uuid of their own.
+    flags: { [MODULE_ID]: { hazard: hazard.uuid, hazardItems: items.map(i => i.uuid) } },
   });
 }
 
 /** A button on the card posts that reaction or free action to chat, as the hazard's own card. */
 function onRenderHazardCard(message, html) {
-  const actions = html.querySelector(".sbattle-hazard-actions");
-  if (!actions || !message.getFlag(MODULE_ID, "hazard")) return;
+  const uuids = message.getFlag(MODULE_ID, "hazardItems");
+  const actions = uuids && html.querySelector(".sf-card-actions");
+  if (!actions) return;
   if (!game.user.isGM) return actions.remove();
-  actions.addEventListener("click", async event => {
-    const button = event.target.closest("[data-sbattle-hazard-item]");
-    if (!button) return;
-    const item = await fromUuid(button.dataset.sbattleHazardItem);
+  actions.querySelectorAll('[data-action="hazardItem"]').forEach((button, index) => button.addEventListener("click", async event => {
+    const item = await fromUuid(uuids[index]);
     if (item) await item.toMessage(event);
     else ui.notifications.warn(loc("Hazard.ActionGone"));
-  });
+  }));
 }

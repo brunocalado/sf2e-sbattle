@@ -179,6 +179,9 @@
   .station-warn { color: var(--text-2); }
 }
 
+/* What follows a card in its message (rolls, a note, the Area Fire rows) stands off its shadow. */
+.chat-message .sf2e-sbattle.sf-card:not(:last-child) { margin-bottom: 8px; }
+
 /* A station action's chat card that a reroll replaced. The chat has its own light and dark themes and
    none of the module's tokens, so it is faded rather than coloured. */
 .chat-message .sbattle-superseded > :not(.sbattle-superseded-note) { opacity: 0.55; text-decoration: line-through; }

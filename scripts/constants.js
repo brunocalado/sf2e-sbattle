@@ -165,6 +165,12 @@ export const STATION_COLORS = {
   scanners: "#8CCBA5", magicConduit: "#B5A3E6", droneConsole: "#8A92A3",
 };
 
+// The icon of a station on the chat cards of its actions, by station type.
+export const STATION_ICONS = {
+  pilot: "fa-solid fa-compass", gunnery: "fa-solid fa-crosshairs", generator: "fa-solid fa-bolt",
+  scanners: "fa-solid fa-satellite-dish", magicConduit: "fa-solid fa-wand-sparkles", droneConsole: "fa-solid fa-robot",
+};
+
 // The RegionBehavior subtype that makes a Region a battle station (declared in module.json).
 export const BATTLE_STATION = `${MODULE_ID}.battleStation`;
 

@@ -6,9 +6,10 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, BATTLE_STATION, STRIKE_RANGE, SETTING_BAR_POSITION, SETTING_SENSOR_POSITION } from "./constants.js";
+import { MODULE_ID, BATTLE_STATION, STATION_ICONS, STRIKE_RANGE, SETTING_BAR_POSITION, SETTING_SENSOR_POSITION } from "./constants.js";
 import {
   stationLabel, stationName, loc, zones, signed, dragToMove, clearStaleTooltip, selectField, switchField, bindSwitches, formValues,
+  chatCard,
 } from "./helpers.js";
 import { isStarship, starshipData, stationGrade } from "./starship.js";
 import { helmedStations, stationCrew } from "./helming.js";
@@ -757,9 +758,11 @@ async function postOtherAction(token, station) {
   const target = userTarget();
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token }),
-    content: `<p><strong>${escapeHTML(data.name.trim())}</strong> ${costs[data.cost]} · ${label}</p>
-      <p>${loc("Bar.OtherCard", { who: escapeHTML(token.name), station: label })}${
-        target ? ` ${loc("Bar.OtherTarget", { target: escapeHTML(target.name) })}` : ""}</p>`,
+    content: await chatCard({
+      kind: label, icon: STATION_ICONS[station.type], title: data.name.trim(), subtitle: costs[data.cost],
+      text: `${loc("Bar.OtherCard", { who: token.name, station: label })}${
+        target ? ` ${loc("Bar.OtherTarget", { target: target.name })}` : ""}`,
+    }),
   });
 }
 

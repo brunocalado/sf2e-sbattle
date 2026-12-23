@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { STATION_LABELS } from "./constants.js";
+import { MODULE_ID, STATION_LABELS } from "./constants.js";
 
 /** A module string by its key under SF2E-SBATTLE, with its {placeholders} filled from data. */
 export const loc = (key, data) => game.i18n.localize(`SF2E-SBATTLE.${key}`, data);
@@ -45,6 +45,28 @@ export const list = (items, type = "conjunction") => new Intl.ListFormat(LOCALE,
 
 /** value as a whole percentage of max, 0–100; 0 when there is no max. */
 export const percent = (value, max) => max > 0 ? Math.clamp(Math.round(value / max * 100), 0, 100) : 0;
+
+/**
+ * A chat message's content: the card the SF2e modules share (its parts are listed in the template's
+ * README). The template escapes every string, so names go in as they are. Rolls, lists and enriched
+ * text have no part in it and follow it in the message.
+ */
+export const chatCard = data => foundry.applications.handlebars.renderTemplate(
+  `modules/${MODULE_ID}/templates/sf2e-design/chat-card.hbs`, { source: loc("Chat.Source"), ...data });
+
+/** A row of that card for a number that changed; with its maximum it also draws a meter. */
+export const changeRow = (label, from, to, { max = 0, harm = to < from } = {}) => ({
+  label, value: to, delta: to === from ? "" : signed(to - from), harm, meter: percent(to, max),
+});
+
+const OUTCOME_CHIPS = {
+  criticalSuccess: { classes: "is-good is-filled", icon: "fa-solid fa-check-double" },
+  success: { classes: "is-good", icon: "fa-solid fa-check" },
+  failure: { classes: "is-bad", icon: "fa-solid fa-xmark" },
+  criticalFailure: { classes: "is-bad is-filled", icon: "fa-solid fa-skull" },
+};
+/** The state chip of that card for a check's degree of success. */
+export const outcomeChip = (outcome, label = loc(`OutcomeChips.${outcome}`)) => ({ ...OUTCOME_CHIPS[outcome], label });
 
 /** 0 critical failure … 3 critical success, with the natural 1 and 20 steps. */
 export function degreeOfSuccess(total, die, dc) {

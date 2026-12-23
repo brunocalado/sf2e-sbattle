@@ -10,6 +10,7 @@
 - [Changed] The battle dialog's buttons, fields and switches share the look of the other SF2e modules.
 - [Changed] The starship sheet's buttons, fields and switches share the look of the other SF2e modules, and red marks damage without colouring the text.
 - [Changed] The station bar and the sensor panel use the chamfered button of the other SF2e modules.
+- [Changed] Station actions, damage and hazard notices are posted as the chat card shared by the SF2e modules. Buttons on messages from earlier versions no longer respond.
 
 # 0.0.3
 
