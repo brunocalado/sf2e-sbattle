@@ -95,8 +95,9 @@
       "MaxStations": "A player starship has at most {max} battle stations.",
       "BattleSceneNotInterior": "This is a battle scene; view the interior you want to keep.",
       "InteriorSet": "{scene} is now the interior of {starship}.",
-      "ReplaceInteriorTitle": "Replace the interior?",
-      "ReplaceInterior": "{starship} already has an interior, {scene}. Create a new one and use it instead? The current scene is kept in the Scenes directory.",
+      "ReplaceInteriorTitle": "Replace interior",
+      "ReplaceInterior": "{starship} already has an interior, {scene}. A new one is created and used instead. The current scene is kept in the Scenes directory.",
+      "ReplaceInteriorButton": "Replace interior",
       "BypassTitle": "Bypassing damage: {starship}",
       "BypassHint": "Bypassing ignores Shield Points: the damage is taken straight from Hull Points.",
       "Apply": "Apply"
@@ -158,8 +159,9 @@
       }
     },
     "Required": {
-      "Title": "Canvas FX is off",
-      "Enable": "Starship Battle needs the Canvas FX module, which is off in this world. Turn it on? Every connected client reloads.",
+      "Title": "Enable Canvas FX",
+      "Enable": "Starship Battle needs the Canvas FX module, which is off in this world. Turning it on reloads every connected client.",
+      "EnableButton": "Enable Canvas FX",
       "Missing": "Starship Battle needs the Canvas FX module, which is not installed. Install it from Foundry's setup screen."
     },
     "Create": {
@@ -384,7 +386,8 @@
       "AllAboard": "Every player character is already in this battle.",
       "RemoveCrew": "Remove crew member…",
       "RemoveCrewChoose": "Choose a crew member in View as to remove them.",
-      "RemoveCrewConfirm": "Remove {name} from the battle? Their token leaves the scene; the character is untouched.",
+      "RemoveCrewConfirm": "{name} leaves the battle and their token leaves the scene. The character is untouched.",
+      "RemoveCrewButton": "Remove crew member",
       "Shields": "Shields {value}/{max}",
       "HelmedBy": "helmed by {who}",
       "FewerZones": "Fewer zones",
@@ -424,6 +427,7 @@
       "NoCandidates": "No enemy starships or starship hazards in the world or its compendiums.",
       "AddEnemyTitle": "Add enemy",
       "Done": "Done",
+      "Keep": "Cancel",
       "SensorMap": "Sensor map",
       "Source": "Tech Core p. 168",
       "Vertical": "15 zones · vertical",
@@ -473,7 +477,8 @@
       "ClearDefeated": "Clear defeated",
       "RemoveFromBattle": "Remove from battle…",
       "RemoveTitle": "Remove from battle",
-      "RemoveConfirm": "Remove {name} from the battle? Its token is deleted, with the Hull Points, Shield Points and conditions it has now.",
+      "RemoveConfirm": "{name} leaves the battle. Its token is deleted, with the Hull Points, Shield Points and conditions it has now.",
+      "RemoveButton": "Remove ship",
       "Count": "{count} zones",
       "Hull": "Hull",
       "Shields": "Shields",

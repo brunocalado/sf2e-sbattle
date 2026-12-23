@@ -7,7 +7,7 @@
  */
 
 import { MODULE_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MOVES, MAX_ZONES, npcModerate, frameStats } from "./constants.js";
-import { signed, loc } from "./helpers.js";
+import { signed, loc, selectField } from "./helpers.js";
 import { isStarship, createStarship, registerNoFlanking } from "./starship.js";
 import { StarshipSheet } from "./starship-sheet.js";
 import { registerSensorHooks } from "./sensor-panel.js";
@@ -59,8 +59,10 @@ Hooks.once("ready", async () => {
   if (!game.modules.has(CANVAS_FX)) return ui.notifications.error(loc("Required.Missing"), { permanent: true });
   const yes = await foundry.applications.api.DialogV2.confirm({
     window: { title: loc("Required.Title") },
-    classes: [MODULE_ID, "create-starship"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content: `<p>${loc("Required.Enable")}</p>`,
+    yes: { label: "SF2E-SBATTLE.Required.EnableButton", icon: "", class: "sf-btn is-primary" },
+    no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
   });
   if (!yes) return;
   await game.settings.set("core", "moduleConfiguration", { ...game.settings.get("core", "moduleConfiguration"), [CANVAS_FX]: true });
@@ -92,20 +94,20 @@ async function openCreateDialog() {
   const sizeOptions = Object.keys(NPC_SIZE_MOVES)
     .map(k => `<option value="${k}"${k === "med" ? " selected" : ""}>${game.i18n.localize(CONFIG.PF2E.actorSizes[k])}</option>`).join("");
   const number = (name, label, value, range = "") =>
-    `<div class="form-group"><label>${label}</label><input type="number" name="${name}" value="${value}" step="1"${range}></div>`;
+    `<div class="form-group"><label>${label}</label><input type="number" class="sf-input" name="${name}" value="${value}" step="1"${range}></div>`;
   const zoneRange = ` min="0" max="${MAX_ZONES}"`;
   const t = key => game.i18n.localize(`SF2E-SBATTLE.Create.${key}`);
   const defaultName = foundry.utils.escapeHTML(t("DefaultName"));
   const content = `
-    <div class="form-group"><label>${t("Name")}</label><input type="text" name="name" value="${defaultName}" autofocus></div>
+    <div class="form-group"><label>${t("Name")}</label><input type="text" class="sf-input" name="name" value="${defaultName}" autofocus></div>
     <div class="form-group"><label>${t("Kind")}</label>
-      <select name="kind"><option value="player">${t("PlayerStarship")}</option><option value="enemy">${t("EnemyStarship")}</option></select></div>
-    <div class="form-group" data-for="player"><label>${t("Frame")}</label><select name="frame">${frameOptions}</select></div>
+      ${selectField("kind", `<option value="player">${t("PlayerStarship")}</option><option value="enemy">${t("EnemyStarship")}</option>`)}</div>
+    <div class="form-group" data-for="player"><label>${t("Frame")}</label>${selectField("frame", frameOptions)}</div>
     ${number("level", t("Level"), 1)}
-    <p class="hint" data-for="player" data-frame-stats></p>
+    <p class="hint sf-hint" data-for="player" data-frame-stats></p>
     <fieldset data-for="enemy" hidden>
       <legend>${t("StatBlock")}</legend>
-      <div class="form-group"><label>${t("Size")}</label><select name="size">${sizeOptions}</select></div>
+      <div class="form-group"><label>${t("Size")}</label>${selectField("size", sizeOptions)}</div>
       ${number("hp", t("HullPoints"), "", ' min="1"')}
       ${number("shieldMax", t("ShieldPoints"), "")}
       ${number("ac", t("AC"), "")}
@@ -121,9 +123,9 @@ async function openCreateDialog() {
     window: { title: "SF2E-SBATTLE.Create.Title" },
     // Wide enough that the stat block's labels stay on one line inside the plated panel.
     position: { width: 460 },
-    classes: [MODULE_ID, "create-starship"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content,
-    ok: { label: "SF2E-SBATTLE.Create.Button", icon: "fa-solid fa-rocket" },
+    ok: { label: "SF2E-SBATTLE.Create.Button", icon: "fa-solid fa-rocket", class: "sf-btn is-primary" },
     // Frame applies to player starships only; an enemy has no frame, so its numbers are asked for.
     render: (_event, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.element;

@@ -226,12 +226,12 @@
     img { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 1px solid var(--border); border-radius: 4px; }
     .text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
     .name, .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .meta { color: var(--text-3); font-family: var(--font-data); font-size: 11px; letter-spacing: 0.12em; }
+    .meta { color: var(--text-2); font-family: var(--font-data); font-size: 12px; letter-spacing: 0.1em; }
 
     /* Already among the enemies: information, so plain text, never the selection's amber */
-    .added { display: none; flex: none; align-items: center; gap: 4px; color: var(--text-2); font-family: var(--font-data); font-size: 11px; }
+    .added { display: none; flex: none; align-items: center; gap: 4px; color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
     &.added .added { display: inline-flex; }
   }
 
-  .hint { margin: 0; color: var(--text-3); font-size: 13px; }
+  .hint { margin: 0; }
 }

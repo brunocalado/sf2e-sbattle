@@ -55,6 +55,7 @@ export async function openEnemyPicker(onPick) {
   const content = document.createElement("div");
   const search = document.createElement("input");
   search.type = "search";
+  search.className = "sf-input";
   search.placeholder = loc("Dialog.Search");
   const list = document.createElement("div");
   list.className = "enemy-list";
@@ -84,17 +85,21 @@ export async function openEnemyPicker(onPick) {
   }
   if (!candidates.length) {
     const empty = document.createElement("p");
-    empty.className = "hint";
+    empty.className = "hint sf-hint";
     empty.textContent = loc("Dialog.NoCandidates");
     list.append(empty);
   }
-  content.append(search, list);
+  const searchBox = document.createElement("label");
+  searchBox.className = "sf-search";
+  searchBox.innerHTML = '<i class="fa-solid fa-magnifying-glass" inert></i>';
+  searchBox.append(search);
+  content.append(searchBox, list);
   const dialog = new foundry.applications.api.DialogV2({
-    classes: [MODULE_ID, "enemy-picker"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "enemy-picker"],
     window: { title: "SF2E-SBATTLE.Dialog.AddEnemyTitle", icon: "fa-solid fa-crosshairs" },
     position: { width: 400 },
     content,
-    buttons: [{ action: "done", label: "SF2E-SBATTLE.Dialog.Done", icon: "fa-solid fa-check" }],
+    buttons: [{ action: "done", label: "SF2E-SBATTLE.Dialog.Done", icon: "fa-solid fa-check", class: "sf-btn" }],
     actions: { addEnemy: async (_event, target) => onPick(await fromUuid(target.dataset.uuid)) },
   });
   await dialog.render({ force: true });

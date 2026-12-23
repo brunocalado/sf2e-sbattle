@@ -54,6 +54,10 @@ export function degreeOfSuccess(total, die, dc) {
   return degree;
 }
 
+/** A select in the shared frame, for a dialog whose form is built as a string. */
+export const selectField = (name, options, attributes = "") =>
+  `<span class="sf-select"><select name="${name}"${attributes}>${options}</select><i class="fa-solid fa-chevron-down" inert></i></span>`;
+
 /** A row of a DialogV2 form whose value is the module's on/off switch instead of the system's checkbox. */
 export const switchField = (name, label, on) => `<div class="form-group"><label>${label}</label>
   <button type="button" class="switch${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${label}" data-switch="${name}">

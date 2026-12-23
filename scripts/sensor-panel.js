@@ -10,7 +10,7 @@ import { MODULE_ID, SETTING_REDUCE_EFFECTS, SETTING_SENSOR_POSITION } from "./co
 import { isStarship, starshipData, sensorRange } from "./starship.js";
 import { identifiedTypes, modelName } from "./station-actions.js";
 import {
-  percent, loc, zones as zoneCount, dragToMove, clearStaleTooltip, switchField, bindSwitches, formValues,
+  percent, loc, zones as zoneCount, dragToMove, clearStaleTooltip, selectField, switchField, bindSwitches, formValues,
 } from "./helpers.js";
 import {
   sensorZones, sensorTokens, shipZone, shipHeading, playerShipToken, zoneDistance, fromBehind, headingToPlayer, legalAreas,
@@ -618,16 +618,16 @@ async function openPlacement(scene, actor, zone) {
   const [ahead, back] = count === 15 ? ["▼", "▲"] : ["▶", "◀"];
   const data = await DialogV2.input({
     window: { title: loc("Panel.AddTitle", { name: actor.name }) },
-    classes: [MODULE_ID, "create-starship", "add-ship"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship", "add-ship"],
     position: { width: 360 },
     content: `<div class="form-group"><label>${loc("Panel.AddZone", { count })}</label>
-        <input type="number" name="zone" value="${zone + 1}" min="1" max="${count}" step="1" autofocus></div>`
+        <input type="number" class="sf-input" name="zone" value="${zone + 1}" min="1" max="${count}" step="1" autofocus></div>`
       + (hazard ? "" : `<div class="form-group"><label>${loc("Panel.AddHeading")}</label>
-        <select name="heading">${option(1, ahead)}${option(-1, back)}</select></div>`)
+        ${selectField("heading", option(1, ahead) + option(-1, back))}</div>`)
       + switchField("hidden", loc("Panel.AddHidden"), false)
       + (combat ? switchField("combatant", loc("Panel.AddInitiative"), true) : "")
       + (combat?.started ? switchField("roll", loc("Panel.AddRoll"), true) : ""),
-    ok: { label: "SF2E-SBATTLE.Panel.AddButton", icon: "fa-solid fa-plus", callback: (_event, button) => formValues(button.form) },
+    ok: { label: "SF2E-SBATTLE.Panel.AddButton", icon: "fa-solid fa-plus", class: "sf-btn is-primary", callback: (_event, button) => formValues(button.form) },
     render: (_event, dialog) => {
       bindSwitches(dialog.element);
       // The heading keeps facing the player starship as the zone changes, until the GM picks one.
@@ -647,8 +647,10 @@ async function openPlacement(scene, actor, zone) {
 async function removeShip(tokenDoc) {
   const yes = tokenDoc && await DialogV2.confirm({
     window: { title: loc("Panel.RemoveTitle") },
-    classes: [MODULE_ID, "create-starship"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content: `<p>${loc("Panel.RemoveConfirm", { name: escapeHTML(tokenDoc.name) })}</p>`,
+    yes: { label: "SF2E-SBATTLE.Panel.RemoveButton", icon: "", class: "sf-btn is-primary" },
+    no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
   });
   if (yes) return tokenDoc.delete();
 }

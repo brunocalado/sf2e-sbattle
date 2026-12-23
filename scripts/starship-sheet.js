@@ -422,8 +422,10 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     // The previous scene is kept, but two scenes would share the name and only one is linked.
     if (previous && !await foundry.applications.api.DialogV2.confirm({
       window: { title: loc("Sheet.ReplaceInteriorTitle") },
-      classes: [MODULE_ID, "create-starship"],
+      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<p>${loc("Sheet.ReplaceInterior", { starship: escapeHTML(this.document.name), scene: escapeHTML(previous.name) })}</p>`,
+      yes: { label: "SF2E-SBATTLE.Sheet.ReplaceInteriorButton", icon: "", class: "sf-btn is-primary" },
+      no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
     })) return;
     const scene = await createDefaultInterior(this.document);
     // A notification renders its message as HTML.
@@ -445,11 +447,11 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     game.tooltip.deactivate();
     const data = await foundry.applications.api.DialogV2.input({
       window: { title: loc("Sheet.BypassTitle", { starship: this.document.name }) },
-      classes: [MODULE_ID, "create-starship"],
+      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<div class="form-group"><label>${loc("Sheet.Damage")}</label>
-        <input type="number" name="amount" value="1" min="1" step="1" autofocus></div>
-        <p class="hint">${loc("Sheet.BypassHint")}</p>`,
-      ok: { label: "SF2E-SBATTLE.Sheet.Apply", icon: "fa-solid fa-burst" },
+        <input type="number" class="sf-input" name="amount" value="1" min="1" step="1" autofocus></div>
+        <p class="hint sf-hint">${loc("Sheet.BypassHint")}</p>`,
+      ok: { label: "SF2E-SBATTLE.Sheet.Apply", icon: "fa-solid fa-burst", class: "sf-btn is-primary" },
     });
     const amount = Math.trunc(Number(data?.amount));
     if (amount > 0) return bypassDamage(this.document, amount);

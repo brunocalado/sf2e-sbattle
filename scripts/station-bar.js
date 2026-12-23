@@ -8,7 +8,7 @@
 
 import { MODULE_ID, BATTLE_STATION, STRIKE_RANGE, SETTING_BAR_POSITION, SETTING_SENSOR_POSITION } from "./constants.js";
 import {
-  stationLabel, stationName, loc, zones, signed, dragToMove, clearStaleTooltip, switchField, bindSwitches, formValues,
+  stationLabel, stationName, loc, zones, signed, dragToMove, clearStaleTooltip, selectField, switchField, bindSwitches, formValues,
 } from "./helpers.js";
 import { isStarship, starshipData, stationGrade } from "./starship.js";
 import { helmedStations, stationCrew } from "./helming.js";
@@ -170,10 +170,11 @@ class ResetHudDialog extends DialogV2 {
   constructor(options = {}) {
     super(foundry.utils.mergeObject({
       window: { title: "SF2E-SBATTLE.Settings.ResetHud.Name" },
+      classes: [MODULE_ID, "sf-window", "themed", "theme-dark"],
       content: `<p>${loc("Settings.ResetHud.Confirm")}</p>`,
       buttons: [
-        { action: "reset", label: "SF2E-SBATTLE.Settings.ResetHud.Label", icon: "fa-solid fa-arrows-to-dot", default: true, callback: resetHud },
-        { action: "cancel", label: "Cancel" },
+        { action: "reset", label: "SF2E-SBATTLE.Settings.ResetHud.Label", icon: "fa-solid fa-arrows-to-dot", class: "sf-btn is-primary", default: true, callback: resetHud },
+        { action: "cancel", label: "Cancel", class: "sf-btn" },
       ],
     }, options));
   }
@@ -346,15 +347,15 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     const option = (value, label) => `<option value="${value}">${escapeHTML(label)}</option>`;
     const data = await DialogV2.input({
       window: { title: loc("Bar.AddCrewTitle") },
-      classes: [MODULE_ID, "create-starship"],
+      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       position: { width: 400 },
       content: `<div class="form-group"><label>${loc("Bar.Character")}</label>
-          <select name="actorId" autofocus>${candidates.map(a => option(a.id, a.name)).join("")}</select></div>
+          ${selectField("actorId", candidates.map(a => option(a.id, a.name)).join(""), " autofocus")}</div>
         <div class="form-group"><label>${loc("Bar.Station")}</label>
-          <select name="stationId">${option("", loc("Dialog.NoStation"))}${starshipData(ship).stations
-            .map((s, _i, all) => option(s.id, stationName(s, all))).join("")}</select></div>`
+          ${selectField("stationId", option("", loc("Dialog.NoStation")) + starshipData(ship).stations
+            .map((s, _i, all) => option(s.id, stationName(s, all))).join(""))}</div>`
         + (sceneCombat(scene) ? switchField("roll", loc("Panel.AddRoll"), false) : ""),
-      ok: { label: "SF2E-SBATTLE.Panel.AddButton", icon: "fa-solid fa-user-plus", callback: (_event, button) => formValues(button.form) },
+      ok: { label: "SF2E-SBATTLE.Panel.AddButton", icon: "fa-solid fa-user-plus", class: "sf-btn is-primary", callback: (_event, button) => formValues(button.form) },
       render: (_event, dialog) => bindSwitches(dialog.element),
     });
     if (data) return addCrew(scene, { actorId: data.actorId, stationId: data.stationId || null, roll: !!data.roll });
@@ -364,9 +365,11 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
   static async #onRemoveCrew() {
     const token = game.user.isGM ? canvas.scene?.tokens.find(t => t.uuid === this.#viewAs) : null;
     const yes = token && await DialogV2.confirm({
-      window: { title: loc("Bar.RemoveCrew") },
-      classes: [MODULE_ID, "create-starship"],
+      window: { title: loc("Bar.RemoveCrewButton") },
+      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<p>${loc("Bar.RemoveCrewConfirm", { name: escapeHTML(token.name) })}</p>`,
+      yes: { label: "SF2E-SBATTLE.Bar.RemoveCrewButton", icon: "", class: "sf-btn is-primary" },
+      no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
     });
     if (yes) return token.delete();
   }
@@ -710,18 +713,18 @@ async function postOtherAction(token, station) {
   const statistics = [...Object.values(token.actor.skills ?? {}), token.actor.perception].filter(Boolean);
   const data = await DialogV2.input({
     window: { title: loc("Bar.OtherTitle", { station: stationLabel(station.type) }) },
-    classes: [MODULE_ID, "create-starship", "other-action"],
+    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship", "other-action"],
     position: { width: 400 },
     content: `<div class="form-group"><label>${loc("Bar.OtherName")}</label>
-        <input type="text" name="name" required autofocus></div>
+        <input type="text" class="sf-input" name="name" required autofocus></div>
       <div class="form-group"><label>${loc("Bar.OtherCost")}</label>
-        <select name="cost">${["1", "2", "3", "free", "reaction"].map(c => option(c, costs[c])).join("")}</select></div>
+        ${selectField("cost", ["1", "2", "3", "free", "reaction"].map(c => option(c, costs[c])).join(""))}</div>
       <div class="form-group"><label>${loc("Bar.OtherSkill")}</label>
-        <select name="skill">${option("", loc("Bar.OtherNoCheck"))}${statistics
-          .map(s => option(s.slug, `${s.label} ${signed(s.mod)}`)).join("")}</select></div>
+        ${selectField("skill", option("", loc("Bar.OtherNoCheck")) + statistics
+          .map(s => option(s.slug, `${s.label} ${signed(s.mod)}`)).join(""))}</div>
       <div class="form-group"><label>${loc("Bar.OtherDC")}</label>
-        <input type="number" name="dc" min="1" step="1"></div>`,
-    ok: { label: "SF2E-SBATTLE.Bar.OtherPost", icon: "fa-solid fa-comment" },
+        <input type="number" class="sf-input" name="dc" min="1" step="1"></div>`,
+    ok: { label: "SF2E-SBATTLE.Bar.OtherPost", icon: "fa-solid fa-comment", class: "sf-btn is-primary" },
     render: (_event, dialog) => {
       const form = dialog.element.querySelector("form");
       // A blank is not a name. DialogV2 submits on the button's click without the form's own
