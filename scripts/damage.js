@@ -314,7 +314,10 @@ async function loseCompromised(actor, { scene = null, lead = "", card = {}, roll
   await actor.update({ [`${FLAG_PATH}.conditions`]: conditions });
   await syncInoperable(actor);
   await removeHullCombatants(actor);
-  return post(actor, { scene, rolls, card, lines: [lead, loc("Damage.Recovered", { name: actor.name })],
+  // Read from the starship: a Jump Start, or the GM, may have switched its stations back on already.
+  const broken = (starshipData(actor).stations ?? []).some(s => s.malfunctioning);
+  return post(actor, { scene, rolls, card,
+    lines: [lead, loc(broken ? "Damage.Recovered" : "Damage.RecoveredWorking", { name: actor.name })],
     rows: [conditionRow("Compromised", c.compromised, 0), conditionRow("Wrecked", c.wrecked, conditions.wrecked)] });
 }
 

@@ -520,6 +520,7 @@
       "RegainHull": "{name} regains Hull Points.",
       "NoLongerInoperable": "It is no longer inoperable.",
       "Recovered": "{name} is no longer compromised or inoperable. Its battle stations stay malfunctioning.",
+      "RecoveredWorking": "{name} is no longer compromised or inoperable.",
       "HullCombatant": "{name} — hull integrity",
       "HullCheck": "Hull integrity check",
       "HullCheckDC": "{name}, flat check DC {dc}",

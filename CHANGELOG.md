@@ -20,6 +20,7 @@
 - [Fixed] Razing weapons (asteroid breacher, artillery cannon, farseeker missiles) deal 2 extra damage per weapon die to starships. A Strike at a living starship does not.
 - [Fixed] Evade no longer ends a turn early when a ship or a hazard joins the battle, and no longer shows an error when it ends on a compromised starship.
 - [Fixed] When initiatives tie, the hull integrity turn always goes first.
+- [Fixed] A successful Jump Start no longer posts that the battle stations stay malfunctioning.
 
 # 0.0.3
 
