@@ -38,27 +38,49 @@
   },
   "url": "https://github.com/brunocalado/sf2e-sbattle",
   "manifest": "https://github.com/brunocalado/sf2e-sbattle/releases/latest/download/module.json",
-  "download": "https://github.com/brunocalado/sf2e-sbattle/releases/latest/download/module.zip",
+  "download": "https://github.com/brunocalado/sf2e-sbattle/releases/download/0.0.3/module.zip",
   "languages": [
-    { "lang": "en", "name": "English", "path": "lang/en.json" }
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json",
+      "flags": {}
+    }
   ],
   "esmodules": [
     "scripts/main.js"
   ],
   "styles": [
-    "styles/base.css",
-    "styles/sf2e-design.css",
-    "styles/starship-sheet.css",
-    "styles/create-starship.css",
-    "styles/sensor-panel.css",
-    "styles/station-bar.css",
-    "styles/battle-dialog.css",
-    "styles/spectacle.css"
+    {
+      "src": "styles/base.css"
+    },
+    {
+      "src": "styles/sf2e-design.css"
+    },
+    {
+      "src": "styles/starship-sheet.css"
+    },
+    {
+      "src": "styles/create-starship.css"
+    },
+    {
+      "src": "styles/sensor-panel.css"
+    },
+    {
+      "src": "styles/station-bar.css"
+    },
+    {
+      "src": "styles/battle-dialog.css"
+    },
+    {
+      "src": "styles/spectacle.css"
+    }
   ],
   "documentTypes": {
     "RegionBehavior": {
       "battleStation": {},
       "sensorDock": {}
     }
-  }
+  },
+  "flags": {}
 }
