@@ -9,7 +9,7 @@
 import { MODULE_ID } from "./constants.js";
 import { sensorTokens, shipZone } from "./sensor.js";
 import { isStarshipHazard } from "./battle-scene.js";
-import { chatCard, loc } from "./helpers.js";
+import { chatCard, gmIds, loc } from "./helpers.js";
 
 // The zone each of this client's own zone changes leaves from, read before the change lands: by
 // updateToken the old zone is gone from the document.
@@ -63,6 +63,25 @@ async function postHazardCard(ship, hazard, through) {
     }) + disable,
     // In the order of the card's buttons, which cannot carry a uuid of their own.
     flags: { [MODULE_ID]: { hazard: hazard.uuid, hazardItems: items.map(i => i.uuid) } },
+  });
+}
+
+/**
+ * Whisper the GMs a hazard's routine, with its checks and damage as links. Never public, and never
+ * posted by itself when the turn starts: it says what a hazard the players have not noticed does. A GM
+ * who wants them to read it reveals the message with core's own menu.
+ */
+export async function postRoutine(hazard) {
+  const actor = hazard.actor;
+  const routine = await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+    actor.system.details.routine, { rollData: actor.getRollData(), relativeTo: actor });
+  const ChatMessage = foundry.documents.ChatMessage.implementation;
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ token: hazard }),
+    whisper: gmIds(),
+    content: await chatCard({
+      kind: loc("Hazard.Kind"), icon: "fa-solid fa-meteor", title: hazard.name, subtitle: loc("Hazard.Routine"),
+    }) + routine,
   });
 }
 

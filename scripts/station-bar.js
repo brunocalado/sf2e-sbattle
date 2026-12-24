@@ -20,8 +20,9 @@ import {
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
 import { areaAction, areaLabel, enemyArea, enemyAreaFire, weaponArea } from "./area-fire.js";
 import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken, legalAreas } from "./sensor.js";
-import { addCrew } from "./battle-scene.js";
+import { addCrew, isEnemy, isStarshipHazard } from "./battle-scene.js";
 import { crewCandidates } from "./battle-dialog.js";
+import { postRoutine } from "./hazards.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { escapeHTML } = foundry.utils;
@@ -123,15 +124,38 @@ function recordedLine(starship, target) {
 }
 
 /**
- * GM only: the enemy starship whose turn it is, else the first controlled one, as its sensor token.
- * Its Strikes, moves and abilities go on the bar, so an enemy turn needs neither its sheet nor a drag.
+ * GM only: the enemy starship or starship hazard whose turn it is, else the first controlled one (a
+ * starship before a hazard), as its sensor token. What it does goes on the bar, so its turn needs
+ * neither its sheet nor a drag. One token for both kinds: a starship still selected from its own turn
+ * would otherwise hide the hazard acting now.
  */
 function enemyToken(scene) {
   if (!game.user.isGM || !scene) return null;
-  const isEnemy = t => !!t && shipZone(t) !== null && isStarship(t.actor) && starshipData(t.actor).kind !== "player";
+  const onMap = t => !!t && shipZone(t) !== null && isEnemy(t.actor);
   const current = game.combat?.scene?.id === scene.id ? scene.tokens.get(game.combat.combatant?.tokenId) : null;
-  if (isEnemy(current)) return current;
-  return canvas.tokens.controlled.map(t => t.document).find(t => t.parent === scene && isEnemy(t)) ?? null;
+  if (onMap(current)) return current;
+  const controlled = canvas.tokens.controlled.map(t => t.document).filter(t => t.parent === scene && onMap(t));
+  return controlled.find(t => isStarship(t.actor)) ?? controlled[0] ?? null;
+}
+
+/**
+ * The hazard's group: its routine, Strikes and abilities. The routine's text decides, not isComplex:
+ * a simple hazard can have one too (Drift Beacon Malfunction), and one without says that it only reacts.
+ */
+function hazardGroup() {
+  const hazard = enemyToken(canvas.scene);
+  if (!isStarshipHazard(hazard?.actor)) return null;
+  const { actor } = hazard;
+  return {
+    tokenUuid: hazard.uuid, title: hazard.name,
+    current: hazard.id === game.combat?.combatant?.tokenId,
+    routine: !!actor.system.details.routine?.trim(),
+    // The index is the one in the actor's list, which #onEnemyStrike reads. No range: only a
+    // starship's sheet has a field to set one.
+    strikes: actor.system.actions.flatMap((a, index) => a.type === "strike"
+      ? [{ index, label: a.label, variants: a.variants.map((v, n) => ({ n, label: v.label })) }] : []),
+    abilities: actor.itemTypes.action.map(i => ({ id: i.id, name: i.name })),
+  };
 }
 
 /**
@@ -218,7 +242,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       stationAction: StationActionBar.#onAction, step: StationActionBar.#onStep, fire: StationActionBar.#onFire,
       enemyStrike: StationActionBar.#onEnemyStrike, enemyArea: StationActionBar.#onEnemyArea, enemyStep: StationActionBar.#onEnemyStep,
       enemyMove: StationActionBar.#onEnemyMove, enemyTurn: StationActionBar.#onEnemyTurn,
-      enemyAbility: StationActionBar.#onEnemyAbility, focusStation: StationActionBar.#onFocus,
+      enemyAbility: StationActionBar.#onEnemyAbility, hazardRoutine: StationActionBar.#onHazardRoutine, focusStation: StationActionBar.#onFocus,
       toggleGroup: StationActionBar.#onToggleGroup,
       otherAction: StationActionBar.#onOtherAction,
       addCrew: StationActionBar.#onAddCrew, removeCrew: StationActionBar.#onRemoveCrew,
@@ -334,7 +358,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       g.folded = g.foldable && !this.#opened.has(g.key);
     }
     return {
-      groups, viewAs, enemy: this.#enemyGroup(),
+      groups, viewAs, enemy: this.#enemyGroup(), hazard: hazardGroup(),
       // The roster is changed on a battle scene only; an interior has none.
       roster: viewAs && playerShipToken(canvas.scene) ? { remove: this.#viewAs !== "turn" } : null,
     };
@@ -389,7 +413,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
   /** The enemy starship's group: Strikes by MAP step, Move along its heading, Change Heading, its abilities. */
   #enemyGroup() {
     const enemy = enemyToken(canvas.scene);
-    if (!enemy) return null;
+    if (!isStarship(enemy?.actor)) return null;
     const actor = enemy.actor;
     const speed = Number(starshipData(actor).speed) || 0;
     const heading = shipHeading(enemy);
@@ -680,6 +704,11 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     return token?.actor?.items.get(button.dataset.itemId)?.toMessage(event);
   }
 
+  static #onHazardRoutine(event, button) {
+    const token = StationActionBar.#enemyOf(button);
+    if (token?.actor) return postRoutine(token);
+  }
+
   static #onFocus(event, button) {
     return focusToken(fromUuidSync(button.closest("[data-station-id]")?.dataset.tokenUuid));
   }
@@ -843,7 +872,7 @@ export function registerStationBarHooks() {
   Hooks.on("updateActor", debouncedSync);
   // An enemy's Strikes, their modifiers under a condition or an effect, and its abilities all come
   // from its items, and an embedded item's change fires no updateActor: follow the items of the
-  // enemy the bar shows, and of no other actor, or any sheet edit would re-render the bar.
+  // enemy or hazard the bar shows, and of no other actor, or any sheet edit would re-render the bar.
   const ofShownEnemy = item => !!item.parent && item.parent === enemyToken(canvas.scene)?.actor;
   // The bar warns of an incapacitated crew member. Conditions are items; "dead" is the one status the
   // system keeps as an Active Effect.

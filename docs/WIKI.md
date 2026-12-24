@@ -307,6 +307,10 @@ in the system and open it:
 
 The bar does not check the heading for an enemy's ordnance.
 
+On a starship hazard's turn, or while you have its token selected, the group has the hazard's Strikes, its
+abilities and **Post routine**, which whispers the routine to the GMs with its checks and damage as links.
+A hazard with no routine acts only when it is triggered, and the bar says so.
+
 The damage card of a Strike at a starship has a button for you, **Apply to** and the starship's name.
 It applies the damage to that starship, whichever token is selected. Shift+click it to apply the damage
 again after you undo it. For half or double damage use the system's own buttons on the same card. They

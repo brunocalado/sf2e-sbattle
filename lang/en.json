@@ -547,7 +547,11 @@
       "Kind": "Hazard",
       "Entered": "{ship} entered {hazard}'s zone.",
       "PassedThrough": "{ship} passed through {hazard}'s zone.",
-      "ActionGone": "That hazard's action no longer exists."
+      "ActionGone": "That hazard's action no longer exists.",
+      "Routine": "Routine",
+      "PostRoutine": "Post routine",
+      "PostRoutineHint": "Post to chat, for the GMs only",
+      "OnlyTriggered": "This hazard acts only when it is triggered."
     },
     "Scene": {
       "SensorDock": "Sensor Dock",

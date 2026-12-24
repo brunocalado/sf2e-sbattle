@@ -124,4 +124,28 @@
     {{#if enemy.strikes.length}}<p class="station-reason" {{#if enemy.reason}}data-tooltip-text="{{enemy.reason}}"{{/if}}>{{enemy.reason}}</p>{{/if}}
   </section>
   {{/if}}
+  {{#if hazard}}
+  <section class="station-group enemy-group{{#if hazard.current}} current{{/if}}" data-enemy-uuid="{{hazard.tokenUuid}}">
+    <header class="station-head">
+      <span class="marker"></span>
+      <span class="station-title">{{hazard.title}}</span>
+      <span class="station-ship">{{localize "SF2E-SBATTLE.Hazard.Kind"}}</span>
+    </header>
+    {{#each hazard.strikes}}
+    <div class="station-weapon">
+      <span class="weapon-name">{{label}}</span>
+      {{#each variants}}
+      <button type="button" class="sf-btn is-small act fire" data-action="enemyStrike" data-index="{{../index}}" data-variant="{{n}}">{{label}}</button>
+      {{/each}}
+    </div>
+    {{/each}}
+    <div class="station-actions">
+      {{#if hazard.routine}}<button type="button" class="sf-btn is-small act" data-action="hazardRoutine" data-tooltip-text="{{localize "SF2E-SBATTLE.Hazard.PostRoutineHint"}}">{{localize "SF2E-SBATTLE.Hazard.PostRoutine"}}</button>{{/if}}
+      {{#each hazard.abilities}}
+      <button type="button" class="sf-btn is-small act" data-action="enemyAbility" data-item-id="{{id}}" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.PostToChat"}}">{{name}}</button>
+      {{/each}}
+    </div>
+    {{#unless hazard.routine}}<p class="station-reason">{{localize "SF2E-SBATTLE.Hazard.OnlyTriggered"}}</p>{{/unless}}
+  </section>
+  {{/if}}
 </div>
