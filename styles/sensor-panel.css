@@ -268,7 +268,7 @@
       .shields { background: var(--shield); }
     }
 
-    /* Selection and current state are the only amber on the panel */
+    /* Selection and current state are the only accent on the panel */
     &.targeted::before {
       content: "";
       position: absolute;

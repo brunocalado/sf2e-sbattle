@@ -66,8 +66,7 @@
     white-space: nowrap;
   }
 
-  /* The helmed station is the bar's one amber mark */
-  /* Amber marks the group whose turn it is; any other group's mark is neutral */
+  /* The accent marks the group whose turn it is; any other group's mark is neutral */
   .marker { align-self: center; width: 8px; height: 8px; background: var(--text-4); border-radius: 1px; }
   .station-group.current { position: relative; }
   .station-group.current .marker { background: var(--accent); }
@@ -98,22 +97,22 @@
     text-transform: uppercase;
   }
 
-  /* The state behind every blue button of the station; the starship sheet's switch has the same blue */
+  /* The state behind every button with a --pending border; the starship sheet's switch has the same colour */
   .station-chip {
     padding: 1px 6px;
     background: var(--bg-card);
     border: 1px solid var(--pending);
     border-radius: 4px;
-    color: var(--pending);
+    color: var(--text-1);
     font-size: 12px;
 
-    i { font-size: 10px; }
+    i { color: var(--pending); font-size: 10px; }
   }
 
   .station-who { margin-left: auto; padding-left: 12px; }
   .icon { height: 28px; }
   /* Pans the view back to the crew member's station */
-  .focus { align-self: center; height: 22px; padding: 0 8px; }
+  .focus { --sf-cut: 6px; align-self: center; width: 28px; height: 22px; }
 
   /* --shield colours Shield Points only */
   .station-shields { color: var(--shield); font-family: var(--font-data); font-size: 12px; }
@@ -159,8 +158,8 @@
 
   .station-reason, .station-warn, .station-note { margin: 7px 0 0; font-size: 13px; color: var(--text-2); }
 
-  /* Blue only for what the crew can clear (a malfunction, off-kilter) */
-  .station-reason.fixable { color: var(--pending); }
+  /* The --pending edge only for what the crew can clear (a malfunction, off-kilter) */
+  .station-reason.fixable { padding-left: 8px; border-left: 2px solid var(--pending); color: var(--text-1); }
   /* Two lines, reserved even when empty: the bar is docked by its bottom, so a reason that came and
      went would move every button above it. One longer than that is cut; its tooltip holds it whole.
      width 0 / min-width 100% keeps the text from widening the group. */

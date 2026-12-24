@@ -131,7 +131,7 @@ const fx = (kind, ctx, extra = {}) => ({ kind, from: ctx.shipToken?.uuid ?? null
  *   no single target on the map), not rule calls;
  * - "guard": a player is refused with the reason, a GM Shift+clicks through and the card says so;
  * - "advisory": anyone proceeds and the card says what was set aside.
- * `fixable`: the crew can clear it (the reason line is blue).
+ * `fixable`: the crew can clear it (the reason line takes the --pending edge).
  */
 export const block = (reason, level, fixable = false) => ({ reason, level, fixable });
 

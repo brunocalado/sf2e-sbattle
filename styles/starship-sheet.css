@@ -350,8 +350,10 @@
       padding: 4px 8px;
       background: var(--bg-card);
       border-left: 2px solid var(--warning);
-      color: var(--warning);
+      color: var(--text-1);
       font-size: 13px;
+
+      i { color: var(--warning); }
     }
   }
 

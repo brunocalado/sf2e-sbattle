@@ -161,10 +161,10 @@ export const STATION_LABELS = Object.fromEntries(STATION_TYPES.map(t => [t, `SF2
 
 // A station Region's colour on the map, by station type. A Region's colour is a document field, not
 // CSS, so it can't read a token: these are the shared palette's values (tradition colours and text
-// greys), clear of amber, --danger and --shield, which mean selection, harm and Shield Points.
+// greys), clear of --accent, --danger and --shield, which mean selection, harm and Shield Points.
 export const STATION_COLORS = {
   pilot: "#8FB4E8", gunnery: "#ECEFF4", generator: "#E3C98F",
-  scanners: "#8CCBA5", magicConduit: "#B5A3E6", droneConsole: "#8A92A3",
+  scanners: "#8CCBA5", magicConduit: "#E58FB8", droneConsole: "#8A92A3",
 };
 
 // The icon of a station on the chat cards of its actions, by station type.

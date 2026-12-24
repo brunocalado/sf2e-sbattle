@@ -27,7 +27,7 @@
       {{#if malfunctioning}}<span class="station-chip" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.MalfunctioningHint"}}"><i class="fa-solid fa-triangle-exclamation" inert></i> {{localize "SF2E-SBATTLE.Bar.Malfunctioning"}}</span>{{/if}}
       {{#if shields}}<span class="station-shields">{{localize "SF2E-SBATTLE.Bar.Shields" value=shields.value max=shields.max}}</span>{{/if}}
       <span class="station-who">{{localize "SF2E-SBATTLE.Bar.HelmedBy" who=who}}</span>
-      <button type="button" class="sf-btn is-quiet is-small focus" data-action="focusStation" aria-label="{{localize "SF2E-SBATTLE.Bar.FocusStation"}}"
+      <button type="button" class="sf-btn is-quiet is-icon focus" data-action="focusStation" aria-label="{{localize "SF2E-SBATTLE.Bar.FocusStation"}}"
               data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.FocusStation"}}"><i class="fa-solid fa-crosshairs" inert></i></button>
     </header>
     {{#unless folded}}

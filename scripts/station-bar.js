@@ -294,7 +294,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       }
       const crew = stationCrew(region).length;
       const weapon = station.type === "gunnery" ? weaponView(token, starship, station) : null;
-      // Blue only when the crew can clear all the line says.
+      // The --pending edge only when the crew can clear all the line says.
       if (weapon?.name && station.weapon.area) {
         const [fire] = actions.splice(actions.findIndex(a => a.id === "areaFire"), 1);
         const dc = areaAction(token.actor, station)?.statistic.dc.value;

@@ -12,6 +12,7 @@
 - [Changed] The station bar and the sensor panel use the chamfered button of the other SF2e modules.
 - [Changed] Station actions, damage and hazard notices are posted as the chat card shared by the SF2e modules. Buttons on messages from earlier versions no longer respond.
 - [Breaking][Changed] The module now requires the SF2e Toolkit module, which carries the look.
+- [Changed] The module's own panels follow the new shared look.
 
 # 0.0.3
 

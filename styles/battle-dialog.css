@@ -25,7 +25,6 @@
   .window-content { overflow: hidden; }
   .battle-body { flex: 1; min-height: 0; }
   .battle-setup { flex: 1; min-height: 0; overflow-y: auto; }
-  .battle-footer { flex: 0 0 auto; }
 
   /* The starship sheet's hull plating */
   .row-block {
@@ -135,18 +134,6 @@
   .ship-row ~ .hint { margin-top: 10px; }
 
   .add-enemy { margin-top: 8px; }
-
-  .battle-footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-  }
-
-  /* What blocks the battle is the crew's to fix: blue, as in the station bar */
-  .blocked { flex: 1; margin: 0; color: var(--pending); font-size: 13px; }
-
-  .start { flex: 0 0 auto; }
 }
 
 /* The enemy picker: a search box over a scrolling list of world and compendium enemies */
@@ -181,7 +168,7 @@
     .name, .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta { color: var(--text-2); font-family: var(--font-data); font-size: 12px; letter-spacing: 0.1em; }
 
-    /* Already among the enemies: information, so plain text, never the selection's amber */
+    /* Already among the enemies: information, so plain text, never the selection's accent */
     .added { display: none; flex: none; align-items: center; gap: 4px; color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
     &.added .added { display: inline-flex; }
   }

@@ -58,9 +58,9 @@
   </section>
 </div>
 
-<footer class="battle-footer">
-  {{#if blocked}}<p class="blocked">{{blocked}}</p>{{/if}}
-  <button type="button" class="sf-btn is-primary start" data-action="start" {{#if blocked}}disabled{{/if}}>
+{{#if blocked}}<div class="sf-callout is-pending"><i class="fa-solid fa-triangle-exclamation" inert></i><span>{{blocked}}</span></div>{{/if}}
+<footer class="sf-foot">
+  <button type="button" class="sf-btn is-primary" data-action="start" {{#if blocked}}disabled{{/if}}>
     <i class="fa-solid fa-rocket" inert></i> {{localize "SF2E-SBATTLE.Dialog.Start"}}</button>
 </footer>
 </div>

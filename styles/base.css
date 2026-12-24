@@ -30,11 +30,11 @@
 
 /* What the shared switch does not know: a station's state (.state). On is working, the quiet
    default, and stays grey. A malfunction blocks the station's actions until the crew repairs it:
-   blue, never amber */
+   --pending on the track and the border, never the accent; the word itself stays --text-1 */
 .sf2e-sbattle .sf-switch {
   &.state.on .track { background: var(--fill-planned); border-color: var(--fill-planned); }
   &.state.on .knob { background: var(--text-1); }
-  &.malfunctioning, &.malfunctioning:hover:not(:disabled) { border-color: var(--pending); color: var(--pending); }
+  &.malfunctioning, &.malfunctioning:hover:not(:disabled) { border-color: var(--pending); color: var(--text-1); }
   &.malfunctioning .track { border-color: var(--pending); }
   &.malfunctioning .knob { background: var(--pending); }
 }
