@@ -97,7 +97,7 @@ Shift+click a button that is blocked by a rule to use it anyway. The chat card s
 
 | Step | Rule | What the module does | Page |
 |---|---|---|---|
-| 1 | Shield Points go first, then Hull Points. Bypassing damage skips the shields | All of it, when you apply the damage from its card. **Bypassing damage…** on the starship sheet covers damage without the trait | TC p.172, 174 |
+| 1 | Shield Points go first, then Hull Points. Bypassing damage skips the shields | All of it, when you press **Apply to** and the starship's name on the damage card of a Strike. For half or double, Ctrl+click the ship on the sensor panel and use the system's buttons. **Bypassing damage…** on the starship sheet covers damage without the trait | TC p.172, 174 |
 | 2 | An enemy starship at 0 Hull Points is destroyed | Marks it defeated | TC p.172 |
 | 3 | The player starship at 0 becomes compromised 1, or 2 from a critical hit or a critically failed save, plus its wrecked value | Sets the value. For a save rolled outside Area Fire, press **+1 compromised** on the card when it was a critical failure | TC p.172 |
 | 4 | Nonlethal damage at 0 leaves it inoperable, but not compromised | Reads the nonlethal trait from the attack | TC p.172 |

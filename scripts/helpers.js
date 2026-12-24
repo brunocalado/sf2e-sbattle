@@ -68,6 +68,31 @@ const OUTCOME_CHIPS = {
 /** The state chip of that card for a check's degree of success. */
 export const outcomeChip = (outcome, label = loc(`OutcomeChips.${outcome}`)) => ({ ...OUTCOME_CHIPS[outcome], label });
 
+export const gmIds = () => game.users.filter(u => u.isGM).map(u => u.id);
+
+/**
+ * Apply the damage of a roll's message to `token`, whichever tokens are selected, through the system:
+ * its resistances, its record, and damage.js from there. `share` multiplies the damage and `options`
+ * join the roll's own. With `secret`, only the GMs get the system's record, which names the target:
+ * the system whispers it only under its own secret damage setting.
+ */
+export async function applyDamageTo(token, message, { share = 1, options = [], outcome = null, secret = false } = {}) {
+  // As the system's own damage buttons rebuild them: the firer's options become the origin's.
+  const rolled = (message.flags[game.system.id].context?.options ?? []).filter(o => !/^target(?::|$)/.test(o));
+  const rollOptions = new Set([
+    ...rolled.map(o => o.replace(/^self\b/, "origin")), ...token.actor.getSelfRollOptions(), ...options,
+  ]);
+  const hook = secret ? Hooks.on("preCreateChatMessage", created => {
+    if (created.speaker?.token === token.id) created.updateSource({ whisper: gmIds() });
+  }) : null;
+  try {
+    await token.actor.applyDamage({ damage: message.rolls[0].alter(share, 0), token, item: message.item ?? null,
+      rollOptions, outcome });
+  } finally {
+    if (hook) Hooks.off("preCreateChatMessage", hook);
+  }
+}
+
 /** 0 critical failure … 3 critical success, with the natural 1 and 20 steps. */
 export function degreeOfSuccess(total, die, dc) {
   let degree = total >= dc + 10 ? 3 : total >= dc ? 2 : total <= dc - 10 ? 0 : 1;

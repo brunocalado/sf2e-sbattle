@@ -370,7 +370,10 @@
       "AreaFireApplied": "{outcome}: {damage}, applied",
       "AreaFireRollSave": "Roll Reflex",
       "AreaFireRollDamage": "Roll damage",
-      "AreaFireApply": "Apply damage"
+      "AreaFireApply": "Apply damage",
+      "ApplyTo": "Apply to {name}",
+      "AppliedTo": "Applied to {name}",
+      "AppliedToHint": "This damage was already applied. Shift+click to apply it again."
     },
     "Bar": {
       "DragHint": "Drag to move · double-click to dock",

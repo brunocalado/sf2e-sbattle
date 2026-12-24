@@ -307,8 +307,10 @@ in the system and open it:
 
 The bar does not check the heading for an enemy's ordnance.
 
-Apply the damage from the chat card as usual: Ctrl+click a ship on the panel selects its token for
-the Damage button without panning to it.
+The damage card of a Strike at a starship has a button for you, **Apply to** and the starship's name.
+It applies the damage to that starship, whichever token is selected. Shift+click it to apply the damage
+again after you undo it. For half or double damage use the system's own buttons on the same card. They
+act on the selected token: Ctrl+click a ship on the panel selects it without panning to it.
 
 For saves and Hull Points, right-click the enemy on the panel and choose **Open sheet**. An enemy's
 battle token is unlinked, so the battle changes the token's own copy. The sheet in the Actors

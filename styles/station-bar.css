@@ -198,3 +198,14 @@
   button { flex: 1 0 100%; }
 }
 .chat-message .sbattle-area > p { margin: 4px 0; }
+
+/* The button on the system's damage card that applies a Strike's damage to its starship. A long name wraps. */
+.chat-message .sf2e-sbattle.sbattle-apply {
+  display: flex;
+  margin-top: 6px;
+
+  .sf-btn { flex: 1 1 auto; min-width: 0; height: auto; min-height: 28px; padding-block: 5px; line-height: 1.2; white-space: normal; }
+  /* Applied: the look of the bar's buttons that wait for a Shift+click */
+  .overridable { --sf-line: var(--border); --sf-fill: var(--bg-raised); color: var(--text-2); }
+  .overridable:hover { --sf-line: var(--text-4); }
+}

@@ -21,6 +21,8 @@
 - [Fixed] Evade no longer ends a turn early when a ship or a hazard joins the battle, and no longer shows an error when it ends on a compromised starship.
 - [Fixed] When initiatives tie, the hull integrity turn always goes first.
 - [Fixed] A successful Jump Start no longer posts that the battle stations stay malfunctioning.
+- [Added] The damage of a Strike at a starship has a button that applies it to that starship, whichever token is selected.
+- [Fixed] The card for bypassing damage on a starship the players cannot see goes to the GM alone.
 
 # 0.0.3
 

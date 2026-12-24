@@ -9,7 +9,7 @@
 import { MODULE_ID, FLAG_STARSHIP, DESTROYED_AT, OFF_GUARD, SAVE_CRITICAL_FAILURE } from "./constants.js";
 import { isStarship, starshipData, levelDC } from "./starship.js";
 import { sceneCombat, starshipToken } from "./station-actions.js";
-import { chatCard, changeRow, degreeOfSuccess, keepingTurn, loc, outcomeChip } from "./helpers.js";
+import { chatCard, changeRow, degreeOfSuccess, gmIds, keepingTurn, loc, outcomeChip } from "./helpers.js";
 
 // Shield Points are the npc's temporary HP, which the system's damage application already spends
 // first. What the module adds runs from the record the system writes for every application of
@@ -464,6 +464,9 @@ async function post(actor, { scene = null, lines, rows = [], card = {}, rolls = 
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker(token ? { token } : { actor }),
     content, rolls,
+    // An enemy the players have not found: the card names it. Its own token first, as two enemies of
+    // one actor share the actor id that `token` was found by.
+    whisper: (actor.token ?? token)?.hidden ? gmIds() : [],
     flags: { [MODULE_ID]: flags },
   });
 }

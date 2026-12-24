@@ -6,12 +6,13 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, BATTLE_STATION, OFF_GUARD } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, BATTLE_STATION, OFF_GUARD } from "./constants.js";
 import { isStarship, starshipData, stationGrade } from "./starship.js";
 import { shipZone, shipHeading, zoneDistance, zoneDirection, fromBehind } from "./sensor.js";
 import { helmedStations } from "./helming.js";
+import { isStarshipHazard } from "./battle-scene.js";
 import { starshipToken, openingCombat, sceneCombat, turnOf, incapacitated, TARGET_LOCK_SLUG, block, splitBlocks, reasonsText } from "./station-actions.js";
-import { loc, zones } from "./helpers.js";
+import { applyDamageTo, loc, zones } from "./helpers.js";
 
 // Starship weapons are not items in the system, and Tech Core fires them "using that crew member's
 // modifiers and proficiencies". A Strike rule element on an effect on the gunner makes the system
@@ -237,6 +238,53 @@ function renderOverride(message, html) {
 }
 
 /* -------------------------------------------- */
+/*  Applying a Strike's damage to its target    */
+/* -------------------------------------------- */
+
+// On a damage message: its damage was applied with the button below.
+const APPLIED = "appliedToTarget";
+
+/**
+ * The GM's button on the damage of a Strike at a starship. The system's own act on the selected
+ * tokens, and a starship's token is off in the sensor dock: the damage went to whatever was selected.
+ * It is a button because the GM may halve the damage or wait for a reaction first, and it leaves the
+ * selection alone, which is the GM's. The system's buttons stay for half, double and healing. An Area
+ * Fire's damage names no target, so its own card applies it (area-fire.js).
+ */
+function renderApplyToTarget(message, html) {
+  const context = message.flags?.[game.system.id]?.context;
+  if (!game.user.isGM || context?.type !== "damage-roll") return;
+  const token = message.target?.token;
+  if (!token || shipZone(token) === null || !(isStarship(token.actor) || isStarshipHazard(token.actor))) return;
+  const content = html.querySelector(".message-content");
+  if (!content) return;
+  const applied = !!message.getFlag(MODULE_ID, APPLIED);
+  const button = document.createElement("button");
+  button.type = "button";
+  // Not disabled once applied: a disabled button gets no click, and the GM may have undone the hit.
+  button.className = `sf-btn is-small${applied ? " overridable" : ""}`;
+  button.dataset.action = "applyToTarget";
+  button.textContent = loc(applied ? "Chat.AppliedTo" : "Chat.ApplyTo", { name: token.name });
+  if (applied) button.dataset.tooltipText = loc("Chat.AppliedToHint");
+  button.addEventListener("click", async event => {
+    // Read now: the copy of the card in the chat notifications may have been drawn before the first click.
+    if (message.getFlag(MODULE_ID, APPLIED) && !event.shiftKey) return ui.notifications.info(loc("Chat.AppliedToHint"));
+    button.disabled = true;
+    try {
+      await message.setFlag(MODULE_ID, APPLIED, true);
+      await applyDamageTo(token, message, { outcome: context.outcome ?? null, secret: token.hidden });
+    } finally {
+      button.disabled = false;
+    }
+  });
+  const box = document.createElement("div");
+  // The card is the system's, so the button brings the scope its look needs.
+  box.className = `${MODULE_ID} ${TOOLKIT_ID} sbattle-apply`;
+  box.append(button);
+  content.append(box);
+}
+
+/* -------------------------------------------- */
 /*  Target Lock ends on the next Strike         */
 /* -------------------------------------------- */
 
@@ -286,6 +334,7 @@ export function registerGunneryHooks() {
   Hooks.on("createChatMessage", onCreateChatMessage);
   Hooks.on("renderChatMessageHTML", renderRangeTag);
   Hooks.on("renderChatMessageHTML", renderOverride);
+  Hooks.on("renderChatMessageHTML", renderApplyToTarget);
 }
 
 /**

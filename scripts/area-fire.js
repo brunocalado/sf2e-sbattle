@@ -11,7 +11,7 @@ import { isStarship, starshipData } from "./starship.js";
 import { sensorZones, sensorTokens, shipZone, shipHeading, areaZones, legalAreas, hasReflex } from "./sensor.js";
 import { gunneryStrike, inBattle, NOT_READY } from "./gunnery.js";
 import { block, enqueue, LOCK_ON_SLUG } from "./station-actions.js";
-import { chatCard, loc } from "./helpers.js";
+import { applyDamageTo, chatCard, gmIds, loc } from "./helpers.js";
 
 // The system prepares an area weapon's Area Fire on the gunner: its DC (class DC plus tracking), its
 // damage and every save are the system's own rolls. What the system cannot know is added here: the
@@ -175,8 +175,6 @@ function fireArea({ token, shipToken, action, area, choice, picks }) {
   };
 }
 
-const gmIds = () => game.users.filter(u => u.isGM).map(u => u.id);
-
 /* -------------------------------------------- */
 /*  Saves                                       */
 /* -------------------------------------------- */
@@ -287,23 +285,8 @@ async function applyRow(card, id) {
   if (!message || !target?.actor || !row.save || row.applied) return;
   await updateRow(card, id, { applied: true });
   if (!SHARES[row.save]) return;
-  // As the system's own damage buttons rebuild them: the firer's options become the origin's.
-  const options = (message.flags[game.system.id].context?.options ?? []).filter(o => !/^target(?::|$)/.test(o));
-  const rollOptions = new Set([
-    ...options.map(o => o.replace(/^self\b/, "origin")), ...target.actor.getSelfRollOptions(),
-    ...(row.save === "criticalFailure" ? [SAVE_CRITICAL_FAILURE] : []),
-  ]);
-  // The system whispers its record of the damage only under its own secret damage setting, and the
-  // record names the target.
-  const hook = card.whisper.length ? Hooks.on("preCreateChatMessage", created => {
-    if (created.speaker?.token === id) created.updateSource({ whisper: gmIds() });
-  }) : null;
-  try {
-    await target.actor.applyDamage({ damage: message.rolls[0].alter(SHARES[row.save], 0), token: target,
-      item: message.item ?? null, rollOptions });
-  } finally {
-    if (hook) Hooks.off("preCreateChatMessage", hook);
-  }
+  await applyDamageTo(target, message, { share: SHARES[row.save], secret: card.whisper.length > 0,
+    options: row.save === "criticalFailure" ? [SAVE_CRITICAL_FAILURE] : [] });
 }
 
 /* -------------------------------------------- */
