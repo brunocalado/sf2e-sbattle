@@ -178,7 +178,7 @@ async function evade(ctx) {
     && combat.getFlag(MODULE_ID, "opening")?.[station.id]?.evade?.[token.actor.id] === true;
   if (first) bonus += 1;
   const since = opening ? { combat: ctx.opening.id, opening: true, pilot: token.actor.id }
-    : combat ? { combat: combat.id, round: combat.round, turn: combat.turn } : null;
+    : combat ? { combat: combat.id, round: combat.round, combatant: combat.combatant?.id ?? null } : null;
   // A second Evade replaces the first instead of stacking with it.
   const old = starship.itemTypes.effect.filter(e => e.slug === EVADE_SLUG).map(e => e.id);
   if (old.length) await starship.deleteEmbeddedDocuments("Item", old);
@@ -189,10 +189,13 @@ async function evade(ctx) {
     system: {
       slug: EVADE_SLUG,
       description: { value: `<p>${loc(opening ? "Effects.EvadeFirst" : "Effects.EvadeNext", { bonus })}</p>` },
-      // The starship is in initiative only while compromised, so "1 round" is counted from the
-      // pilot's turn, the effect's origin. The system computes that expiry but never re-prepares a
-      // bearer outside the combat, so the bonus would stay: expireEvades removes it instead.
-      duration: { unit: "rounds", value: 1, expiry: "turn-start", sustained: false },
+      // In a battle expireEvades alone ends it, so it has no duration of its own. The system would
+      // count "1 round" from the pilot's turn, but it never re-prepares a bearer outside the combat,
+      // and the starship is in initiative only while compromised. Then both deleted the effect at once,
+      // and the GM read that it does not exist. Leaving it to the system just then would keep an
+      // opening Evade past the pilot's first turn. Out of any battle the round stays, for the sheet.
+      duration: since ? { unit: "unlimited", value: -1, expiry: null, sustained: false }
+        : { unit: "rounds", value: 1, expiry: "turn-start", sustained: false },
       context: {
         origin: { actor: token.actor.uuid, token: token.uuid, item: null, spellcasting: null, rollOptions: [] },
         target: null, roll: null,
@@ -545,7 +548,8 @@ async function seekStarships(ctx) {
 }
 
 /**
- * Remove Evade once the round after it reaches the turn it was taken on, or when its combat ends.
+ * Remove Evade once the round after it reaches the turn it was taken on (or starts, when that
+ * combatant has left), or when its combat ends.
  * The opening Evade lasts until the pilot's first turn starts, or the first round ends without one.
  * Runs on the active GM only, since updateCombat fires on every client.
  */
@@ -557,7 +561,10 @@ function expireEvades(combat, ended = false) {
       if (since?.combat !== combat.id) return false;
       if (since.opening) return ended || (combat.started && (combat.combatant?.actorId === since.pilot
         || combat.round > 1 || !combat.combatants.some(c => c.actorId === since.pilot)));
-      return ended || combat.round > since.round + 1 || (combat.round === since.round + 1 && combat.turn >= since.turn);
+      if (ended || combat.round > since.round + 1) return true;
+      // By the combatant, not its place in the order: one that joined ahead of it moved every place.
+      const turn = combat.turns.findIndex(c => c.id === since.combatant);
+      return combat.round === since.round + 1 && (turn === -1 || combat.turn >= turn);
     }).map(e => e.id);
     if (ids.length) actor.deleteEmbeddedDocuments("Item", ids);
   }
