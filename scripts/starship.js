@@ -82,6 +82,13 @@ export function sensorRange(actor) {
   return base + SCANNER_RANGE[GRADES.indexOf(grade)];
 }
 
+/**
+ * The Shield Points an enemy's Fortify Shield Points gives back: what its stat block says, when the
+ * GM typed it. Tech Core p.207: usually half the maximum, and 5 when that is 10 or lower.
+ */
+export const fortifyValue = ship => Number.isFinite(ship.fortify) ? ship.fortify
+  : !ship.shieldMax ? 0 : ship.shieldMax <= 10 ? 5 : Math.floor(ship.shieldMax / 2);
+
 /** The system's level-based DC, less the level under Proficiency Without Level, as the system does. */
 export function levelDC(level) {
   const lv = Math.clamp(Math.trunc(Number(level) || 0), 0, LEVEL_DCS.length - 1);

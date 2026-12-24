@@ -25,6 +25,7 @@
 - [Fixed] The card for bypassing damage on a starship the players cannot see goes to the GM alone.
 - [Added] On a starship hazard's turn the GM's bar has its routine, Strikes and abilities.
 - [Changed] An enemy starship's Boost Thrusters is once per turn (Shift+click to override), and moving or turning posts a card.
+- [Added] The GM's bar has an enemy starship's Evade, Fortify Shield Points, Repair Self and Seek Starships. The fortify value can be set on its sheet.
 
 # 0.0.3
 

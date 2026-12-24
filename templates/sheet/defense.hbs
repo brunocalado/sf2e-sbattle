@@ -11,6 +11,10 @@
         <span class="bar-values"><input type="number" class="sf-input" name="system.attributes.hp.temp" value="{{shield.value}}" min="0" step="1">
           / <input type="number" class="sf-input" name="{{flagPath}}.shieldMax" value="{{shield.max}}" min="0" step="1"></span></div>
       <div class="bar"><div class="bar-fill" style="width: {{shield.percent}}%"></div></div>
+      {{#unless player}}{{#if shield.max}}
+      <label class="fortify" data-tooltip="{{localize "SF2E-SBATTLE.Sheet.FortifyHint"}}"><span>{{localize "SF2E-SBATTLE.Sheet.Fortify"}}</span>
+        <input type="number" class="sf-input" name="{{flagPath}}.fortify" value="{{ship.fortify}}" placeholder="{{shield.fortify}}" min="0" step="1"></label>
+      {{/if}}{{/unless}}
     </div>
   </div>
   <div class="stat-tiles">

@@ -15,7 +15,7 @@ import { damageSettled, hullCombatants, restoreStarship } from "./damage.js";
 import { degreeOfSuccess, stationLabel, loc, zones, rounds, list, chatCard, changeRow, outcomeChip } from "./helpers.js";
 
 const { escapeHTML } = foundry.utils;
-const EVADE_SLUG = "sbattle-evade";
+export const EVADE_SLUG = "sbattle-evade";
 export const LOCK_ON_SLUG = "sbattle-lock-on";
 export const TARGET_LOCK_SLUG = "sbattle-target-lock";
 // A crew member's roll carries this roll option with a random id. The system deletes the message a

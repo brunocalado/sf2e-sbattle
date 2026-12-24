@@ -145,6 +145,22 @@
     .sf-input[type="number"] { width: 56px; height: 30px; font-size: 18px; }
   }
 
+  /* An enemy's fortify value, under the bar it refills: the line above has no room for a third field */
+  .fortify {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--text-2);
+    font-family: var(--font-data);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    .sf-input[type="number"] { width: 56px; height: 28px; font-size: 16px; }
+  }
+
   .bar {
     height: 16px;
     overflow: hidden;

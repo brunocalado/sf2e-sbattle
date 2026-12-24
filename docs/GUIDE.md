@@ -136,7 +136,7 @@ To break a station yourself, use its switch on the starship sheet.
 |---|---|---|---|
 | Attacks | From the starship's stat block | Buttons for its Strikes and Area Fire. The range in zones comes from its starship sheet | TC p.207 |
 | Movement | Along its heading, up to its Speed, once per turn | **Boost Thrusters** and **Change Heading**. A second Boost Thrusters in the turn takes a Shift+click | TC p.208 |
-| Repairs | Repair Self takes three actions, fixes one station and gives back its level in Hull Points | Nothing. Change both on its sheet | TC p.208 |
+| Repairs | Repair Self takes three actions, fixes one station and gives back its level in Hull Points | **Repair Self** does both, and asks which station when several malfunction | TC p.208 |
 
 Its other abilities post to chat from the same bar. [Enemy turns](WIKI.md#enemy-turns) in the full guide explains how to enter an Area Fire from a stat block.
 

@@ -10,7 +10,7 @@ import {
   MODULE_ID, TOOLKIT_ID, FLAG_STARSHIP, STARSHIP_TRAIT, FRAMES, STATION_TYPES, STATION_LABELS,
   MAX_PLAYER_STATIONS, FIXED_STATIONS, DESTROYED_AT, DEFAULT_WEAPON, STARSHIP_WEAPONS, MAX_ZONES, STRIKE_RANGE, frameStats,
 } from "./constants.js";
-import { starshipData, stationGrade, sensorRange } from "./starship.js";
+import { starshipData, stationGrade, sensorRange, fortifyValue } from "./starship.js";
 import { homeScene, useAsInterior, createDefaultInterior } from "./battle-scene.js";
 import { openBattleDialog } from "./battle-dialog.js";
 import { bypassDamage } from "./damage.js";
@@ -119,7 +119,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
       sizes: CONFIG.PF2E.actorSizes,
       frames: Object.fromEntries(Object.keys(FRAMES).map(k => [k, loc(`Frames.${k}`)])),
       hull: { value: hp.value, max: hp.max, percent: percent(hp.value, hp.max) },
-      shield: { value: hp.temp, max: ship.shieldMax, percent: percent(hp.temp, ship.shieldMax) },
+      shield: { value: hp.temp, max: ship.shieldMax, percent: percent(hp.temp, ship.shieldMax), fortify: fortifyValue(ship) },
       // Inputs hold the stored values: the form submits every field, so showing a value an effect
       // changed (Evade, Inoperable) would write it back as the base. The current one is shown apart.
       ac: { value: context.source.system.attributes.ac.value, now: actor.system.attributes.ac.value, why: reasons(actor.armorClass) },
@@ -248,6 +248,8 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     const whole = v => Math.max(0, Math.trunc(Number(v)) || 0);
     for (const key of ["speed", "sensorRange"]) if (ship?.[key] !== undefined) ship[key] = Math.min(whole(ship[key]), MAX_ZONES);
     if (ship?.shieldMax !== undefined) ship.shieldMax = whole(ship.shieldMax);
+    // Left empty, it is worked out from the maximum: a stored 0 would mean a ship that regains nothing.
+    if (ship?.fortify !== undefined) ship.fortify = Number.isFinite(ship.fortify) ? whole(ship.fortify) : null;
     // The save fields hold signed text ("+8", "−3"): a whole number is stored, anything else is left out.
     for (const save of Object.values(data.system?.saves ?? {})) {
       if (typeof save?.value !== "string") continue;

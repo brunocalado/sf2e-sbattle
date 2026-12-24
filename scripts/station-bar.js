@@ -19,7 +19,7 @@ import {
 } from "./station-actions.js";
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
 import { areaAction, areaLabel, enemyArea, enemyAreaFire, weaponArea } from "./area-fire.js";
-import { boostSpent, spendBoost, postEnemyAction } from "./enemy-actions.js";
+import { boostSpent, spendBoost, postEnemyAction, enemyActions, takeEnemyAction } from "./enemy-actions.js";
 import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken, legalAreas } from "./sensor.js";
 import { addCrew, isEnemy, isStarshipHazard } from "./battle-scene.js";
 import { crewCandidates } from "./battle-dialog.js";
@@ -243,6 +243,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       stationAction: StationActionBar.#onAction, step: StationActionBar.#onStep, fire: StationActionBar.#onFire,
       enemyStrike: StationActionBar.#onEnemyStrike, enemyArea: StationActionBar.#onEnemyArea, enemyStep: StationActionBar.#onEnemyStep,
       enemyMove: StationActionBar.#onEnemyMove, enemyTurn: StationActionBar.#onEnemyTurn,
+      enemyAction: StationActionBar.#onEnemyAction,
       enemyAbility: StationActionBar.#onEnemyAbility, hazardRoutine: StationActionBar.#onHazardRoutine, focusStation: StationActionBar.#onFocus,
       toggleGroup: StationActionBar.#onToggleGroup,
       otherAction: StationActionBar.#onOtherAction,
@@ -411,7 +412,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     this.render();
   }
 
-  /** The enemy starship's group: Strikes by MAP step, Boost Thrusters, Change Heading, its abilities. */
+  /** The enemy starship's group: Strikes by MAP step, Boost Thrusters, Change Heading, what every enemy can do, its abilities. */
   #enemyGroup() {
     const enemy = enemyToken(canvas.scene);
     if (!isStarship(enemy?.actor)) return null;
@@ -444,6 +445,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
           Math.clamp(this.#zones.get(enemy.uuid) ?? speed, 1, speed))
         : null,
       canTurn: !!heading,
+      actions: enemyActions(enemy),
       abilities: actor.itemTypes.action.map(i => ({ id: i.id, name: i.name })),
     };
   }
@@ -714,6 +716,21 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     await token.setFlag(MODULE_ID, "heading", -heading);
     return postEnemyAction(token, { title: loc("Actions.changeHeading"), icon: STATION_ICONS.pilot, cost: 1,
       text: loc("Chat.Heading", { starship: token.name }) });
+  }
+
+  static async #onEnemyAction(event, button) {
+    const token = StationActionBar.#enemyOf(button);
+    if (!token) return;
+    if (button.dataset.overridable && !event.shiftKey) {
+      return ui.notifications.info(loc("Bar.ShiftOverride", { reason: button.dataset.reasons }));
+    }
+    button.disabled = true;
+    try {
+      await takeEnemyAction(token, button.dataset.id, { cost: Number(button.dataset.cost), reasons: button.dataset.reasons });
+    } finally {
+      // A closed dialog or a Seek changes no document, so nothing else would turn the button on again.
+      this.render();
+    }
   }
 
   static #onEnemyAbility(event, button) {

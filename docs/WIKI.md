@@ -292,6 +292,12 @@ group for it:
 - **Boost Thrusters**, with the number of zones, and **Change Heading**. Each posts a card to chat, which
   only the GMs see while the ship is hidden. Boost Thrusters is once per turn; Shift+click takes it again.
   Dragging the ship on the panel is free and posts nothing;
+- what any enemy starship can do, each with its card:
+  - **Evade**, for one or two actions: +1 or +2 to AC until its next turn;
+  - **Fortify Shield Points**, on a ship that has them. It gives back half the maximum, or 5 when that is
+    10 or lower; type another value on the starship sheet if the stat block has one;
+  - **Repair Self**: its level in Hull Points, and one malfunctioning station works again;
+  - **Seek Starships**: a secret Perception roll. Only the GMs see the total, and you decide what it finds;
 - its **abilities**, which post to chat.
 
 Set a Strike's **range in zones** on the enemy's starship sheet, and the bar warns when the target
