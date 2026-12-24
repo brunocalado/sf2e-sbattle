@@ -16,6 +16,8 @@ import { chatCard, changeRow, degreeOfSuccess, keepingTurn, loc, outcomeChip } f
 // damage on every client, the "damage-taken" chat message, and only on the active GM: the
 // clicking client is often a player's, preUpdateActor never sees a critical hit, and damage on a
 // starship already at 0 HP and 0 SP updates nothing at all. Nothing here patches a system method.
+// starship.js overrides one public getter, isDead: the system applies no damage to a dead creature,
+// and its message then carries nothing for these rules to read (see registerNotDead).
 
 const FLAG_PATH = `flags.${MODULE_ID}.${FLAG_STARSHIP}`;
 const INOPERABLE_SLUG = "sbattle-inoperable";

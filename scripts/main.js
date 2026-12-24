@@ -8,7 +8,7 @@
 
 import { MODULE_ID, TOOLKIT_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MOVES, MAX_ZONES, npcModerate, frameStats } from "./constants.js";
 import { signed, loc, selectField } from "./helpers.js";
-import { isStarship, createStarship, registerNoFlanking } from "./starship.js";
+import { isStarship, createStarship, registerNoFlanking, registerNotDead } from "./starship.js";
 import { StarshipSheet } from "./starship-sheet.js";
 import { registerSensorHooks } from "./sensor-panel.js";
 import { BattleStationBehavior } from "./battle-station-behavior.js";
@@ -47,6 +47,7 @@ Hooks.once("init", () => {
   CONFIG.PF2E.weaponTraits.bypassing = "SF2E-SBATTLE.Traits.Bypassing";
 
   registerNoFlanking();
+  registerNotDead();
 });
 
 /**

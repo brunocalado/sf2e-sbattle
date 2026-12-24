@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, STARSHIP_TRAIT, FLAG_STARSHIP, STARSHIP_ICON, FRAMES, frameStats, GRADES, GRADE_LEVELS, LEVEL_DCS, SCANNER_RANGE } from "./constants.js";
+import { MODULE_ID, STARSHIP_TRAIT, FLAG_STARSHIP, STARSHIP_ICON, FRAMES, frameStats, DESTROYED_AT, GRADES, GRADE_LEVELS, LEVEL_DCS, SCANNER_RANGE } from "./constants.js";
 
 // The system refuses module actor subtypes (ActorProxyPF2e throws on unknown types), so a starship
 // is an npc carrying the starship trait plus this module's flag. Hull Points are the npc's HP and
@@ -40,6 +40,27 @@ export function registerNoFlanking() {
     flanking.flankable = false;
     flanking.canFlank = false;
   };
+}
+
+/**
+ * A player starship at 0 Hull Points is compromised, not dead: further damage spends its Shield Points
+ * and raises the value (Tech Core p.173), and only compromised 10 destroys it. The system applies no
+ * damage at all to a creature it considers dead, so nothing would reach the module's rules.
+ * Not solved by the unconscious condition, which also makes isDead false: a starship can't have it
+ * (Tech Core p.172) and it brings its own penalties. Nor by keeping 1 Hull Point: the hit that
+ * compromises the starship would no longer reach 0.
+ */
+export function registerNotDead() {
+  const proto = CONFIG.PF2E.Actor?.documentClasses?.npc?.prototype;
+  let owner = proto;
+  while (owner && !Object.getOwnPropertyDescriptor(owner, "isDead")) owner = Object.getPrototypeOf(owner);
+  if (!owner) return console.warn(`${MODULE_ID} | The system's isDead was not found: a compromised starship takes no further damage.`);
+  const { get } = Object.getOwnPropertyDescriptor(owner, "isDead");
+  Object.defineProperty(proto, "isDead", { configurable: true, get() {
+    const ship = this.flags?.[MODULE_ID]?.[FLAG_STARSHIP];
+    if (ship?.kind === "player" && (ship.conditions?.compromised ?? 0) < DESTROYED_AT) return false;
+    return get.call(this);
+  } });
 }
 
 /** A battle station's grade is derived from the starship's level alone, never stored. */

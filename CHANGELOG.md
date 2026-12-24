@@ -13,6 +13,7 @@
 - [Changed] Station actions, damage and hazard notices are posted as the chat card shared by the SF2e modules. Buttons on messages from earlier versions no longer respond.
 - [Breaking][Changed] The module now requires the SF2e Toolkit module, which carries the look.
 - [Changed] The module's own panels follow the new shared look.
+- [Fixed] A compromised starship takes further damage: Shield Points are spent first, and damage past them raises compromised by 1, or by 2 from a critical.
 
 # 0.0.3
 
