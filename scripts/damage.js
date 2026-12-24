@@ -346,7 +346,8 @@ export const hullCombatants = actor =>
   game.combats.contents.flatMap(c => c.combatants.filter(t => t.actorId === actor.id && t.getFlag(MODULE_ID, "hull")));
 
 /**
- * The compromised starship enters initiative directly before the turn in which it reached 0 HP.
+ * The compromised starship enters initiative directly before the turn in which it reached 0 HP, and
+ * first among those tied with it (Tech Core p.173).
  * Its combatant has no token, which keeps it out of the system's defeat-at-0-HP path (that marks
  * only token.combatant).
  */
@@ -360,6 +361,16 @@ async function enterInitiative(actor, combat) {
     actorId: actor.id, name: loc("Damage.HullCombatant", { name: actor.name }), img: actor.img, initiative,
     flags: { [MODULE_ID]: { hull: true } },
   }], { turnEvents: false }));
+  // Two equal initiatives have no number between them, and the system would leave the hull turn's place
+  // to chance: its own order of a tie is written out instead. Not an initiative slightly above, which
+  // shows a number nobody rolled and fails beside a fraction, as other hull turns have. The turn
+  // stays where it is without keepingTurn: core and this method both see to it.
+  if (created && before === here) {
+    const tied = [created, ...combat.turns.filter(c => c.initiative === here && c.id !== created.id)];
+    await combat.setMultipleInitiatives(tied.map((c, i) => ({
+      id: c.id, value: here, statistic: c.flags[game.system.id]?.initiativeStatistic ?? null, overridePriority: i,
+    })));
+  }
   return created ?? null;
 }
 

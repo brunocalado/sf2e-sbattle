@@ -19,6 +19,7 @@
 - [Fixed] New starships have the starship immunities of Tech Core p.172. An enemy can be created as a living starship, without them. Starships you already have are not changed.
 - [Fixed] Razing weapons (asteroid breacher, artillery cannon, farseeker missiles) deal 2 extra damage per weapon die to starships. A Strike at a living starship does not.
 - [Fixed] Evade no longer ends a turn early when a ship or a hazard joins the battle, and no longer shows an error when it ends on a compromised starship.
+- [Fixed] When initiatives tie, the hull integrity turn always goes first.
 
 # 0.0.3
 
