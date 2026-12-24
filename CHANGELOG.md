@@ -14,6 +14,8 @@
 - [Breaking][Changed] The module now requires the SF2e Toolkit module, which carries the look.
 - [Changed] The module's own panels follow the new shared look.
 - [Fixed] A compromised starship takes further damage: Shield Points are spent first, and damage past them raises compromised by 1, or by 2 from a critical.
+- [Changed] After a critically failed Repair Station the bar warns the whole crew, until the next turn of whoever failed, that the station is immune to it. Going on is possible, and the card says so.
+- [Added] The bar warns when a crew member who is unconscious, paralyzed, petrified or dead uses a battle station.
 
 # 0.0.3
 

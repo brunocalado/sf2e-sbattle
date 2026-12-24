@@ -10,7 +10,7 @@ import { MODULE_ID, BATTLE_STATION, OFF_GUARD } from "./constants.js";
 import { isStarship, starshipData, stationGrade } from "./starship.js";
 import { shipZone, shipHeading, zoneDistance, zoneDirection, fromBehind } from "./sensor.js";
 import { helmedStations } from "./helming.js";
-import { starshipToken, openingCombat, sceneCombat, turnOf, TARGET_LOCK_SLUG, block, splitBlocks, reasonsText } from "./station-actions.js";
+import { starshipToken, openingCombat, sceneCombat, turnOf, incapacitated, TARGET_LOCK_SLUG, block, splitBlocks, reasonsText } from "./station-actions.js";
 import { loc, zones } from "./helpers.js";
 
 // Starship weapons are not items in the system, and Tech Core fires them "using that crew member's
@@ -144,6 +144,7 @@ export const NOT_READY = "Reasons.NotReady";
  */
 export function fireBlocks({ token, starship, station }) {
   const blocks = [];
+  if (incapacitated(token.actor)) blocks.push(block(loc("Reasons.Incapacitated", { who: token.name }), "advisory"));
   if (station.malfunctioning) blocks.push(block(loc("Reasons.Malfunctioning"), "guard", true));
   const scene = token.parent;
   // A Strike is no exploration activity's free action: it waits for the combat to begin.
@@ -173,8 +174,8 @@ export function fireBlocks({ token, starship, station }) {
 
 /**
  * Strike with the gunnery's weapon at the user's target, MAP variant `variant`. With `override`, a
- * GM fires past the guards, and a line from the gunner records what was set aside: the attack card
- * that follows is the system's own.
+ * GM fires past the guards; anyone fires past a warning. The attack card, which is the system's own,
+ * records what was set aside.
  */
 export async function fireWeapon({ token, starship, station, variant, event, override = false }) {
   const blocks = fireBlocks({ token, starship, station });
@@ -185,22 +186,23 @@ export async function fireWeapon({ token, starship, station, variant, event, ove
   const target = game.user.targets.first().document;
   const options = fromBehind(shipZone(ship), target) ? [REAR] : [];
   return rollStrike(gunneryStrike(token.actor, station).variants[variant],
-    { token, event, options, reasons: guard.length ? reasonsText(blocks) : "" });
+    { token, event, options, reasons: blocks.length ? reasonsText(blocks) : "", taken: !guard.length });
 }
 
 /**
- * Roll a Strike variant of `token`'s actor, free of the system's range penalty; with `reasons`, the attack card it creates records the
- * GM's override. On the card itself rather than a line before it: a roll dialog closed without
- * rolling creates no card. The card is marked while this client creates it, because the system's
- * npc Strikes take no `callback` to hand the created message over (sf2e 1.7.2).
+ * Roll a Strike variant of `token`'s actor, free of the system's range penalty; with `reasons`, the
+ * attack card it creates records the GM's override, or, with `taken`, the warning that was set aside.
+ * On the card itself rather than a line before it: a roll dialog closed without rolling creates no
+ * card. The card is marked while this client creates it, because the system's npc Strikes take no
+ * `callback` to hand the created message over (sf2e 1.7.2).
  */
-export async function rollStrike(variant, { token, event, options = [], reasons = "" }) {
+export async function rollStrike(variant, { token, event, options = [], reasons = "", taken = false }) {
   if (!variant) return null;
   options = [...options, NO_RANGE_PENALTY];
   if (!reasons) return variant.roll({ event, options });
   const hook = Hooks.on("preCreateChatMessage", message => {
     if (message.flags?.[game.system.id]?.context?.type === "attack-roll" && message.speaker?.token === token.id) {
-      message.updateSource({ [`flags.${MODULE_ID}.override`]: reasons });
+      message.updateSource({ [`flags.${MODULE_ID}.override`]: reasons, ...(taken ? { [`flags.${MODULE_ID}.overrideTaken`]: true } : {}) });
     }
   });
   try {
@@ -210,7 +212,7 @@ export async function rollStrike(variant, { token, event, options = [], reasons 
   }
 }
 
-/** The override a GM fired past, at the top of the system's attack card, on every client. */
+/** The guards a GM fired past, or the warning anyone did, at the top of the system's attack card, on every client. */
 function renderOverride(message, html) {
   const reasons = message.getFlag(MODULE_ID, "override");
   const content = reasons && html.querySelector(".message-content");
@@ -219,7 +221,7 @@ function renderOverride(message, html) {
   p.className = "sbattle-override";
   const em = document.createElement("em");
   // textContent: the reasons hold token names.
-  em.textContent = loc("Chat.GMOverride", { reasons });
+  em.textContent = loc(message.getFlag(MODULE_ID, "overrideTaken") ? "Chat.TakenAnyway" : "Chat.GMOverride", { reasons });
   p.append(em);
   content.prepend(p);
 }

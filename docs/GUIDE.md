@@ -80,12 +80,13 @@ While initiative is being rolled, some stations have actions marked **free**. Yo
 
 | Action | Cost | Traits | Needs | Check | Result | Page |
 |---|---|---|---|---|---|---|
-| Repair Station | 1 | concentrate, manipulate | Your station is malfunctioning | Computers or Crafting against the DC of what broke it | Success gets the station working. A critical success also protects it from malfunctioning for 1 round. After a critical failure you can't try again until your next turn | TC p.183 |
+| Repair Station | 1 | concentrate, manipulate | Your station is malfunctioning | Computers or Crafting against the DC of what broke it | Success gets the station working. A critical success also protects it from malfunctioning for 1 round. After a critical failure the station is immune to Repair Station until your next turn | TC p.183 |
 | Jump Start | 2, once per hour | concentrate, healing, manipulate | The starship is inoperable, and you helm the Generator, Scanners or Magic Conduit | DC 15: Crafting at the Generator, Computers at the Scanners, or Arcana, Nature, Occultism or Religion at the Magic Conduit | Every station works again, even on a failure. Success adds 2d6 Hull Points and 2d6 Shield Points, and a critical success 4d6 of each | TC p.183 |
 
 - These two work while the station is malfunctioning. That is what they are for.
 - With expert, master or legendary proficiency you can choose DC 20, 30 or 40 for a Jump Start, to add 8, 24 or 40 to the points regained. Pick the DC on the bar.
 - The bar warns you about a Jump Start within an hour of the last one, but doesn't refuse it. Your GM decides.
+- It warns in the same way whoever tries to repair a station that is immune, and a crew member who is unconscious, paralyzed, petrified or dead: by the rules they can't helm a station (TC p.170).
 
 ## For the GM
 

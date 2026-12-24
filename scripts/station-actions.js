@@ -241,9 +241,10 @@ async function generateShields(ctx) {
   };
 }
 
-function repairLockout({ station, token }) {
-  if (!station.repairLockedBy || station.repairLockedBy !== token.actor?.id) return null;
-  return block(loc("Reasons.RepairLocked"), "guard");
+/** Tech Core p.183: the critical failure makes the station immune, to anyone's repair and not only to a retry. */
+function repairLockout({ station }) {
+  if (!station.repairLockedBy) return null;
+  return block(loc("Reasons.RepairLocked", { who: game.actors.get(station.repairLockedBy)?.name ?? "" }), "advisory");
 }
 
 /**
@@ -625,6 +626,11 @@ export const starshipToken = (scene, starship) =>
 export const turnOf = (combat, token) => combat.combatant?.tokenId === token.id
   || (!combat.combatant?.tokenId && !!combat.combatant?.actorId && combat.combatant.actorId === token.actor?.id);
 
+// Not stunned: with a value it costs actions, which the module does not count.
+const INCAPACITATED = ["unconscious", "paralyzed", "petrified"];
+/** Tech Core p.170: an unconscious or otherwise incapacitated crew member can't helm a station. */
+export const incapacitated = actor => !!actor && (actor.isDead || actor.hasCondition(...INCAPACITATED));
+
 /**
  * Every reason an action cannot be used now, as blocks (see `block`); empty when it can. Shared by
  * the bar (to disable or outline a button) and the GM handler (to refuse), so the two never
@@ -635,6 +641,9 @@ export function blocksFor(actionId, ctx) {
   const def = STATION_ACTIONS[actionId];
   const { station, starship, combat, opening } = ctx;
   const blocks = [];
+  // A warning and no more: a paralyzed character may still use actions of the mind if the GM says so,
+  // and a feat may let somebody act.
+  if (incapacitated(ctx.token.actor)) blocks.push(block(loc("Reasons.Incapacitated", { who: ctx.token.name }), "advisory"));
   // A feat may grant a second opening action.
   if (opening && def.opening && opening.getFlag(MODULE_ID, "opening")?.[station.id]?.[actionId]?.[ctx.token.actor.id]) {
     blocks.push(block(loc("Reasons.OpeningTaken"), "guard"));

@@ -37,14 +37,16 @@
       <span class="weapon-name">{{weapon.name}}</span>
       <span class="weapon-stats">{{weapon.stats}}</span>
       {{#each weapon.variants}}
-      <button type="button" class="sf-btn is-small act fire{{#if ../weapon.overridable}} overridable{{/if}}{{#if ../weapon.fixable}} fixable{{/if}}" data-action="fire" data-variant="{{index}}"
+      <button type="button" class="sf-btn is-small act fire{{#if ../weapon.overridable}} overridable{{/if}}{{#if ../weapon.fixable}} fixable{{/if}}{{#if ../weapon.advised}} advised{{/if}}" data-action="fire" data-variant="{{index}}"
               {{#if ../weapon.disabled}}disabled data-tooltip-text="{{../weapon.tooltip}}"{{/if}}
-              {{#if ../weapon.overridable}}data-overridable="true" data-reasons="{{../weapon.tooltip}}" data-tooltip-text="{{../weapon.tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{#if ../weapon.fixable}}{{#unless index}}<i class="fa-solid fa-triangle-exclamation fault" inert></i>{{/unless}}{{/if}}{{label}}</button>
+              {{#if ../weapon.overridable}}data-overridable="true" data-reasons="{{../weapon.tooltip}}" data-tooltip-text="{{../weapon.tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}
+              {{#if ../weapon.advised}}data-tooltip-text="{{../weapon.tooltip}}"{{/if}}>{{#if ../weapon.fixable}}{{#unless index}}<i class="fa-solid fa-triangle-exclamation fault" inert></i>{{/unless}}{{/if}}{{#if ../weapon.advised}}{{#unless index}}<i class="fa-solid fa-triangle-exclamation advice" inert></i>{{/unless}}{{/if}}{{label}}</button>
       {{/each}}
       {{#with weapon.areaFire}}
-      <button type="button" class="sf-btn is-small act fire{{#if overridable}} overridable{{/if}}{{#if fixable}} fixable{{/if}}" data-action="stationAction" data-id="{{id}}"
+      <button type="button" class="sf-btn is-small act fire{{#if overridable}} overridable{{/if}}{{#if fixable}} fixable{{/if}}{{#if advised}} advised{{/if}}" data-action="stationAction" data-id="{{id}}"
               {{#if disabled}}disabled data-tooltip-text="{{tooltip}}"{{/if}}
-              {{#if overridable}}data-overridable="true" data-reasons="{{tooltip}}" data-tooltip-text="{{tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{#if fixable}}<i class="fa-solid fa-triangle-exclamation fault" inert></i>{{/if}}{{label}} <span class="cost">{{cost}}</span></button>
+              {{#if overridable}}data-overridable="true" data-reasons="{{tooltip}}" data-tooltip-text="{{tooltip}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}
+              {{#if advised}}data-tooltip-text="{{tooltip}}"{{/if}}>{{#if fixable}}<i class="fa-solid fa-triangle-exclamation fault" inert></i>{{/if}}{{#if advised}}<i class="fa-solid fa-triangle-exclamation advice" inert></i>{{/if}}{{label}} <span class="cost">{{cost}}</span></button>
       {{/with}}
       {{#if weapon.notReady}}<span class="weapon-stats">{{weapon.notReady}}</span>{{/if}}
       {{/if}}

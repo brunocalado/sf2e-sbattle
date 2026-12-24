@@ -86,6 +86,7 @@ function weaponView(token, starship, station) {
     notReady: blocks.length === 1 && blocks[0].reason === notReady ? notReady : "",
     disabled: strict.length > 0 || (guard.length > 0 && !game.user.isGM),
     overridable: game.user.isGM && !strict.length && guard.length > 0,
+    advised: blocks.length > 0 && !strict.length && !guard.length,
     fixable: stoppedByFault(blocks),
     tooltip: reasonsText(blocks), blocks,
   };
@@ -844,9 +845,18 @@ export function registerStationBarHooks() {
   // from its items, and an embedded item's change fires no updateActor: follow the items of the
   // enemy the bar shows, and of no other actor, or any sheet edit would re-render the bar.
   const ofShownEnemy = item => !!item.parent && item.parent === enemyToken(canvas.scene)?.actor;
+  // The bar warns of an incapacitated crew member. Conditions are items; "dead" is the one status the
+  // system keeps as an Active Effect.
+  const helms = actor => !!actor && !!canvas.scene && helmingTokens(canvas.scene).some(t => t.actor === actor);
+  const ofHelmingCrew = item => item.type === "condition" && helms(item.parent);
   // A gunner's Strike arrives with the effect the active GM gives them; target-aimed actions follow the target.
   for (const hook of ["createItem", "deleteItem"]) {
-    Hooks.on(hook, item => { if ((item.type === "effect" && item.flags?.[MODULE_ID]) || ofShownEnemy(item)) debouncedSync(); });
+    Hooks.on(hook, item => {
+      if ((item.type === "effect" && item.flags?.[MODULE_ID]) || ofShownEnemy(item) || ofHelmingCrew(item)) debouncedSync();
+    });
+  }
+  for (const hook of ["createActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(hook, effect => { if (helms(effect.parent)) debouncedSync(); });
   }
   Hooks.on("targetToken", user => { if (user.isSelf) debouncedSync(); });
   // An enemy Strike's range, set on its item from the enemy's sheet.

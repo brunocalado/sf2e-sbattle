@@ -236,6 +236,7 @@
       "burst": "{value}-zone burst"
     },
     "Reasons": {
+      "Incapacitated": "{who} is incapacitated, and by the rules can't helm a station.",
       "NotMalfunctioning": "This station is not malfunctioning.",
       "NotInoperable": "The starship is not inoperable.",
       "NotOnSensorMap": "The starship is not on this scene's sensor map.",
@@ -244,7 +245,7 @@
       "SpeedZero": "The starship's Speed is 0.",
       "MapEdge": "The starship is at the edge of the sensor map: Change Heading first.",
       "ShieldsFull": "Shields are full.",
-      "RepairLocked": "A critical failure locks you out of repairing this station until your next turn.",
+      "RepairLocked": "A critical failure made this station immune to Repair Station until {who}'s next turn.",
       "JumpStartRecent": "Last Jump Start {minutes} min ago ({outcome}); once per hour.",
       "TargetOne": "Target one ship on the sensor panel.",
       "TargetOther": "Target another ship, not your own.",
@@ -317,7 +318,7 @@
       "RepairSuccess": "The {station} works again.",
       "RepairFailure": "The {station} is still malfunctioning.",
       "RepairCriticalFailure": "The {station} is still malfunctioning.",
-      "RepairCriticalFailureCombat": "The {station} is still malfunctioning, and {who} can't try again until their next turn.",
+      "RepairCriticalFailureCombat": "The {station} is still malfunctioning, and is immune to Repair Station until {who}'s next turn.",
       "NothingHappens": "Nothing happens.",
       "JumpStart": "Every battle station stops malfunctioning.",
       "LockOn": "{gunner} locks on to {target}: a –1 status penalty to its AC against their Strikes until {until}.",
