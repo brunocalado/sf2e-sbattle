@@ -32,6 +32,9 @@ const GAP = 8;  // px between the bar and the interface around it
 // A Shift released in another window never sends its keyup, hence the blur.
 const SHIFT_EVENTS = ["keydown", "keyup", "blur"];
 
+/** The sensor panel's layout: a place beside the tall panel would cover the wide one. */
+const barLayout = () => game.modules.get(MODULE_ID).sensorPanel?.vertical ? "vertical" : "horizontal";
+
 /** Crew tokens on a scene that helm a station. */
 const helmingTokens = scene => scene.tokens.filter(t => !isStarship(t.actor) && helmedStations(t).length);
 
@@ -535,7 +538,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     };
     const middle = rect("ui-middle");
     if (!el || !middle) return;
-    const stored = game.settings.get(MODULE_ID, SETTING_BAR_POSITION);
+    const stored = game.settings.get(MODULE_ID, SETTING_BAR_POSITION)[barLayout()] ?? {};
     const floating = Number.isFinite(stored.left) && Number.isFinite(stored.bottom);
     el.classList.toggle("floating", floating);
     if (floating) {
@@ -586,9 +589,12 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     });
   }
 
-  /** Remember where this client's bar sits; null docks it again. */
+  /** Remember where this client's bar sits beside the current panel layout; null docks it again. */
   async #storePosition(point) {
-    await game.settings.set(MODULE_ID, SETTING_BAR_POSITION, point ?? {});
+    const positions = { ...game.settings.get(MODULE_ID, SETTING_BAR_POSITION) };
+    if (point) positions[barLayout()] = point;
+    else delete positions[barLayout()];
+    await game.settings.set(MODULE_ID, SETTING_BAR_POSITION, positions);
     this.dock();
   }
 

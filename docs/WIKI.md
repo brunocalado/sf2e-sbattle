@@ -210,7 +210,7 @@ open. The others fold to their title: click it to open one.
 
 When a player first gets a station's bar, their view pans to the station. The crosshairs button on
 each station (**Focus my station**) pans back to it. Drag the bar by the grip on its top edge;
-double-click the grip to dock it again. If two crew members stand in one station, the bar warns but
+double-click the grip to dock it again. Each screen remembers one place for the tall sensor panel and one for the wide. If two crew members stand in one station, the bar warns but
 both can act.
 
 **Other action…**, on every station, posts an action the module doesn't run: type its name, choose
