@@ -113,6 +113,7 @@ sheet. The New Starship Battle dialog opens.
   it).
 - **Enemies**: drag enemy starships and starship hazards from the Actors directory or a
   compendium onto the drop area. Set each one's zone and heading. Hazards have no heading.
+  Enemies of the same name are numbered: Raider 1, Raider 2.
   **Add enemy…** opens a searchable list of the enemy starships and starship hazards in the world
   and its compendiums. An enemy taken from a compendium is imported once into an actor folder
   named "Starship Battle — Imported" and reused in later battles.

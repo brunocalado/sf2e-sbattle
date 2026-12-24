@@ -26,6 +26,7 @@
 - [Added] On a starship hazard's turn the GM's bar has its routine, Strikes and abilities.
 - [Changed] An enemy starship's Boost Thrusters is once per turn (Shift+click to override), and moving or turning posts a card.
 - [Added] The GM's bar has an enemy starship's Evade, Fortify Shield Points, Repair Self and Seek Starships. The fortify value can be set on its sheet.
+- [Changed] Enemies of the same model are numbered when placed in a battle, and stations of the same type are numbered on the bar and on the map.
 
 # 0.0.3
 

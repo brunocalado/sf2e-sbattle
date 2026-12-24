@@ -14,7 +14,7 @@ import { isStarship, starshipData, sensorRange } from "./starship.js";
 import { sensorZones, shipZone, shipHeading, playerShipToken } from "./sensor.js";
 import { starshipToken } from "./station-actions.js";
 import { stationCrew } from "./helming.js";
-import { stationLabel, loc } from "./helpers.js";
+import { stationName, loc } from "./helpers.js";
 
 // One-shot effects play from chat messages: createChatMessage fires on every client connected when
 // the message is created, and never for a message that already exists, so a reload or a late join
@@ -547,7 +547,7 @@ function syncLasting() {
     if (station?.malfunctioning) wanted.add(region.id);
     // A player sees the label of a Region they can see on the map, as a GM sees every one.
     const seen = game.user.isGM || region.visibility === CONST.REGION_VISIBILITY.ALWAYS;
-    if (station && labelled && seen) labels.push({ region, station });
+    if (station && labelled && seen) labels.push({ region, station, name: stationName(station, starshipData(starship).stations) });
   }
   syncLabels(labels);
   if (wanted.size) sparksEl ??= overlay("sbattle-sparks");
@@ -586,14 +586,14 @@ function syncLabels(labels) {
     return;
   }
   labelsEl ??= overlay("sbattle-station-labels");
-  labelsEl.replaceChildren(...labels.map(({ region, station }) => {
+  labelsEl.replaceChildren(...labels.map(({ region, station, name }) => {
     const el = document.createElement("div");
     el.className = "station-label";
     el.dataset.regionId = region.id;
     el.style.setProperty("--station-color", STATION_COLORS[station.type] ?? "transparent");
     const type = document.createElement("span");
     type.className = "type";
-    type.textContent = stationLabel(station.type);
+    type.textContent = name;
     const helm = document.createElement("span");
     const crew = stationCrew(region).map(t => t.name);
     helm.className = crew.length ? "helm" : "helm empty";

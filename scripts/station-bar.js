@@ -276,7 +276,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       viewAs = [{ value: "turn", label: loc("Bar.CurrentTurn"), selected: this.#viewAs === "turn" },
         ...helming.map(t => ({
           value: t.uuid, selected: t.uuid === this.#viewAs,
-          label: `${t.name} — ${helmedStations(t).map(h => stationLabel(h.station.type)).join(", ")}`,
+          label: `${t.name} — ${helmedStations(t).map(h => stationName(h.station, starshipData(h.starship).stations)).join(", ")}`,
         }))];
     }
     const groups = helmGroups(this.#viewAs).map(({ token, region, starship, station }) => {
@@ -330,7 +330,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       const said = lineBlocks(entries);
       return {
         tokenUuid: token.uuid, stationId: station.id, key,
-        title: stationLabel(station.type),
+        title: stationName(station, starshipData(starship).stations),
         ship: starship.name,
         grade: gradeLabel(stationGrade(station.type, starship.system.details.level.value)),
         malfunctioning: !!station.malfunctioning,

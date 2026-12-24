@@ -11,7 +11,7 @@ import {
 } from "./constants.js";
 import { isStarship, starshipData } from "./starship.js";
 import { stationLabel, loc, keepingTurn } from "./helpers.js";
-import { headingToPlayer, playerShipToken, sensorZones } from "./sensor.js";
+import { headingToPlayer, playerShipToken, sensorTokens, sensorZones } from "./sensor.js";
 import { stationCrew } from "./helming.js";
 
 // A player starship's interior is any scene the GM links to it: art, grid, walls and lights are the
@@ -243,6 +243,19 @@ function tokenData(doc) {
   return data;
 }
 
+/**
+ * The lowest number no ship of that name on the scene has: "Raider 2" beside "Raider". A ship alone
+ * keeps its plain name. Core's "append number" token option is not used: it counts the tokens already
+ * on the scene, so a battle's enemies, all built before any is placed, would share one number.
+ */
+function numberedName(name, taken) {
+  const numbered = t => t.startsWith(`${name} `) && /^\d+$/.test(t.slice(name.length + 1));
+  if (!taken.some(t => t === name || numbered(t))) return name;
+  let n = 2;
+  while (taken.includes(`${name} ${n}`)) n++;
+  return `${name} ${n}`;
+}
+
 function nextBattleName(starship) {
   const prefix = loc("Scene.BattlePrefix", { starship: starship.name });
   const used = game.scenes
@@ -325,6 +338,15 @@ export async function startBattle({ starship, zones, ship, enemies = [], crew = 
       ...(e.player ? { actorLink: true } : {}),
     });
     shipTokens.push(tokenData(doc));
+  }
+  // Enemies of one name are numbered in the dialog's order, past any number another's own name has.
+  // Only the tokens: what a scan records goes by the actor's prototype name, so it covers the whole model.
+  const names = shipTokens.map(t => t.name);
+  for (const t of shipTokens.slice(1)) {
+    if (names.slice(1).filter(n => n === t.name).length < 2) continue;
+    let n = 1;
+    while (names.includes(`${t.name} ${n}`) || shipTokens.some(s => s.name === `${t.name} ${n}`)) n++;
+    t.name = `${t.name} ${n}`;
   }
   const dockShape = dock.shapes[0];
   const packed = packTokens(shipTokens.map(t => ({ width: t.width * grid, height: t.height * grid })), dockShape);
@@ -414,6 +436,8 @@ export async function addToBattle(scene, { uuid, zone, heading, hidden = false, 
   zone = Math.clamp(Math.trunc(Number(zone) || 0), 0, sensorZones(scene) - 1);
   heading = isStarshipHazard(actor) ? 0 : Math.sign(heading ?? 0) || headingToPlayer(scene, zone);
   const data = tokenData(await actor.getTokenDocument({ hidden, flags: { [MODULE_ID]: { zone, heading } } }));
+  // The ships already there keep their names: cards in chat use them.
+  data.name = numberedName(data.name, sensorTokens(scene).map(t => t.name));
   const grid = scene.grid.size;
   Object.assign(data, await freeDockSlot(scene, { width: data.width * grid, height: data.height * grid }));
   const [token] = await scene.createEmbeddedDocuments("Token", [data]);
