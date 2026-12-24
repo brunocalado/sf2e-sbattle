@@ -67,12 +67,22 @@ function gunneryEffect(starship, station) {
         // renderRangeTag finds the card's tag by this number.
         { key: "Strike", slug, label: weapon.name, category: weapon.category, group: weapon.group, traits,
           range: { increment: 1000 }, damage: { base: { damageType: weapon.damageType, dice, die: weapon.die } } },
+        // The system leaves razing to the player. It counts against objects, structures and vehicles
+        // (Player Core p.258): a built starship is an object and a living one is not. Hazards carry the
+        // starship trait too, and the book doesn't say which of them are objects: the GM adds it there.
+        // Doubled on a critical, as anything not gained from the critical itself (Player Core p.399).
+        ...(weapon.traits.includes("razing") ? [{
+          key: "FlatModifier", selector: `${slug}-damage`, slug: "razing", label: loc("Gunnery.Razing"), value: 2 * dice,
+          // An Area Fire rolls its damage once, before anyone is a target.
+          ...(weapon.area ? {} : { predicate: ["target:trait:starship", { not: "target:type:hazard" }, { not: "target:living-starship" }] }),
+        }] : []),
         // Off-guard to this Strike alone when it comes from behind the target; the station bar passes the option.
         { key: "EphemeralEffect", affects: "target", selectors: [`${slug}-attack`], predicate: [REAR], uuid: OFF_GUARD },
       ],
     },
     flags: { [MODULE_ID]: { [FLAG]: {
-      starship: starship.uuid, stationId: station.id, hash: JSON.stringify({ weapon, grade }),
+      // rules: raise the number when the rules built here change, or a running battle keeps the old ones.
+      starship: starship.uuid, stationId: station.id, hash: JSON.stringify({ weapon, grade, rules: 2 }),
     } } },
   };
 }

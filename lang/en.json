@@ -536,7 +536,8 @@
       "EffectName": "Gunnery: {weapon}",
       "EffectDescription": "<p>Helming a gunnery of {starship}. The weapon is fired with this character's own modifiers and proficiencies; the effect leaves when they stop helming.</p>",
       "RangeTag": "Range {range}",
-      "RangeInZones": "Range in zones"
+      "RangeInZones": "Range in zones",
+      "Razing": "Razing"
     },
     "Hazard": {
       "Kind": "Hazard",

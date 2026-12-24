@@ -60,6 +60,7 @@ While initiative is being rolled, some stations have actions marked **free**. Yo
 - The weapon decides which buttons you see: three **Fire** buttons, one for each step of the multiple attack penalty, or a single **Area Fire** button.
 - A target is off-guard to a Strike from behind its heading (TC p.171). The module applies this.
 - Ordnance fires only in the direction your starship is heading (TC p.191).
+- A razing weapon deals 2 extra damage per weapon die to a starship, and the module adds it. A Strike at a hazard or at a living starship doesn't get it. An Area Fire adds it for everything it hits: a living starship, or a hazard that is no object, takes that much less if your GM says so (PC p.258).
 - For Area Fire, click the button and then the area on the sensor panel. Pick a side for a cone or a line, or the border between two zones for a burst. Esc cancels.
 - A cone spares your own starship and a burst doesn't. A line hits one target in each zone, and you choose which (TC p.171).
 - After an Area Fire, press **Roll damage** on its card once for all the targets.
