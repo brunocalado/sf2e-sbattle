@@ -10,9 +10,11 @@ The full battle, with sound, is on YouTube: [watch the video](https://youtu.be/i
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Donate-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/mestredigital) [![More Modules](https://img.shields.io/badge/Foundry%20VTT-More%20Modules-red?style=for-the-badge&logo=gamepad)](https://mestredigital.online/pages/projetos-en)
 
+**[Read the user guide](docs/WIKI.md)** · **[Quick reference for the table](docs/GUIDE.md)**
+
 The module is in alpha. Its data and scenes may change between versions, and a world set up with an older version may need its starships and interior made again.
 
-## What it adds
+## What it does
 
 ### Starships
 
@@ -55,7 +57,7 @@ Strikes, shield hits, hull hits, thrusters, scans and locks play an effect and a
 
 Two more client settings concern the screen. **Station labels** shows each station's name on the map and who helms it. **Reset HUD positions** docks the sensor panel and the station bar again after they were dragged.
 
-## How to run a battle
+## Quick start
 
 1. Create a player starship and its enemies.
 2. Give the player starship an interior scene, once.
@@ -74,10 +76,14 @@ Boost Battle Station, Hack Comms, Auto-Fire, actions above commercial grade othe
 Install it from the Foundry VTT module browser, or use this manifest link:
 
 ```
-https://raw.githubusercontent.com/brunocalado/sf2e-sbattle/main/module.json
+https://github.com/brunocalado/sf2e-sbattle/releases/latest/download/module.json
 ```
 
 It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, and the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later.
+
+## Feedback
+
+If you find a bug or have an idea, [open an issue](https://github.com/brunocalado/sf2e-sbattle/issues). The [changelog](CHANGELOG.md) lists what changed in each version.
 
 ## License
 

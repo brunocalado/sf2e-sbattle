@@ -18,6 +18,17 @@ whole screen. If it is off when the world opens, the GM is asked to turn it on.
 A Game Master must be connected during a battle: the GM's client checks and applies every
 station action.
 
+- [1. Create the starships](#1-create-the-starships)
+- [2. Fill in the player starship's sheet](#2-fill-in-the-player-starships-sheet)
+- [3. Give the player starship an interior (once)](#3-give-the-player-starship-an-interior-once)
+- [4. Start a battle](#4-start-a-battle)
+- [5. The opening: before the combat begins](#5-the-opening-before-the-combat-begins)
+- [6. During the battle](#6-during-the-battle)
+- [7. After the battle](#7-after-the-battle)
+- [Settings](#settings)
+- [Not automated yet](#not-automated-yet)
+- [Troubleshooting](#troubleshooting)
+
 ## 1. Create the starships
 
 In the **Actors** directory, the GM clicks **Create Starship**.
@@ -145,7 +156,7 @@ When everyone is ready, the GM begins the combat in the tracker.
 
 The sensor panel docks on screen for every scene with a sensor map. It shows each ship's zone and
 heading, lights the player starship's sensor range, and marks your target. The ship whose turn it is
-has an amber ring; on a crew member's turn, that is the player starship. Under the panel's title are
+has a ring around it; on a crew member's turn, that is the player starship. Under the panel's title are
 the player starship's Hull and Shield Points and its conditions.
 
 - **Click a ship** to target its token. Shift-click adds to your targets. Station actions and
@@ -373,4 +384,6 @@ station bar puts them in chat.
   failed or took too long on their client. Try again, or ask the GM to reload.
 - **No sound**: check that **Sound effects** is on in the module's settings, and Foundry's own volume
   sliders.
+- **The buttons on an old chat card do nothing**: the card was posted by an earlier version of the
+  module. Repeat the action to get a new card.
 - **"Use viewed scene" refuses**: you are viewing a battle scene. View the interior instead.
