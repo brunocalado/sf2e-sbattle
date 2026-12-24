@@ -24,6 +24,7 @@
 - [Added] The damage of a Strike at a starship has a button that applies it to that starship, whichever token is selected.
 - [Fixed] The card for bypassing damage on a starship the players cannot see goes to the GM alone.
 - [Added] On a starship hazard's turn the GM's bar has its routine, Strikes and abilities.
+- [Changed] An enemy starship's Boost Thrusters is once per turn (Shift+click to override), and moving or turning posts a card.
 
 # 0.0.3
 

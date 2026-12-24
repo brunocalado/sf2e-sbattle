@@ -260,6 +260,7 @@
       "Malfunctioning": "This station is malfunctioning.",
       "NeedsGrade": "{action} needs the {station} at {grade} grade or better.",
       "OncePerRound": "Once per round for this station.",
+      "BoostSpent": "This starship already used Boost Thrusters this turn.",
       "TargetOffMap": "Your target is not on the sensor map.",
       "OutOfRange": "Out of range ({distance}, range {range}).",
       "OrdnanceHeading": "Ordnance fires only along the heading.",
@@ -427,8 +428,6 @@
       "CostFree": "free",
       "CostReaction": "reaction",
       "EnemyStarship": "Enemy starship",
-      "MoveAlongHeading": "Move along heading",
-      "ChangeHeading": "Change Heading",
       "PostToChat": "Post to chat",
       "EnemyArea": "Area Fire ◆◆ (DC {dc})",
       "NoRange": "no range set"

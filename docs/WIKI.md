@@ -289,7 +289,9 @@ group for it:
 
 - its **Strikes**, with a button for each multiple attack penalty step. Target the player starship
   first (click it on the sensor panel);
-- **Move along heading**, with the number of zones, and **Change Heading**;
+- **Boost Thrusters**, with the number of zones, and **Change Heading**. Each posts a card to chat, which
+  only the GMs see while the ship is hidden. Boost Thrusters is once per turn; Shift+click takes it again.
+  Dragging the ship on the panel is free and posts nothing;
 - its **abilities**, which post to chat.
 
 Set a Strike's **range in zones** on the enemy's starship sheet, and the bar warns when the target

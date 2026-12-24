@@ -107,7 +107,8 @@
     <div class="station-actions">
       {{#if enemy.move}}
       <span class="action">
-        <button type="button" class="sf-btn is-small act" data-action="enemyMove">{{localize "SF2E-SBATTLE.Bar.MoveAlongHeading"}}</button>
+        <button type="button" class="sf-btn is-small act{{#if enemy.move.block}} overridable{{/if}}" data-action="enemyMove"
+                {{#if enemy.move.block}}data-overridable="true" data-reasons="{{enemy.move.block}}" data-tooltip-text="{{enemy.move.block}} {{localize "SF2E-SBATTLE.Bar.ShiftHint"}}"{{/if}}>{{localize "SF2E-SBATTLE.Actions.boostThrusters"}} <span class="cost">◆</span></button>
         <span class="stepper">
           <button type="button" class="sf-btn is-icon" data-action="enemyStep" data-delta="-1" aria-label="{{localize "SF2E-SBATTLE.Bar.FewerZones"}}" {{#unless enemy.move.fewer}}disabled{{/unless}}>−</button>
           <span class="stepper-value" data-zones="{{enemy.move.zones}}">{{enemy.move.zones}}</span>
@@ -116,7 +117,7 @@
         </span>
       </span>
       {{/if}}
-      {{#if enemy.canTurn}}<button type="button" class="sf-btn is-small act" data-action="enemyTurn">{{localize "SF2E-SBATTLE.Bar.ChangeHeading"}}</button>{{/if}}
+      {{#if enemy.canTurn}}<button type="button" class="sf-btn is-small act" data-action="enemyTurn">{{localize "SF2E-SBATTLE.Actions.changeHeading"}} <span class="cost">◆</span></button>{{/if}}
       {{#each enemy.abilities}}
       <button type="button" class="sf-btn is-small act" data-action="enemyAbility" data-item-id="{{id}}" data-tooltip-text="{{localize "SF2E-SBATTLE.Bar.PostToChat"}}">{{name}}</button>
       {{/each}}

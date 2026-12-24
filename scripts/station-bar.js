@@ -19,6 +19,7 @@ import {
 } from "./station-actions.js";
 import { gunneryStrike, fireWeapon, fireBlocks, rollStrike, weaponStats, NOT_READY } from "./gunnery.js";
 import { areaAction, areaLabel, enemyArea, enemyAreaFire, weaponArea } from "./area-fire.js";
+import { boostSpent, spendBoost, postEnemyAction } from "./enemy-actions.js";
 import { sensorZones, shipZone, shipHeading, zoneDistance, playerShipToken, legalAreas } from "./sensor.js";
 import { addCrew, isEnemy, isStarshipHazard } from "./battle-scene.js";
 import { crewCandidates } from "./battle-dialog.js";
@@ -410,7 +411,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     this.render();
   }
 
-  /** The enemy starship's group: Strikes by MAP step, Move along its heading, Change Heading, its abilities. */
+  /** The enemy starship's group: Strikes by MAP step, Boost Thrusters, Change Heading, its abilities. */
   #enemyGroup() {
     const enemy = enemyToken(canvas.scene);
     if (!isStarship(enemy?.actor)) return null;
@@ -439,7 +440,8 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
       // names the Strike, since an enemy often has several with different ranges.
       reason: (s => s ? loc("Bar.StrikeReason", { strike: s.label, reason: s.block }) : "")(strikes.find(s => s.block)),
       move: speed >= 1 && heading
-        ? (zones => ({ zones, fewer: zones > 1, more: zones < speed }))(Math.clamp(this.#zones.get(enemy.uuid) ?? speed, 1, speed))
+        ? (zones => ({ zones, fewer: zones > 1, more: zones < speed, block: boostSpent(enemy) ? loc("Reasons.BoostSpent") : "" }))(
+          Math.clamp(this.#zones.get(enemy.uuid) ?? speed, 1, speed))
         : null,
       canTurn: !!heading,
       abilities: actor.itemTypes.action.map(i => ({ id: i.id, name: i.name })),
@@ -685,18 +687,33 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     this.render();
   }
 
-  static #onEnemyMove(event, button) {
+  static async #onEnemyMove(event, button) {
     const token = StationActionBar.#enemyOf(button);
     if (!token) return;
-    const zones = Number(button.closest("[data-enemy-uuid]").querySelector(".stepper-value")?.dataset.zones) || 0;
-    const to = Math.clamp(shipZone(token) + zones * shipHeading(token), 0, sensorZones(token.parent) - 1);
-    if (to !== shipZone(token)) return token.setFlag(MODULE_ID, "zone", to);
+    if (button.dataset.overridable && !event.shiftKey) {
+      return ui.notifications.info(loc("Bar.ShiftOverride", { reason: button.dataset.reasons }));
+    }
+    const chosen = Number(button.closest("[data-enemy-uuid]").querySelector(".stepper-value")?.dataset.zones) || 0;
+    const from = shipZone(token);
+    const to = Math.clamp(from + chosen * shipHeading(token), 0, sensorZones(token.parent) - 1);
+    if (to === from) return;
+    // Off until the bar renders again, and spent before the move: that render follows either write, and a
+    // quick second click would otherwise find a live button.
+    button.disabled = true;
+    await spendBoost(token);
+    await token.setFlag(MODULE_ID, "zone", to);
+    return postEnemyAction(token, { title: loc("Actions.boostThrusters"), icon: STATION_ICONS.pilot, cost: 1,
+      text: loc("Chat.Boost", { starship: token.name, distance: zones(Math.abs(to - from)) }), reasons: button.dataset.reasons });
   }
 
-  static #onEnemyTurn(event, button) {
+  static async #onEnemyTurn(event, button) {
     const token = StationActionBar.#enemyOf(button);
     const heading = token && shipHeading(token);
-    if (heading) return token.setFlag(MODULE_ID, "heading", -heading);
+    if (!heading) return;
+    button.disabled = true;
+    await token.setFlag(MODULE_ID, "heading", -heading);
+    return postEnemyAction(token, { title: loc("Actions.changeHeading"), icon: STATION_ICONS.pilot, cost: 1,
+      text: loc("Chat.Heading", { starship: token.name }) });
   }
 
   static #onEnemyAbility(event, button) {
