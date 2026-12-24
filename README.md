@@ -79,7 +79,7 @@ Install it from the Foundry VTT module browser, or use this manifest link:
 https://github.com/brunocalado/sf2e-sbattle/releases/latest/download/module.json
 ```
 
-It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, and the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later.
+It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later, and the SF2e Toolkit module.
 
 ## Feedback
 
@@ -89,7 +89,7 @@ If you find a bug or have an idea, [open an issue](https://github.com/brunocalad
 
 The module's code is licensed under the GNU General Public License version 3. The ORC License and Paizo's Community Use Policy below cover only the Paizo material the module uses: the Starfinder Tech Core rules it automates and the Paizo names and terms it mentions. They do not apply to the code.
 
-The default interior's map and its walls are © 2026 Mestre Digital, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The fonts are under the SIL Open Font License 1.1. Most of the sounds are CC0, by Kenney, rubberduck, NHMWretched and Tim_Verberne; the others were made for this module. Every asset, with its source and license, is listed in [docs/ASSETS.md](docs/ASSETS.md).
+The default interior's map and its walls are © 2026 Mestre Digital, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Most of the sounds are CC0, by Kenney, rubberduck, NHMWretched and Tim_Verberne; the others were made for this module. Every asset, with its source and license, is listed in [docs/ASSETS.md](docs/ASSETS.md).
 
 The game rules come from Starfinder Tech Core and are used under the ORC License.
 

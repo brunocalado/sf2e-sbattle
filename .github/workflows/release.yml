@@ -57,7 +57,7 @@ jobs:
           # extractor don't search subfolders for module.json the
           # way Foundry's installer does.
           # docs/ASSETS.md goes along because it holds the licences of the map and the sounds.
-          zip -r module.zip module.json LICENSE docs/ASSETS.md scripts styles templates lang assets fonts sounds
+          zip -r module.zip module.json LICENSE docs/ASSETS.md scripts styles templates lang assets sounds
 
       - name: Create GitHub release
         if: steps.check.outputs.new == 'true'

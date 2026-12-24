@@ -7,7 +7,7 @@
  */
 
 import {
-  MODULE_ID, BATTLE_STATION, STATION_COLORS, SETTING_REDUCE_EFFECTS, SETTING_SOUND_EFFECTS,
+  MODULE_ID, TOOLKIT_ID, BATTLE_STATION, STATION_COLORS, SETTING_REDUCE_EFFECTS, SETTING_SOUND_EFFECTS,
   SETTING_STATION_LABELS, SAVE_CRITICAL_FAILURE,
 } from "./constants.js";
 import { isStarship, starshipData, sensorRange } from "./starship.js";
@@ -195,13 +195,13 @@ function playFx(fx) {
 let dangerColor = null;
 
 /**
- * The --danger token as a colour Canvas FX can take. The tokens live on .sf2e-sbattle and not on
- * :root, and none of the module's elements is sure to exist, so a probe reads it once.
+ * The --danger token as a colour Canvas FX can take. The tokens live on .sf2e-toolkit and not on
+ * :root, and no element with it is sure to exist, so a probe reads it once.
  */
 function danger() {
   if (dangerColor) return dangerColor;
   const probe = document.createElement("div");
-  probe.className = MODULE_ID;
+  probe.className = TOOLKIT_ID;
   document.body.append(probe);
   dangerColor = getComputedStyle(probe).getPropertyValue("--danger").trim();
   probe.remove();
@@ -518,7 +518,7 @@ function syncAlert(alert) {
  */
 function overlay(className) {
   const el = document.createElement("div");
-  el.className = `${MODULE_ID} ${className}`;
+  el.className = `${MODULE_ID} ${TOOLKIT_ID} ${className}`;
   const board = document.getElementById("board");
   if (board) board.after(el);
   else document.body.append(el);

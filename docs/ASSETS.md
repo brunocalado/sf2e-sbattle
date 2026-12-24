@@ -5,14 +5,7 @@ which licence. An asset is added here in the same commit that adds it to the mod
 
 ## Shipped with the module
 
-| File | Used for | Source | Licence |
-|---|---|---|---|
-| `fonts/SpaceGrotesk.woff2` | Headings | Space Grotesk, The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | SIL Open Font License 1.1 (`fonts/SpaceGrotesk-OFL.txt`) |
-| `fonts/Inter.woff2` | Body text | Inter, The Inter Project Authors (https://github.com/rsms/inter) | SIL Open Font License 1.1 (`fonts/Inter-OFL.txt`) |
-| `fonts/JetBrainsMono.woff2` | Numbers and small labels | JetBrains Mono, The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) | SIL Open Font License 1.1 (`fonts/JetBrainsMono-OFL.txt`) |
-
-The fonts are the same files SF2e Builder ships, declared here under this module's own family
-names (`"SF2eSB Space Grotesk"`, `"SF2eSB Inter"`, `"SF2eSB JetBrains Mono"`).
+The fonts are not here: they come with the SF2e Toolkit module, which this one requires.
 
 ### Sounds
 

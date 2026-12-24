@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, FLAG_STARSHIP, STARSHIP_TRAIT } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, FLAG_STARSHIP, STARSHIP_TRAIT } from "./constants.js";
 import { stationName, loc, list } from "./helpers.js";
 import { isStarship, starshipData } from "./starship.js";
 import { homeScene, isEnemy, isStarshipHazard, startBattle } from "./battle-scene.js";
@@ -95,7 +95,7 @@ export async function openEnemyPicker(onPick) {
   searchBox.append(search);
   content.append(searchBox, list);
   const dialog = new foundry.applications.api.DialogV2({
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "enemy-picker"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "enemy-picker"],
     window: { title: "SF2E-SBATTLE.Dialog.AddEnemyTitle", icon: "fa-solid fa-crosshairs" },
     position: { width: 400 },
     content,
@@ -128,7 +128,7 @@ export class BattleDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-battle-dialog`,
     tag: "form",
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "battle-dialog"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "battle-dialog"],
     window: { title: "SF2E-SBATTLE.Dialog.Title", icon: "fa-solid fa-satellite-dish", resizable: true },
     position: { width: 560, height: "auto" },
     form: { handler: BattleDialog.#onChange, submitOnChange: true, closeOnSubmit: false },

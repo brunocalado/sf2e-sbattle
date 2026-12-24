@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, SETTING_REDUCE_EFFECTS, SETTING_SENSOR_POSITION } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, SETTING_REDUCE_EFFECTS, SETTING_SENSOR_POSITION } from "./constants.js";
 import { isStarship, starshipData, sensorRange } from "./starship.js";
 import { identifiedTypes, modelName } from "./station-actions.js";
 import {
@@ -34,7 +34,7 @@ const DRAG_THRESHOLD = 4;
 export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-sensor-panel`,
-    classes: [MODULE_ID, "sensor-panel"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sensor-panel"],
     window: { frame: false, positioned: false },
     actions: {
       target: SensorPanel.#onTarget, addShip: SensorPanel.#onAddShip,
@@ -618,7 +618,7 @@ async function openPlacement(scene, actor, zone) {
   const [ahead, back] = count === 15 ? ["▼", "▲"] : ["▶", "◀"];
   const data = await DialogV2.input({
     window: { title: loc("Panel.AddTitle", { name: actor.name }) },
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship", "add-ship"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship", "add-ship"],
     position: { width: 360 },
     content: `<div class="form-group"><label>${loc("Panel.AddZone", { count })}</label>
         <input type="number" class="sf-input" name="zone" value="${zone + 1}" min="1" max="${count}" step="1" autofocus></div>`
@@ -647,7 +647,7 @@ async function openPlacement(scene, actor, zone) {
 async function removeShip(tokenDoc) {
   const yes = tokenDoc && await DialogV2.confirm({
     window: { title: loc("Panel.RemoveTitle") },
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content: `<p>${loc("Panel.RemoveConfirm", { name: escapeHTML(tokenDoc.name) })}</p>`,
     yes: { label: "SF2E-SBATTLE.Panel.RemoveButton", icon: "", class: "sf-btn is-primary" },
     no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },

@@ -7,7 +7,7 @@
  */
 
 import {
-  MODULE_ID, FLAG_STARSHIP, STARSHIP_TRAIT, FRAMES, STATION_TYPES, STATION_LABELS,
+  MODULE_ID, TOOLKIT_ID, FLAG_STARSHIP, STARSHIP_TRAIT, FRAMES, STATION_TYPES, STATION_LABELS,
   MAX_PLAYER_STATIONS, FIXED_STATIONS, DESTROYED_AT, DEFAULT_WEAPON, STARSHIP_WEAPONS, MAX_ZONES, STRIKE_RANGE, frameStats,
 } from "./constants.js";
 import { starshipData, stationGrade, sensorRange } from "./starship.js";
@@ -32,7 +32,7 @@ const localized = (config, keys = Object.keys(config)) =>
 
 export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "starship-sheet"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "starship-sheet"],
     position: { width: 720, height: 760 },
     window: { resizable: true },
     form: { submitOnChange: true },
@@ -422,7 +422,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     // The previous scene is kept, but two scenes would share the name and only one is linked.
     if (previous && !await foundry.applications.api.DialogV2.confirm({
       window: { title: loc("Sheet.ReplaceInteriorTitle") },
-      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<p>${loc("Sheet.ReplaceInterior", { starship: escapeHTML(this.document.name), scene: escapeHTML(previous.name) })}</p>`,
       yes: { label: "SF2E-SBATTLE.Sheet.ReplaceInteriorButton", icon: "", class: "sf-btn is-primary" },
       no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
@@ -447,7 +447,7 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     game.tooltip.deactivate();
     const data = await foundry.applications.api.DialogV2.input({
       window: { title: loc("Sheet.BypassTitle", { starship: this.document.name }) },
-      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<div class="form-group"><label>${loc("Sheet.Damage")}</label>
         <input type="number" class="sf-input" name="amount" value="1" min="1" step="1" autofocus></div>
         <p class="hint sf-hint">${loc("Sheet.BypassHint")}</p>`,

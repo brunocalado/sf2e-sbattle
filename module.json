@@ -33,6 +33,10 @@
         "compatibility": {
           "minimum": "1.2.0"
         }
+      },
+      {
+        "id": "sf2e-toolkit",
+        "type": "module"
       }
     ]
   },
@@ -53,9 +57,6 @@
   "styles": [
     {
       "src": "styles/base.css"
-    },
-    {
-      "src": "styles/sf2e-design.css"
     },
     {
       "src": "styles/starship-sheet.css"

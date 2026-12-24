@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, BATTLE_STATION, STATION_ICONS, STRIKE_RANGE, SETTING_BAR_POSITION, SETTING_SENSOR_POSITION } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, BATTLE_STATION, STATION_ICONS, STRIKE_RANGE, SETTING_BAR_POSITION, SETTING_SENSOR_POSITION } from "./constants.js";
 import {
   stationLabel, stationName, loc, zones, signed, dragToMove, clearStaleTooltip, selectField, switchField, bindSwitches, formValues,
   chatCard,
@@ -175,7 +175,7 @@ class ResetHudDialog extends DialogV2 {
   constructor(options = {}) {
     super(foundry.utils.mergeObject({
       window: { title: "SF2E-SBATTLE.Settings.ResetHud.Name" },
-      classes: [MODULE_ID, "sf-window", "themed", "theme-dark"],
+      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark"],
       content: `<p>${loc("Settings.ResetHud.Confirm")}</p>`,
       buttons: [
         { action: "reset", label: "SF2E-SBATTLE.Settings.ResetHud.Label", icon: "fa-solid fa-arrows-to-dot", class: "sf-btn is-primary", default: true, callback: resetHud },
@@ -211,7 +211,7 @@ function helmGroups(viewAs) {
 export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-station-bar`,
-    classes: [MODULE_ID, "station-bar"],
+    classes: [MODULE_ID, TOOLKIT_ID, "station-bar"],
     window: { frame: false, positioned: false },
     actions: {
       stationAction: StationActionBar.#onAction, step: StationActionBar.#onStep, fire: StationActionBar.#onFire,
@@ -352,7 +352,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     const option = (value, label) => `<option value="${value}">${escapeHTML(label)}</option>`;
     const data = await DialogV2.input({
       window: { title: loc("Bar.AddCrewTitle") },
-      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       position: { width: 400 },
       content: `<div class="form-group"><label>${loc("Bar.Character")}</label>
           ${selectField("actorId", candidates.map(a => option(a.id, a.name)).join(""), " autofocus")}</div>
@@ -371,7 +371,7 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
     const token = game.user.isGM ? canvas.scene?.tokens.find(t => t.uuid === this.#viewAs) : null;
     const yes = token && await DialogV2.confirm({
       window: { title: loc("Bar.RemoveCrewButton") },
-      classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
       content: `<p>${loc("Bar.RemoveCrewConfirm", { name: escapeHTML(token.name) })}</p>`,
       yes: { label: "SF2E-SBATTLE.Bar.RemoveCrewButton", icon: "", class: "sf-btn is-primary" },
       no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
@@ -718,7 +718,7 @@ async function postOtherAction(token, station) {
   const statistics = [...Object.values(token.actor.skills ?? {}), token.actor.perception].filter(Boolean);
   const data = await DialogV2.input({
     window: { title: loc("Bar.OtherTitle", { station: stationLabel(station.type) }) },
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship", "other-action"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship", "other-action"],
     position: { width: 400 },
     content: `<div class="form-group"><label>${loc("Bar.OtherName")}</label>
         <input type="text" class="sf-input" name="name" required autofocus></div>

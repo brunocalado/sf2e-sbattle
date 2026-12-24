@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, STATION_LABELS } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, STATION_LABELS } from "./constants.js";
 
 /** A module string by its key under SF2E-SBATTLE, with its {placeholders} filled from data. */
 export const loc = (key, data) => game.i18n.localize(`SF2E-SBATTLE.${key}`, data);
@@ -52,7 +52,7 @@ export const percent = (value, max) => max > 0 ? Math.clamp(Math.round(value / m
  * text have no part in it and follow it in the message.
  */
 export const chatCard = data => foundry.applications.handlebars.renderTemplate(
-  `modules/${MODULE_ID}/templates/sf2e-design/chat-card.hbs`, { source: loc("Chat.Source"), ...data });
+  `modules/${TOOLKIT_ID}/templates/sf2e-design/chat-card.hbs`, { module: MODULE_ID, source: loc("Chat.Source"), ...data });
 
 /** A row of that card for a number that changed; with its maximum it also draws a meter. */
 export const changeRow = (label, from, to, { max = 0, harm = to < from } = {}) => ({

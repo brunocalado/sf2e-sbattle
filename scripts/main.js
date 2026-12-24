@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MOVES, MAX_ZONES, npcModerate, frameStats } from "./constants.js";
+import { MODULE_ID, TOOLKIT_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MOVES, MAX_ZONES, npcModerate, frameStats } from "./constants.js";
 import { signed, loc, selectField } from "./helpers.js";
 import { isStarship, createStarship, registerNoFlanking } from "./starship.js";
 import { StarshipSheet } from "./starship-sheet.js";
@@ -59,7 +59,7 @@ Hooks.once("ready", async () => {
   if (!game.modules.has(CANVAS_FX)) return ui.notifications.error(loc("Required.Missing"), { permanent: true });
   const yes = await foundry.applications.api.DialogV2.confirm({
     window: { title: loc("Required.Title") },
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content: `<p>${loc("Required.Enable")}</p>`,
     yes: { label: "SF2E-SBATTLE.Required.EnableButton", icon: "", class: "sf-btn is-primary" },
     no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
@@ -123,7 +123,7 @@ async function openCreateDialog() {
     window: { title: "SF2E-SBATTLE.Create.Title" },
     // Wide enough that the stat block's labels stay on one line inside the plated panel.
     position: { width: 460 },
-    classes: [MODULE_ID, "sf-window", "themed", "theme-dark", "create-starship"],
+    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content,
     ok: { label: "SF2E-SBATTLE.Create.Button", icon: "fa-solid fa-rocket", class: "sf-btn is-primary" },
     // Frame applies to player starships only; an enemy has no frame, so its numbers are asked for.

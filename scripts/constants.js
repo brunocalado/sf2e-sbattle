@@ -7,6 +7,8 @@
  */
 
 export const MODULE_ID = "sf2e-sbattle";
+// The module that holds the shared SF2e look. Its class goes beside MODULE_ID on every root element.
+export const TOOLKIT_ID = "sf2e-toolkit";
 export const STARSHIP_TRAIT = "starship";
 export const FLAG_STARSHIP = "starship";          // actor.flags[MODULE_ID].starship
 export const STRIKE_RANGE = "range";              // an enemy Strike item's flags[MODULE_ID].range, in zones
