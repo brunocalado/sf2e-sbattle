@@ -6,7 +6,8 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, STARSHIP_TRAIT, FLAG_STARSHIP, STARSHIP_ICON, FRAMES, frameStats, DESTROYED_AT, GRADES, GRADE_LEVELS, LEVEL_DCS, SCANNER_RANGE } from "./constants.js";
+import { MODULE_ID, STARSHIP_TRAIT, STARSHIP_IMMUNITIES, FLAG_STARSHIP, STARSHIP_ICON, FRAMES, frameStats, DESTROYED_AT, GRADES, GRADE_LEVELS, LEVEL_DCS, SCANNER_RANGE } from "./constants.js";
+import { loc } from "./helpers.js";
 
 // The system refuses module actor subtypes (ActorProxyPF2e throws on unknown types), so a starship
 // is an npc carrying the starship trait plus this module's flag. Hull Points are the npc's HP and
@@ -87,9 +88,12 @@ export function levelDC(level) {
   return LEVEL_DCS[lv] - (game.pf2e.settings.variants.pwol.enabled ? lv : 0);
 }
 
-/** kind "player": `frame` at `level` fills every number not passed. kind "enemy": numbers come from the stat block. */
+/**
+ * kind "player": `frame` at `level` fills every number not passed. kind "enemy": numbers come from the stat block.
+ * living: an enemy that is an organism, not an object, and so has no starship immunities (Tech Core p.208).
+ */
 export async function createStarship({ name, kind = "enemy", frame = null, level = 1, size = "med",
-                                       hp, shieldMax, ac, saves, perception = 0, speed, sensorRange, folder } = {}) {
+                                       hp, shieldMax, ac, saves, perception = 0, speed, sensorRange, living = false, folder } = {}) {
   const f = frameStats(frame, level) ?? {};
   hp ??= f.hp; shieldMax ??= f.shieldMax; ac ??= f.ac; saves ??= f.saves;
   speed ??= f.speed; sensorRange ??= FRAMES[frame]?.sensorRange;
@@ -107,11 +111,19 @@ export async function createStarship({ name, kind = "enemy", frame = null, level
       details: { level: { value: level }, ...(player ? { alliance: "party" } : {}) },
       // Player frames are Medium and tech (Tech Core "Starship Frames"); enemies follow their stat block.
       traits: { value: player ? [STARSHIP_TRAIT, "tech"] : [STARSHIP_TRAIT], size: { value: player ? "med" : size } },
-      attributes: { hp: { value: hp, max: hp, temp: shieldMax }, ac: { value: ac } },
+      attributes: { hp: { value: hp, max: hp, temp: shieldMax }, ac: { value: ac },
+        ...(living ? {} : { immunities: STARSHIP_IMMUNITIES.map(type => ({ type })) }) },
       // An npc's initiative is its Perception, which a player frame does not give.
       perception: { mod: perception },
       saves: { fortitude: { value: saves.fortitude }, reflex: { value: saves.reflex }, will: { value: saves.will } },
     },
+    // The ability the book prints on such a stat block. Its rule is what an attacker's roll reads, as
+    // target:living-starship; a GM can put the same ability on any starship.
+    items: living ? [{
+      name: loc("Create.LivingAbility"), type: "action",
+      system: { actionType: { value: "passive" }, description: { value: `<p>${loc("Create.LivingText")}</p>` },
+        rules: [{ key: "RollOption", option: "self:living-starship" }] },
+    }] : [],
     flags: {
       // Selected per actor, so every other npc keeps the system's own sheet.
       core: { sheetClass: `${MODULE_ID}.StarshipSheet` },

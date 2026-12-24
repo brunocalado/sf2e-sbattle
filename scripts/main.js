@@ -7,7 +7,7 @@
  */
 
 import { MODULE_ID, TOOLKIT_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MOVES, MAX_ZONES, npcModerate, frameStats } from "./constants.js";
-import { signed, loc, selectField } from "./helpers.js";
+import { signed, loc, selectField, switchField, bindSwitches, formValues } from "./helpers.js";
 import { isStarship, createStarship, registerNoFlanking, registerNotDead } from "./starship.js";
 import { StarshipSheet } from "./starship-sheet.js";
 import { registerSensorHooks } from "./sensor-panel.js";
@@ -118,6 +118,7 @@ async function openCreateDialog() {
       ${number("perception", t("Perception"), "")}
       ${number("speed", t("Speed"), "", zoneRange)}
       ${number("sensorRange", t("SensorRange"), "", zoneRange)}
+      ${switchField("living", t("Living"), false)}
     </fieldset>`;
 
   const data = await foundry.applications.api.DialogV2.input({
@@ -126,9 +127,10 @@ async function openCreateDialog() {
     position: { width: 460 },
     classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
     content,
-    ok: { label: "SF2E-SBATTLE.Create.Button", icon: "fa-solid fa-rocket", class: "sf-btn is-primary" },
+    ok: { label: "SF2E-SBATTLE.Create.Button", icon: "fa-solid fa-rocket", class: "sf-btn is-primary", callback: (_event, button) => formValues(button.form) },
     // Frame applies to player starships only; an enemy has no frame, so its numbers are asked for.
     render: (_event, dialog) => {
+      bindSwitches(dialog.element);
       const form = dialog.element.querySelector("form") ?? dialog.element;
       const kind = form.querySelector("[name=kind]");
       // The window was centred for the form it first showed: re-measure it once the stat block
@@ -182,6 +184,7 @@ async function openCreateDialog() {
       hp: Math.max(1, int(data.hp) ?? 1), shieldMax: Math.max(0, int(data.shieldMax) ?? 0), ac: int(data.ac),
       saves: { fortitude: int(data.fortitude), reflex: int(data.reflex), will: int(data.will) },
       perception: int(data.perception) ?? 0, speed: zones(data.speed), sensorRange: zones(data.sensorRange),
+      living: data.living === true,
     });
   }
   const actor = await createStarship(options);

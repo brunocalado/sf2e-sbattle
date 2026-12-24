@@ -10,6 +10,9 @@ export const MODULE_ID = "sf2e-sbattle";
 // The module that holds the shared SF2e look. Its class goes beside MODULE_ID on every root element.
 export const TOOLKIT_ID = "sf2e-toolkit";
 export const STARSHIP_TRAIT = "starship";
+/** Tech Core, Starship Immunities. Not mental and not nonlethal: starships are not immune to those. */
+export const STARSHIP_IMMUNITIES = ["bleed", "death-effects", "disease", "doomed", "drained", "fatigued",
+  "paralyzed", "poison", "sickened", "spirit", "unconscious", "vitality", "void"];
 export const FLAG_STARSHIP = "starship";          // actor.flags[MODULE_ID].starship
 export const STRIKE_RANGE = "range";              // an enemy Strike item's flags[MODULE_ID].range, in zones
 export const STATION_TYPES = ["pilot", "gunnery", "generator", "scanners", "magicConduit", "droneConsole"];

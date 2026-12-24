@@ -16,6 +16,7 @@
 - [Fixed] A compromised starship takes further damage: Shield Points are spent first, and damage past them raises compromised by 1, or by 2 from a critical.
 - [Changed] After a critically failed Repair Station the bar warns the whole crew, until the next turn of whoever failed, that the station is immune to it. Going on is possible, and the card says so.
 - [Added] The bar warns when a crew member who is unconscious, paralyzed, petrified or dead uses a battle station.
+- [Fixed] New starships have the starship immunities of Tech Core p.172. An enemy can be created as a living starship, without them. Starships you already have are not changed.
 
 # 0.0.3
 

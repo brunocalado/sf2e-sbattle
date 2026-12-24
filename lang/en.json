@@ -185,6 +185,9 @@
       "Perception": "Perception",
       "Speed": "Speed (zones)",
       "SensorRange": "Sensor range (zones)",
+      "Living": "Living starship (no starship immunities)",
+      "LivingAbility": "Living Starship",
+      "LivingText": "A living starship is an organism, not an object: it doesn't have starship immunities.",
       "FrameStats": "{hp} Hull Points, {sp} Shield Points, AC {ac}. Fort {fort}, Ref {ref}, Will {will}. Speed {speed} zones, sensor range {sensors} zones."
     },
     "Directory": {

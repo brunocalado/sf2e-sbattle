@@ -44,6 +44,10 @@ In the **Actors** directory, the GM clicks **Create Starship**.
   card should read "Ranged Strike". Its range in feet is never used: the range in zones on the
   starship sheet is.
 
+A new starship has the starship immunities of Tech Core (bleed, poison, void and ten more). For an
+enemy that is alive, turn on **Living starship**: it is created without them. If its stat block lists
+other immunities, enter them on the system's NPC sheet.
+
 A starship is an NPC actor with the `starship` trait, so the system's targeting, attacks and
 damage work on it unchanged. Hull Points are its HP; Shield Points are its temporary HP, which
 damage spends first unless it is bypassing.
