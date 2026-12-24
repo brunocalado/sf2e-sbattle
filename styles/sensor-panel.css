@@ -127,9 +127,13 @@
   }
 
   .pick-title { color: var(--text-1); font-weight: 600; }
-  .pick-buttons { display: flex; gap: 6px; }
+  .pick-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 
   .pick-buttons .sf-btn { flex: 1; }
+  /* The tall panel is narrow: a longer hint or a second row of buttons would cover zone 1 */
+  &.vertical .pick-strip { gap: 3px; padding: 6px; }
+  &.vertical .pick-buttons { gap: 4px; }
+  &.vertical .pick-buttons .sf-btn { flex-basis: auto; padding-inline: 4px; }
 
   &.horizontal .pick-strip { flex-direction: row; align-items: center; gap: 12px; }
   &.horizontal .pick-buttons { margin-left: auto; }

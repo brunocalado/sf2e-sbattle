@@ -129,9 +129,13 @@ export class SensorPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       const n = zone.ships.length;
       zone.crowd = n >= packedAt ? "packed" : n >= crowdAt ? "crowd" : "";
     }
+    // Firing at nobody stays allowed: the strip says so, rather than stopping it.
+    const none = !!offered && !Object.keys(pick.picks).length;
+    const choice = !!offered && Object.values(offered).some(ids => ids.length > 1);
+    const hint = none ? "PickLineNone" : choice ? "PickLine" : offered ? "PickLineReady"
+      : pick?.area.type === "burst" ? "PickBorder" : "PickDirection";
     return { zones, count, vertical, isGM, strip: player?.actor ? this.#strip(player) : null,
-      pick: pick && { line: !!offered, title: pick.title,
-        hint: loc(offered ? "Panel.PickLine" : pick.area.type === "burst" ? "Panel.PickBorder" : "Panel.PickDirection") } };
+      pick: pick && { line: !!offered, none, title: pick.title, hint: loc(`Panel.${hint}`) } };
   }
 
   /** The player starship's Hull and Shield Points and its conditions, under the panel's title. */

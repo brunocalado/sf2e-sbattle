@@ -20,7 +20,7 @@
     {{#if pick.title}}<span class="pick-title">{{pick.title}}</span>{{/if}}
     <span class="pick-hint">{{pick.hint}}</span>
     <div class="pick-buttons">
-      {{#if pick.line}}<button type="button" class="sf-btn is-small is-primary" data-action="pickFire">{{localize "SF2E-SBATTLE.Panel.Fire"}}</button>{{/if}}
+      {{#if pick.line}}<button type="button" class="sf-btn is-small{{#unless pick.none}} is-primary{{/unless}}" data-action="pickFire">{{#if pick.none}}{{localize "SF2E-SBATTLE.Panel.FireNone"}}{{else}}{{localize "SF2E-SBATTLE.Panel.Fire"}}{{/if}}</button>{{/if}}
       <button type="button" class="sf-btn is-small" data-action="pickCancel">{{localize "SF2E-SBATTLE.Panel.Cancel"}}</button>
     </div>
   </div>

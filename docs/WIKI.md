@@ -269,7 +269,7 @@ that the bar says "Weapons fire during a battle's combat."
 A gunnery with an area weapon has one **Area Fire** button (2 actions) instead of the Strikes, with
 the save DC on it: the gunner's class DC plus the weapon's tracking. Click it, then click the area
 on the sensor panel: a side for a cone or a line, the border between two zones for a burst. Esc
-cancels. A line hits one target in each zone, so where several share a zone you pick one. A cone
+cancels. A line hits one target in each zone, so where several share a zone you pick one. A ship alone in its zone is already picked. The hint and the button say so when nobody is. A cone
 leaves out the starship that fires it; a burst does not.
 
 - Enemies and hazards roll their Reflex saves at once. A hazard without a Reflex save is not

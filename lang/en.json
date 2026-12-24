@@ -514,8 +514,11 @@
       "Shields": "Shields",
       "PickDirection": "Click the side to fire at.",
       "PickBorder": "Click the border to centre the burst on.",
-      "PickLine": "One target per zone: click the ones to hit.",
+      "PickLine": "One target per zone. Click a ship to pick it or leave it out, then Fire.",
+      "PickLineReady": "The outlined ships will be hit. Fire, or click one to leave it out.",
+      "PickLineNone": "No target picked: this would hit nobody. Click a ship to pick it.",
       "Fire": "Fire",
+      "FireNone": "Fire at nobody",
       "Cancel": "Cancel"
     },
     "Damage": {
