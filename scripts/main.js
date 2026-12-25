@@ -10,6 +10,7 @@ import { MODULE_ID, TOOLKIT_ID, FRAMES, BATTLE_STATION, SENSOR_DOCK, NPC_SIZE_MO
 import { signed, loc, selectField, switchField, bindSwitches, formValues } from "./helpers.js";
 import { isStarship, createStarship, registerNoFlanking, registerNotDead } from "./starship.js";
 import { StarshipSheet } from "./starship-sheet.js";
+import { shipZone } from "./sensor.js";
 import { registerSensorHooks } from "./sensor-panel.js";
 import { BattleStationBehavior } from "./battle-station-behavior.js";
 import { SensorDockBehavior } from "./sensor-dock-behavior.js";
@@ -27,7 +28,9 @@ import { registerHazardHooks } from "./hazards.js";
 const CANVAS_FX = "canvas-fx";
 
 Hooks.once("init", () => {
-  game.modules.get(MODULE_ID).api = { isStarship, createStarship, useAsInterior, createDefaultInterior, startBattle, addToBattle, openBattleDialog };
+  game.modules.get(MODULE_ID).api = { isStarship, createStarship, useAsInterior, createDefaultInterior, startBattle, addToBattle, openBattleDialog,
+    // The dock is a drawing beside the deck: a module that measures between tokens leaves these out
+    inSensorDock: tokenDoc => shipZone(tokenDoc) !== null };
   foundry.documents.collections.Actors.registerSheet(MODULE_ID, StarshipSheet,
     { types: ["npc"], makeDefault: false, label: "SF2E-SBATTLE.Sheet.Label" });
 
