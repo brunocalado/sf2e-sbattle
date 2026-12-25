@@ -389,9 +389,9 @@ async function lockOn(ctx) {
     system: {
       slug: LOCK_ON_SLUG,
       description: { value: `<p>${loc("Effects.LockOnDescription", { target: escapeHTML(target.name), until })}</p>` },
-      // 0 rounds to the end of the turn: the system removes it when this turn ends (measured). It
-      // keeps one taken before the combat began until round 2 begins (measured), so
-      // expireOpeningLocks ends that one with the gunner's first turn.
+      // 0 rounds to the end of the turn: the system removes it when this turn ends (measured). One
+      // taken before the combat began it may keep until round 2 begins (measured, with the gunner's
+      // initiative not rolled yet), so expireOpeningLocks ends that one with the gunner's first turn.
       duration: { unit: "rounds", value: 0, expiry: "turn-end", sustained: false },
       tokenIcon: { show: true },
       rules: [
@@ -573,14 +573,16 @@ function expireEvades(combat, ended = false) {
 /**
  * Remove a Lock On taken before the combat began once the gunner's first turn has ended (a gunner
  * with no turn has none to wait for), or when its combat ends. From round 2 the system removes it
- * itself, and deleting it here too would race that deletion. Active GM only, as expireEvades.
+ * itself, and already in round 1 when the gunner's initiative was rolled before the Lock On. Deleting
+ * what it is removing would race that deletion. Active GM only, as expireEvades.
  */
 function expireOpeningLocks(combat, ended = false) {
   if (!game.users.activeGM?.isSelf) return;
+  const systemRemoves = game.pf2e.settings.automation.removeEffects;
   for (const actor of game.actors) {
     const ids = actor.itemTypes.effect.filter(e => {
       const since = e.slug === LOCK_ON_SLUG && e.getFlag(MODULE_ID, "opening");
-      if (since?.combat !== combat.id) return false;
+      if (since?.combat !== combat.id || (systemRemoves && e.isExpired)) return false;
       return ended || (combat.round === 1 && combat.turns.findIndex(c => c.actorId === since.gunner) < combat.turn);
     }).map(e => e.id);
     if (ids.length) actor.deleteEmbeddedDocuments("Item", ids);

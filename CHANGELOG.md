@@ -1,5 +1,6 @@
 # Unreleased
 
+- [Fixed] When a Lock On taken before the fight began ended with the gunner's first turn, it was removed twice and an error could appear.
 - [Added] With SF2e Combater, the actions a crew member takes at a battle station count toward their turn.
 - [Fixed] A line Area Fire's hint says which ships will be hit, and its button says so when no target is picked.
 - [Fixed] The station bar's place is remembered separately for the tall and the wide sensor panel. A bar you moved before returns to its dock once.
