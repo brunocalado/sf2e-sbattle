@@ -826,8 +826,11 @@ async function postOtherAction(token, station) {
   }
   const label = stationLabel(station.type);
   const target = userTarget();
+  const cost = Number(data.cost);
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ token }),
+    // As on the automated actions' cards. A free action or a reaction takes none of the turn's actions.
+    ...(cost > 0 ? { flags: { [MODULE_ID]: { actionCost: { cost, slug: "other-starship-action", label: data.name.trim() } } } } : {}),
     content: await chatCard({
       kind: label, icon: STATION_ICONS[station.type], title: data.name.trim(), subtitle: costs[data.cost],
       text: `${loc("Bar.OtherCard", { who: token.name, station: label })}${

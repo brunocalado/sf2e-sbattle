@@ -1,5 +1,6 @@
 # Unreleased
 
+- [Added] With SF2e Combater, the actions a crew member takes at a battle station count toward their turn.
 - [Fixed] A line Area Fire's hint says which ships will be hit, and its button says so when no target is picked.
 - [Fixed] The station bar's place is remembered separately for the tall and the wide sensor panel. A bar you moved before returns to its dock once.
 - [Added] Area Fire: the fragment launcher, farseeker missiles, hypervelocity macron accelerator, pulse beam cannon and gravity cannon can be installed in a gunnery. The gunner picks the area on the sensor panel; every starship in it, and every hazard with a Reflex save, rolls a basic Reflex save against the gunner's class DC plus tracking, and takes the damage by its result, Shield Points first. The player starship's own save is rolled by its crew.

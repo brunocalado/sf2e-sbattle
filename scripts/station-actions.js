@@ -850,7 +850,10 @@ async function resolveAction(action, ctx) {
 /** The action's card; `note` is a line of localized text under it. */
 async function postAction(action, { token, station, data }, { result, resolution, note = "" }) {
   const def = STATION_ACTIONS[action];
-  const cost = data.opening ? loc("Chat.FreeOpening") : "◆".repeat(data.actions ?? def.cost);
+  const actions = data.actions ?? def.cost;
+  const cost = data.opening ? loc("Chat.FreeOpening") : "◆".repeat(actions);
+  // For a module that counts the actions of a turn, as SF2e Combater does. A reroll is not another action.
+  const actionCost = data.opening || resolution?.rerolled ? null : { cost: actions, slug: action, label: actionLabel(def) };
   const rolls = result.rolls ?? [];
   let content = await chatCard({ kind: stationLabel(station.type), icon: STATION_ICONS[station.type], title: actionLabel(def),
     subtitle: cost, state: result.state, rows: result.rows, text: result.text }) + (note && `<p><em>${note}</em></p>`);
@@ -860,7 +863,7 @@ async function postAction(action, { token, station, data }, { result, resolution
     speaker: ChatMessage.implementation.getSpeaker({ token }),
     content,
     rolls,
-    flags: { [MODULE_ID]: { fx: result.fx, ...result.flags, ...(resolution ? { resolution } : {}) } },
+    flags: { [MODULE_ID]: { fx: result.fx, ...result.flags, ...(resolution ? { resolution } : {}), ...(actionCost ? { actionCost } : {}) } },
   });
   await result.posted?.(card);
 }
