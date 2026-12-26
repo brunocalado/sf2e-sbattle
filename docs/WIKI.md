@@ -14,7 +14,7 @@ The short version:
 
 The module needs the **Canvas FX** module installed and enabled: it draws the effects that reach the
 whole screen. If it is off when the world opens, the GM is asked to turn it on. It also needs the
-**SF2e Toolkit** module, which carries the look of its windows, panels and chat cards.
+[SF2e Toolkit](https://github.com/brunocalado/sf2e-toolkit) module, which carries the look of its windows, panels and chat cards.
 
 A Game Master must be connected during a battle: the GM's client checks and applies every
 station action.

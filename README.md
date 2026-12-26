@@ -79,7 +79,7 @@ Install it from the Foundry VTT module browser, or use this manifest link:
 https://github.com/brunocalado/sf2e-sbattle/releases/latest/download/module.json
 ```
 
-It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later, and the SF2e Toolkit module.
+It needs Foundry VTT v14, the Starfinder Second Edition system (`sf2e`) version 1.7.2 or later, the [Canvas FX](https://github.com/brunocalado/canvas-fx) module version 1.2.0 or later, and the [SF2e Toolkit](https://github.com/brunocalado/sf2e-toolkit) module.
 
 ## Feedback
 
