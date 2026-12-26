@@ -134,7 +134,7 @@
   .act.fixable { --sf-line: var(--pending); }
   .act.fixable .fault { color: var(--pending); }
   /* Shift held: a click now fires these past their guards */
-  &.shift-armed .act.overridable { --sf-line: var(--accent); --sf-fill: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--bg-card); color: var(--text-1); }
+  &.shift-armed .act.overridable { --sf-line: var(--accent); --sf-fill: var(--bg-selected); color: var(--text-1); }
   .cost { color: var(--text-2); font-family: var(--font-data); font-size: 12px; }
   .act:disabled .cost { color: inherit; }
 

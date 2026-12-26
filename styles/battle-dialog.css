@@ -76,7 +76,7 @@
     /* The radio keeps the keyboard and the form's value; the card is what is drawn of it */
     input { appearance: none; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
     &:hover { border-color: var(--border-lit); }
-    &.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg-card); border-color: var(--accent); box-shadow: var(--sheen), 0 0 0 3px var(--accent-glow), inset 2px 0 0 var(--accent); color: var(--text-1); }
+    &.on { background: var(--bg-selected); border-color: var(--accent); box-shadow: var(--sheen), 0 0 0 3px var(--accent-glow), inset 2px 0 0 var(--accent); color: var(--text-1); }
     &:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   }
 
