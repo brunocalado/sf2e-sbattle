@@ -22,17 +22,23 @@ The GM makes starships with the **Create Starship** button in the Actors directo
 
 The starship sheet shows Hull and Shield Points, AC, saves you click to roll, Speed and sensor range, the battle stations with their grade and malfunction switch, each gunnery's weapon, the expansion bays and the starship's status.
 
+![A player starship's sheet, with Hull and Shield Points, saves, battle stations and a gunnery's weapon](docs/images/starship-sheet.webp)
+
 A player starship has an interior: any scene you built, or the ready-made deck that **Default interior** creates. The module adds a Region for each battle station, and a crew token standing in one helms that station. **Starship Battle** in the Scenes directory copies the interior into a battle scene, places the ships on the sensor map and the crew on their stations, fills the generator's Shield Points and creates the combat.
 
 ### The sensor panel
 
 The sensor panel docks on screen in the book's two layouts, 15 zones vertical or 12 horizontal. It shows each ship's zone and heading, the player starship's sensor range, the current combatant and your target. Clicking a ship targets its token. The GM drags ships between zones and double-clicks one to reverse its heading. The **+** button adds an enemy starship or a hazard to a battle that is already running.
 
+![A battle on the starship's deck: the sensor panel on the left, the crew at their stations and the station bar at the bottom](docs/images/battle-scene.webp)
+
 Anyone can drag the panel by its header, and each screen remembers its own place.
 
 ### The station bar
 
 The station bar sits above the hotbar and shows the actions of the station your token helms. When an action can't be used, the bar says why.
+
+![The station bar for a gunnery, with its Strikes, Lock On and a note that the target is out of range](docs/images/station-bar.webp)
 
 | Station | Actions |
 |---|---|

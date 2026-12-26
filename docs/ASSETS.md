@@ -75,3 +75,10 @@ Loaded from Foundry or the game system already installed; the module only names 
 | Path | Used for | Comes with |
 |---|---|---|
 | `Compendium.sf2e.conditions.Item.AJh5ex99aV6VTggg` | Off-guard, granted by Inoperable | The sf2e system |
+
+## Documentation images
+
+The files in `docs/images/` are screenshots of the module running in Foundry VTT, taken for the README
+and the wiki. They are not in the release zip. The character pictures they show come with
+the sf2e system and stay under its own terms. The deck map in `battle-scene.webp` is the default
+interior above, under CC BY-NC 4.0.

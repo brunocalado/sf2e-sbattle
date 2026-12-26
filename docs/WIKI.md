@@ -59,6 +59,8 @@ the battle dialog, straight from a compendium if you like.
 
 Open the player starship. Everything is edited in place.
 
+![A player starship's sheet, with Hull and Shield Points, saves, battle stations and a gunnery's weapon](images/starship-sheet.webp)
+
 - **Battle stations**: a starship holds up to six, counting the Pilot's Console and the Generator it
   starts with. Add Gunnery, Scanners, Magic Conduit, Drone Console, or more Pilot's Consoles and
   Generators. Each has an id such as `gunnery-1`; the grade comes from the
@@ -107,6 +109,8 @@ The **Interior** button on the sheet takes you back to the interior scene.
 
 Click **Starship Battle** in the **Scenes** directory, or **New battle** on the player starship's
 sheet. The New Starship Battle dialog opens.
+
+![The New Starship Battle dialog, with the sensor map layout, the player starship, the enemies and each crew member's station](images/new-battle.webp)
 
 - **Sensor map**: the book's two layouts, 15 zones vertical or 12 zones horizontal.
 - **Player starship**: which ship, its starting zone, and its heading (click the arrow to reverse
@@ -165,6 +169,8 @@ heading, lights the player starship's sensor range, and marks your target. The s
 has a ring around it; on a crew member's turn, that is the player starship. Under the panel's title are
 the player starship's Hull and Shield Points and its conditions.
 
+![The sensor panel, with the player starship in zone 4 and three enemy ships in zones 8, 10 and 13](images/sensor-panel.webp)
+
 - **Click a ship** to target its token. Shift-click adds to your targets. Station actions and
   Strikes aim at your one target. A defeated ship is faded and crossed out; a plain click passes it
   by, Shift-click still targets it.
@@ -194,6 +200,8 @@ right-click menu, or from its token HUD.
 
 A crew token standing in a Battle Station Region **helms** that station. While a player owns such a
 token, a station bar appears above the hotbar with that station's actions.
+
+![The station bar for a gunnery, with its Strikes, Lock On and a note that the target is out of range](images/station-bar.webp)
 
 The GM sees the bar while any crew member helms a station. **View as** chooses whose station it
 shows: the current turn's, or any crew member's. Tokens the GM selects are shown too. On a battle
