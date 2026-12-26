@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: release
 
@@ -59,9 +59,17 @@ jobs:
           # docs/ASSETS.md goes along because it holds the licences of the map and the sounds.
           zip -r module.zip module.json LICENSE docs/ASSETS.md scripts styles templates lang assets sounds
 
+      # RELEASE_TOKEN is a token of the maintainer: with the default one, the release would appear
+      # as made by github-actions[bot].
       - name: Create GitHub release
         if: steps.check.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The RELEASE_TOKEN secret is missing. Add it under Settings > Secrets and variables > Actions, then re-run this job."
+            exit 1
+          fi
           gh release create "$VERSION" module.json module.zip \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$VERSION" --notes-file notes.md
