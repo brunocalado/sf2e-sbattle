@@ -37,7 +37,10 @@
       {
         "id": "sf2e-toolkit",
         "type": "module",
-        "manifest": "https://github.com/brunocalado/sf2e-toolkit/releases/latest/download/module.json"
+        "manifest": "https://github.com/brunocalado/sf2e-toolkit/releases/latest/download/module.json",
+        "compatibility": {
+          "minimum": "0.0.1"
+        }
       }
     ]
   },

@@ -61,6 +61,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   if (game.modules.get(CANVAS_FX)?.active || !game.users.activeGM?.isSelf || !game.user.can("SETTINGS_MODIFY")) return;
   if (!game.modules.has(CANVAS_FX)) return ui.notifications.error(loc("Required.Missing"), { permanent: true });
+  // Not the toolkit's window: a world that lacks one required module may lack that one too.
   const yes = await foundry.applications.api.DialogV2.confirm({
     window: { title: loc("Required.Title") },
     classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],

@@ -399,12 +399,13 @@ export class StationActionBar extends HandlebarsApplicationMixin(ApplicationV2) 
   /** GM only: take the crew member "View as" names out of the battle; core removes their combatant with the token. */
   static async #onRemoveCrew() {
     const token = game.user.isGM ? canvas.scene?.tokens.find(t => t.uuid === this.#viewAs) : null;
-    const yes = token && await DialogV2.confirm({
-      window: { title: loc("Bar.RemoveCrewButton") },
-      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
-      content: `<p>${loc("Bar.RemoveCrewConfirm", { name: escapeHTML(token.name) })}</p>`,
-      yes: { label: "SF2E-SBATTLE.Bar.RemoveCrewButton", icon: "", class: "sf-btn is-primary" },
-      no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
+    const yes = token && await game.modules.get(TOOLKIT_ID).api.confirm({
+      module: MODULE_ID,
+      title: loc("Bar.RemoveCrewButton"),
+      text: loc("Bar.RemoveCrewConfirm", { name: token.name }),
+      yes: "SF2E-SBATTLE.Bar.RemoveCrewButton",
+      no: "SF2E-SBATTLE.Dialog.Keep",
+      classes: ["create-starship"],
     });
     if (yes) return token.delete();
   }

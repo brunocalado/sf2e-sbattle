@@ -422,12 +422,13 @@ export class StarshipSheet extends HandlebarsApplicationMixin(foundry.applicatio
     const previous = homeScene(this.document);
     const { escapeHTML } = foundry.utils;
     // The previous scene is kept, but two scenes would share the name and only one is linked.
-    if (previous && !await foundry.applications.api.DialogV2.confirm({
-      window: { title: loc("Sheet.ReplaceInteriorTitle") },
-      classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
-      content: `<p>${loc("Sheet.ReplaceInterior", { starship: escapeHTML(this.document.name), scene: escapeHTML(previous.name) })}</p>`,
-      yes: { label: "SF2E-SBATTLE.Sheet.ReplaceInteriorButton", icon: "", class: "sf-btn is-primary" },
-      no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
+    if (previous && !await game.modules.get(TOOLKIT_ID).api.confirm({
+      module: MODULE_ID,
+      title: loc("Sheet.ReplaceInteriorTitle"),
+      text: loc("Sheet.ReplaceInterior", { starship: this.document.name, scene: previous.name }),
+      yes: "SF2E-SBATTLE.Sheet.ReplaceInteriorButton",
+      no: "SF2E-SBATTLE.Dialog.Keep",
+      classes: ["create-starship"],
     })) return;
     const scene = await createDefaultInterior(this.document);
     // A notification renders its message as HTML.

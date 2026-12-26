@@ -21,7 +21,6 @@ import { openEnemyPicker } from "./battle-dialog.js";
 import { starLayers, dropStarLayers } from "./starfield.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
-const { escapeHTML } = foundry.utils;
 
 const GAP = 8;          // px between the panel and the interface around it
 const TOP_MARGIN = 16;  // the interface's own top margin
@@ -649,12 +648,13 @@ async function openPlacement(scene, actor, zone) {
 
 /** Delete a ship's token, and with it (core) its combatant, once the GM has confirmed what is lost. */
 async function removeShip(tokenDoc) {
-  const yes = tokenDoc && await DialogV2.confirm({
-    window: { title: loc("Panel.RemoveTitle") },
-    classes: [MODULE_ID, TOOLKIT_ID, "sf-window", "themed", "theme-dark", "create-starship"],
-    content: `<p>${loc("Panel.RemoveConfirm", { name: escapeHTML(tokenDoc.name) })}</p>`,
-    yes: { label: "SF2E-SBATTLE.Panel.RemoveButton", icon: "", class: "sf-btn is-primary" },
-    no: { label: "SF2E-SBATTLE.Dialog.Keep", icon: "", class: "sf-btn" },
+  const yes = tokenDoc && await game.modules.get(TOOLKIT_ID).api.confirm({
+    module: MODULE_ID,
+    title: loc("Panel.RemoveTitle"),
+    text: loc("Panel.RemoveConfirm", { name: tokenDoc.name }),
+    yes: "SF2E-SBATTLE.Panel.RemoveButton",
+    no: "SF2E-SBATTLE.Dialog.Keep",
+    classes: ["create-starship"],
   });
   if (yes) return tokenDoc.delete();
 }
